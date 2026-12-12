@@ -906,7 +906,8 @@ const AUDIO_FILES = {
   annStage4:'vox/ann-stage-4.mp3', annStage5:'vox/ann-stage-5.mp3',
   annBis:'vox/ann-bis.mp3', annBackstage:'vox/ann-backstage.mp3', annRecord:'vox/ann-record.mp3',
   annVictory:'vox/ann-victory.mp3', annDefeat:'vox/ann-defeat.mp3',
-  heroGig1:'vox/hero-gig-1.mp3', heroGig2:'vox/hero-gig-2.mp3', heroGig3:'vox/hero-gig-3.mp3'
+  heroGig1:'vox/hero-gig-1.mp3', heroGig2:'vox/hero-gig-2.mp3', heroGig3:'vox/hero-gig-3.mp3',
+  heroGig4:'vox/hero-gig-4.mp3', heroGig5:'vox/hero-gig-5.mp3', heroGig6:'vox/hero-gig-6.mp3'
 };
 // długie pliki: przy starcie sprawdzamy tylko nagłówek (bez pobierania całości)
 const AUDIO_LIGHT_PROBE=new Set(['bgm','bgm1','bgm2','bgm3','bgm4','bgm5','bgmMenu','bgmBackstage','bgmBis']);
@@ -914,7 +915,7 @@ const AUDIO_LIGHT_PROBE=new Set(['bgm','bgm1','bgm2','bgm3','bgm4','bgm5','bgmMe
 const AUDIO_SYNTH_FALLBACK={stageClear:'win',jingleVictory:'win',jingleDefeat:'lose',heal:'shield',buff:'roar',
   armorBreak:'shield',cardPick:'attack',relic:'select',shuffle:'whoosh'};
 // głośność plików (domyślnie .85)
-const AUDIO_VOL={gig:1,draw:.5,shuffle:.6,cardZero:.7,crowdCheer:.6,crowdWhistle:.6,crowdChant:.8,crowdRoar:.8,crowdBoo:.8,heroGig1:.9,heroGig2:.9,heroGig3:.9};
+const AUDIO_VOL={gig:1,draw:.5,shuffle:.6,cardZero:.7,crowdCheer:.6,crowdWhistle:.6,crowdChant:.8,crowdRoar:.8,crowdBoo:.8,heroGig1:.9,heroGig2:.9,heroGig3:.9,heroGig4:.9,heroGig5:.9,heroGig6:.9};
 
 /* =====================================================================
    🎵 AUDIO MANAGER – MP3 z ./assets/, a gdy pliku brak: synteza Web Audio
@@ -2028,7 +2029,7 @@ async function flyCard(el,target,spin){
   await sleep(360); el.remove();
 }
 async function gigBlast(){
-  audio.play('gig'); setTimeout(()=>audio.playAny('heroGig',3),350); anim(heroEl,'shred'); fxAt(heroEl,'aura','',900); crowdHype(2); buzz([30,40,30,40,90]); flash('radial-gradient(circle,#fff3b0,#f5b700 40%,transparent 75%)');
+  audio.play('gig'); setTimeout(()=>audio.playAny('heroGig',6),350); anim(heroEl,'shred'); fxAt(heroEl,'aura','',900); crowdHype(2); buzz([30,40,30,40,90]); flash('radial-gradient(circle,#fff3b0,#f5b700 40%,transparent 75%)');
   const s=sceneEl.getBoundingClientRect(),h=heroEl.getBoundingClientRect(),e=enemyEl.getBoundingClientRect();
   const x0=h.left+h.width*.7-s.left, y0=h.top+h.height*.45-s.top, dx=e.left+e.width/2-s.left-x0, dy=e.top+e.height*.45-s.top-y0;
   for(let i=0;i<4;i++){ const r=document.createElement('div'); r.className='ring'; r.style.left=x0+'px'; r.style.top=y0+'px'; r.style.setProperty('--dx',dx+'px'); r.style.setProperty('--dy',dy+'px'); sceneEl.appendChild(r); setTimeout(()=>r.remove(),600); await sleep(90); }
