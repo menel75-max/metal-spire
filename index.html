@@ -627,7 +627,11 @@ const IMAGE_FILES = {
 };
 const AUDIO_FILES = {
   bgm:'bgm.mp3',            // zapętlona muzyka w tle (wszystkie etapy)
-  bgm1:'bgm-1.mp3',         // muzyka tylko dla Etapu 1 (gdy brak – używa bgm.mp3)
+  bgm1:'bgm-1.mp3',         // muzyka Etapu 1 (gdy brak – używa bgm.mp3)
+  bgm2:'bgm-2.mp3',         // muzyka Etapu 2
+  bgm3:'bgm-3.mp3',         // muzyka Etapu 3 (opcjonalna)
+  bgm4:'bgm-4.mp3',         // muzyka Etapu 4 (opcjonalna)
+  bgm5:'bgm-5.mp3',         // muzyka Etapu 5 (opcjonalna)
   attack:'sfx-attack.mp3',  // uderzenie / riff przy kartach ataku
   gig:'sfx-gig.mp3',        // solo gitarowe przy karcie GIG
   shield:'sfx-shield.mp3'   // dźwięk obrony
@@ -684,7 +688,7 @@ class AudioManager {
   }
   setTrack(i){ this.riffIdx=i; this.bpm=[118,150,176][i]; this.intense=i===2; }
   /* Muzyka w tle: jeden odtwarzacz <audio> (odblokowany pierwszym dotknięciem), podmieniany per etap.
-     Etap 1: bgm-1.mp3 → bgm.mp3 → synteza; pozostałe etapy: bgm.mp3 → synteza */
+     Etap N: bgm-N.mp3 → bgm.mp3 → synteza (w trybie BIS: muzyka etapu, z którego jest wróg) */
   startBGM(){
     if(!this.player){ const el=this.player=new Audio(); el.loop=true; el.volume=.45; el.preload='auto';
       el.addEventListener('error',()=>{ if(this.bgmEl!==el||!this.bgmKey||this.bgmKey==='synth') return; this.state[this.bgmKey]='fail'; this.bgmKey=null; this.bgmEl=null; this.playStageBgm(this.stage||0); }); }
@@ -693,7 +697,8 @@ class AudioManager {
   playStageBgm(i){
     this.stage=i; if(!this.bgmWanted) return;
     const usable=k=>this.state[k]==='ok'||this.state[k]==='loading';
-    const key=(i===0&&usable('bgm1'))?'bgm1':(usable('bgm')?'bgm':'synth');
+    const own='bgm'+(i+1);
+    const key=usable(own)?own:(usable('bgm')?'bgm':'synth');
     if(key===this.bgmKey) return;
     this.bgmKey=key;
     if(key==='synth'){ if(this.bgmEl){ this.bgmEl.pause(); this.bgmEl=null; } this.startSynthBGM(); return; }
@@ -1382,7 +1387,7 @@ function stageDef(i){
 }
 function stageLabel(i){ return i<TOUR_LEN?`ETAP ${i+1}/${TOUR_LEN}`:`BIS · ETAP ${i+1}`; }
 async function startWave(i){
-  S.wave=i; const def=stageDef(i); statStage(i+1); audio.playStageBgm(i);
+  S.wave=i; const def=stageDef(i); statStage(i+1); audio.playStageBgm(ENEMIES.findIndex(e=>e.name===def.name));
   S.enemy={def,hp:def.hp,maxHp:def.hp,block:0,str:def.bisStr||0,vuln:0,stun:0,turn:0,intent:def.pattern[0]};
   setBackground(def);
   $('waveLabel').innerHTML=`${stageLabel(i)}<small>${def.loc}</small>`;
