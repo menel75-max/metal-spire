@@ -229,7 +229,10 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .sheet3 img{position:absolute;top:0;height:100%!important;width:300%!important;max-width:none!important}
 .idle0{transform-origin:50% 0;animation:sway 2.6s ease-in-out infinite}
 .idle1{animation:hover 3s ease-in-out infinite}
-.idle2{transform-origin:50% 100%;animation:breathe 2s ease-in-out infinite}
+.idle2,.idle3{transform-origin:50% 100%;animation:breathe 2s ease-in-out infinite}
+.idle3{animation-duration:2.6s}
+.idle4{transform-origin:50% 100%;animation:breathe 1.4s ease-in-out infinite}
+.end-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .fighter.lunge>*{animation:lungeR .3s ease-out}
 .fighter.lunge-l>*{animation:lungeL .35s ease-out}
 .fighter.hit>*{animation:hit .35s}
@@ -565,7 +568,8 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
         <button class="rules-x" data-menu="close" aria-label="Zamknij">✕</button>
         <h2>ZASADY</h2>
         <ul class="rules">
-          <li>🎸 Trasa ma <b>3 etapy</b>, a w każdym walczysz z jednym potworem. Pokonaj wszystkie trzy.</li>
+          <li>🎸 Trasa ma <b>5 etapów</b>, a w każdym walczysz z jednym potworem. Finałem jest Bestia Pełni Księżyca.</li>
+          <li>🔁 Po finale wybierz <b>BIS</b>: tryb bez końca z losowymi, coraz silniejszymi przeciwnikami.</li>
           <li>🔊 Co turę masz <b>3 Decybele</b> (energię) i dobierasz <b>5 kart</b>. Liczba w czerwonym kółku to koszt karty.</li>
           <li>👆 Dotknij kartę i dotknij ponownie <b>albo przeciągnij ją w górę</b>, żeby zagrać.</li>
           <li>⏭️ Gdy skończą Ci się Decybele i karty za 0, tura kończy się sama. „Koniec tury” kończy ją wcześniej.</li>
@@ -599,7 +603,10 @@ const IMAGE_FILES = {
   cards1:'cards-1.webp',  // [GIG | Ślizg | Statyw]
   cards2:'cards-2.webp',  // [Wall of Death | Kabel | Butelka]
   enemyCards:'enemy-cards.webp', // [Sznurki Marionetki | Ogniste Spojrzenie | Piekielny Ryk]
-  bg3:'bg-3.webp',            // Etap 3: piekielna arena (finał)
+  bg3:'bg-3.webp',            // Etap 3: piekielna arena
+  bg4:'bg-4.webp',            // Etap 4: żelazny pociąg
+  bg5:'bg-5.webp',            // Etap 5: wiktoriańskie miasteczko (finał)
+  enemies2:'enemies-2.webp',  // [Żelazny Kolos | Bestia Pełni Księżyca] na zielonym tle
   menuBg:'menu-bg.webp',      // tło Menu Głównego
   backstage:'backstage-bg.webp', // tło przystanku BACKSTAGE / WZMACNIACZ
   victory:'victory-bg.webp',  // tło ekranu Zwycięstwa
@@ -830,7 +837,7 @@ ART.butelka=`<svg viewBox="0 0 80 50"><path d="M30 46 L34 22 L32 10 L38 4 L44 10
 /* =====================================================================
    🖼️ ŁADOWANIE I PRZETWARZANIE OBRAZÓW (ukryty <canvas>)
    ===================================================================== */
-const Assets={ hud:[null,null,null], relics:[null,null,null], bsIcons:[null,null], bg:[null,null,null], menuBg:null, backstage:null, hero:null, enemies:[null,null,null], cards:{}, enemyCards:[null,null,null,null,null], loaded:{}, canvasOK:true };
+const Assets={ hud:[null,null,null], relics:[null,null,null], bsIcons:[null,null], bg:[null,null,null,null,null], menuBg:null, backstage:null, hero:null, enemies:[null,null,null,null,null], cards:{}, enemyCards:[null,null,null,null,null], loaded:{}, canvasOK:true };
 function loadImage(src){ return new Promise(res=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>res(null); i.src=src; }); }
 function makeCanvas(w,h){ const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w)); c.height=Math.max(1,Math.round(h)); return c; }
 
@@ -844,8 +851,9 @@ function processGreenScreen(img,sx=0,sy=0,sw=img.naturalWidth,sh=img.naturalHeig
     const r=d[i],g=d[i+1],b=d[i+2],m=Math.max(r,b),diff=g-m;
     if(g>70&&diff>28){
       const a=diff>=85?0:Math.round(255*(1-(diff-28)/57));
-      d[i+3]=Math.min(d[i+3],a); d[i+1]=m+Math.min(diff,8);
-    } else if(diff>8){ d[i+1]=m+8; }
+      d[i+3]=Math.min(d[i+3],a);
+      if(a<200){ const gr=(r+b)>>1; d[i]=Math.max(gr,r*.85)|0; d[i+1]=gr; d[i+2]=Math.max(gr,b)|0; } else d[i+1]=m; // półprzezroczyste (dym, krawędzie) → szarość
+    } else if(diff>8){ d[i+1]=m+4; }
   }
   x.putImageData(im,0,0);
   return c;
@@ -893,6 +901,8 @@ async function loadAssets(onProgress){
   if(imgs.bg1) Assets.bg[0]=url('bg1');
   if(imgs.bg2) Assets.bg[1]=url('bg2'); else if(imgs.bg1) Assets.bg[1]=url('bg1');
   if(imgs.bg3) Assets.bg[2]=url('bg3');
+  if(imgs.bg4) Assets.bg[3]=url('bg4');
+  if(imgs.bg5) Assets.bg[4]=url('bg5');
   Assets.menuBg=imgs.menuBg?url('menuBg'):Assets.bg[0];
   if(imgs.backstage) Assets.backstage=url('backstage');
   if(imgs.victory) Assets.victory=url('victory');
@@ -901,6 +911,14 @@ async function loadAssets(onProgress){
   if(imgs.hero){
     try{ Assets.hero=`<img src="${trimCanvas(processGreenScreen(imgs.hero)).toDataURL('image/png')}" alt="Metalowiec">`; }
     catch(e){ Assets.canvasOK=false; Assets.hero=`<img class="chroma" src="${url('hero')}" alt="Metalowiec">`; }
+  }
+  // Bossowie etapów 4–5: 2 równe połowy w poziomie (indeksy 3 i 4)
+  if(imgs.enemies2){
+    const W=imgs.enemies2.naturalWidth,H=imgs.enemies2.naturalHeight;
+    for(let i=0;i<2;i++){
+      try{ Assets.enemies[3+i]=`<img src="${trimCanvas(processGreenScreen(imgs.enemies2,i*W/2,0,W/2,H)).toDataURL('image/png')}" alt="">`; }
+      catch(e){ Assets.canvasOK=false; Assets.enemies[3+i]=`<div class="sheet3" style="aspect-ratio:${W/2}/${H}"><img class="chroma" src="${url('enemies2')}" style="width:200%!important;left:-${i*100}%" alt=""></div>`; }
+    }
   }
   // Przeciwnicy: 3 równe części w poziomie
   if(imgs.enemies){
@@ -1027,8 +1045,12 @@ const ENEMIES=[
    pattern:[{type:'attack',value:10,name:'Sznurki Marionetki'},{type:'attack',value:6,times:2,name:'Taniec na Sznurkach'},{type:'curse',name:'Klątwa Lalkarza'},{type:'attack',value:12,name:'Drewniany Cios'}]},
   {name:'Cień z Ognistymi Oczami',hp:105,frame:1,svg:'shadow',loc:'Teatr Marionetek',weather:'mist',bg:1,
    pattern:[{type:'attack',value:14,name:'Ogniste Spojrzenie'},{type:'block',value:12,name:'Płaszcz Mroku'},{type:'attack',value:7,times:2,name:'Szpony Cienia'},{type:'buff',value:2,name:'Zew Ciemności'},{type:'curse',name:'Szept z Otchłani'},{type:'attack',value:16,name:'Pożoga Mroku'}]},
-  {name:'Piekielny Demon',hp:175,frame:2,svg:'demon',loc:'Piekielna Arena · FINAŁ',weather:'embers',bg:2,big:true,boss:true,
-   pattern:[{type:'buff',value:4,name:'Piekielny Ryk'},{type:'attack',value:14,name:'Kopyto Szatana'},{type:'attack',value:8,times:2,name:'Łańcuchy Potępienia'},{type:'block',value:16,name:'Pancerz z Lawy'},{type:'attack',value:22,name:'Ogień Piekielny'}]}
+  {name:'Piekielny Demon',hp:175,frame:2,svg:'demon',loc:'Piekielna Arena',weather:'embers',bg:2,big:true,boss:true,
+   pattern:[{type:'buff',value:4,name:'Piekielny Ryk'},{type:'attack',value:14,name:'Kopyto Szatana'},{type:'attack',value:8,times:2,name:'Łańcuchy Potępienia'},{type:'block',value:16,name:'Pancerz z Lawy'},{type:'attack',value:22,name:'Ogień Piekielny'}]},
+  {name:'Żelazny Kolos',hp:135,frame:3,svg:'demon',loc:'Żelazny Pociąg',weather:'embers',bg:3,big:true,boss:true,
+   pattern:[{type:'attack',value:18,name:'Parowy Taran'},{type:'buff',value:5,block:8,name:'Gwizd Zagłady'}]},
+  {name:'Bestia Pełni Księżyca',hp:160,frame:4,svg:'shadow',loc:'Wiktoriańskie Miasteczko · FINAŁ',weather:'mist',bg:4,big:true,boss:true,final:true,
+   pattern:[{type:'buff',value:6,heal:10,name:'Wycie do Księżyca'},{type:'attack',value:20,name:'Rozszarpanie'}]}
 ];
 
 /* =====================================================================
@@ -1064,7 +1086,7 @@ function setEnemySprite(def){
 function setBackground(def){
   const b=$('bgImg'),own=Assets.bg[def.bg],src=own||Assets.bg[1]||Assets.bg[0];
   if(src){ b.style.backgroundImage=`url('${src}')`; b.classList.add('on'); } else b.classList.remove('on');
-  sceneEl.className='w'+(S.wave+1)+(def.boss?' boss':'')+(def.boss&&own?' own-bg':'');
+  sceneEl.className='w'+(Math.min(def.bg,2)+1)+(def.boss?' boss':'')+(def.boss&&own?' own-bg':'');
 }
 
 /* ---------- RENDER ---------- */
@@ -1102,7 +1124,7 @@ function intentInfo(){
     return {ic:'⚔️',cls:'atk',name:it.name,val:t>1?`${v}×${t}`:`${v}`,desc:t>1?`Zadaje ${v} obr. ${t} razy`:`Zadaje ${v} obrażeń`}; }
   if(it.type==='block') return {ic:'🛡️',cls:'def',name:it.name,val:`+${it.value}`,desc:`Zyskuje ${it.value} Pancerza`};
   if(it.type==='curse') return {ic:'☠️',cls:'curse',name:it.name,val:'2',desc:'Osłabienie: −25% Twoich obr.'};
-  return {ic:'🔥',cls:'buff',name:it.name,val:`+${it.value}`,desc:`+${it.value} Siły do ataków`};
+  return {ic:'🔥',cls:'buff',name:it.name,val:`+${it.value}`,desc:`+${it.value} Siły`+(it.block?` i ${it.block} Pancerza`:'')+(it.heal?`, leczy ${it.heal} HP`:'')};
 }
 function intentArt(){ const d=S.enemy&&S.enemy.def,a=d&&Assets.enemyCards[d.cardArt??d.frame]; return a?`<div class="ic-art">${a}</div>`:''; }
 function intentCardHTML(i){ return intentArt()+`<div class="ic-body"><div class="ic-head"><span class="ic-ico">${withIcons(i.ic)}</span><span class="ic-val">${i.val}</span></div><div class="ic-name">${i.name}</div><div class="ic-desc">${i.desc}</div></div>`; }
@@ -1294,7 +1316,9 @@ async function enemyTurn(){
     for(let k=0;k<(it.times||1);k++){ anim(enemyEl,'lunge-l'); await sleep(170); hitPlayer(calcEnemyDmg(it.value)); await sleep(330); if(S.hp<=0) break; }
   } else if(it.type==='block'){ e.block+=it.value; audio.play('shield'); floatText(enemyEl,'+'+it.value+' 🛡','block'); }
   else if(it.type==='curse'){ S.weak+=2; audio.play('curse'); flash('radial-gradient(circle,transparent 30%,rgba(120,30,200,.7))'); floatText(heroEl,'KLĄTWA! Osłabienie','curse'); }
-  else if(it.type==='buff'){ e.str+=it.value; audio.play('roar'); anim(enemyEl,'shred'); floatText(enemyEl,'WZMOCNIENIE +'+it.value,'info'); shake(false); }
+  else if(it.type==='buff'){ e.str+=it.value; audio.play('roar'); anim(enemyEl,'shred'); floatText(enemyEl,'WZMOCNIENIE +'+it.value,'info'); shake(false);
+    if(it.block){ e.block+=it.block; setTimeout(()=>floatText(enemyEl,'+'+it.block+' 🛡','block'),250); }
+    if(it.heal){ const h=Math.min(it.heal,e.maxHp-e.hp); e.hp+=h; if(h) setTimeout(()=>floatText(enemyEl,'+'+h+' HP','heal'),450); } }
   if(e.vuln>0) e.vuln--;
   renderStatus(); await sleep(300);
 }
@@ -1304,22 +1328,31 @@ async function checkEnemyDead(){
   enemyEl.classList.add('dying'); audio.play('roar'); shake(true); await sleep(1000);
   [...S.hand].forEach(c=>{ const el=cardEls.get(c.uid); if(el) el.remove(); cardEls.delete(c.uid); });
   S.hand=[];
-  if(S.wave<ENEMIES.length-1) showReward(); else showVictory();
+  if(S.wave===TOUR_LEN-1&&!S.endless) showVictory(); else showReward();
 }
 
 /* ---------- ETAPY TRASY ---------- */
+const TOUR_LEN=ENEMIES.length;   // 5 etapów; od 6. etapu tryb BIS (bez końca)
+function stageDef(i){
+  if(i<TOUR_LEN) return ENEMIES[i];
+  // BIS: losowy przeciwnik z tłem swojego etapu, coraz silniejszy
+  let k; do{ k=Math.random()*TOUR_LEN|0; }while(TOUR_LEN>1&&k===S.lastBisPick); S.lastBisPick=k;
+  const base=ENEMIES[k],lvl=i-TOUR_LEN+1;
+  return {...base,hp:Math.round(base.hp*(1+.18*lvl)),bisStr:lvl,loc:'BIS · '+base.loc.replace(' · FINAŁ',''),final:false,endless:true};
+}
+function stageLabel(i){ return i<TOUR_LEN?`ETAP ${i+1}/${TOUR_LEN}`:`BIS · ETAP ${i+1}`; }
 async function startWave(i){
-  S.wave=i; const def=ENEMIES[i]; statStage(i+1);
-  S.enemy={def,hp:def.hp,maxHp:def.hp,block:0,str:0,vuln:0,stun:0,turn:0,intent:def.pattern[0]};
+  S.wave=i; const def=stageDef(i); statStage(i+1);
+  S.enemy={def,hp:def.hp,maxHp:def.hp,block:0,str:def.bisStr||0,vuln:0,stun:0,turn:0,intent:def.pattern[0]};
   setBackground(def);
-  $('waveLabel').innerHTML=`ETAP ${i+1}/3<small>${def.loc}</small>`;
+  $('waveLabel').innerHTML=`${stageLabel(i)}<small>${def.loc}</small>`;
   $('enemyName').textContent=def.name+(def.boss?' 👑':' 💀');
   setEnemySprite(def); void enemyEl.offsetWidth; enemyEl.classList.add('enter');
-  Weather.setMode(def.weather); audio.setTrack(i);
+  Weather.setMode(def.weather); audio.setTrack(Math.min(2,def.frame===4?2:def.frame%3));
   cardEls.forEach(el=>el.remove()); cardEls.clear();
   S.hand=[]; S.discard=[]; S.exhaust=[]; S.bturn=0; S.draw=shuffle(S.deck.map(c=>c)); S.gig=0; S.weak=0; S.armor=0; S.busy=true;
   renderStatus();
-  const b=$('banner'); b.innerHTML=`<h2>${def.boss?'FINAŁ':'ETAP '+(i+1)}</h2><p>${def.name}</p>`; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+  const b=$('banner'); b.innerHTML=`<h2>${def.final?'FINAŁ':def.endless?'BIS '+(i+1):'ETAP '+(i+1)}</h2><p>${def.name}</p>`; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
   await sleep(1300); await startPlayerTurn();
 }
 
@@ -1485,8 +1518,8 @@ function showVictory(){
         <div><b>${S.played}</b><small>KARTY</small></div><div><b>${S.hp}/${S.maxHp}</b><small>HP</small></div>
         <div><b>${S.deck.length}</b><small>TALIA</small></div><div><b>${S.deck.filter(c=>c.up).length}</b><small>ULEPSZENIA</small></div>
       </div>
-      <button class="btn big" data-act="restart">BIS! 🤘</button>
-      <button class="btn ghost" data-act="menu">MENU GŁÓWNE</button>
+      <button class="btn big" data-act="bis">BIS! 🤘 GRAJ DALEJ</button>
+      <div class="end-row"><button class="btn ghost" data-act="restart">NOWA TRASA</button><button class="btn ghost" data-act="menu">MENU GŁÓWNE</button></div>
     </div></div>`,'victory endscreen');
   if(Assets.victory) overlayEl.style.backgroundImage=`url('${Assets.victory}')`;
 }
@@ -1500,7 +1533,7 @@ function gameOver(){
         ${rec}
         <p class="sub">Pokonał cię: ${S.enemy.def.name}</p>
         <div class="vic-stats">
-          <div><b>${S.wave+1}/3</b><small>ETAP</small></div><div><b>${S.turns}</b><small>TURY</small></div><div><b>${S.dealt}</b><small>OBRAŻENIA</small></div>
+          <div><b>${S.wave<TOUR_LEN?(S.wave+1)+'/'+TOUR_LEN:'BIS '+(S.wave+1)}</b><small>ETAP</small></div><div><b>${S.turns}</b><small>TURY</small></div><div><b>${S.dealt}</b><small>OBRAŻENIA</small></div>
           <div><b>${S.played}</b><small>KARTY</small></div><div><b>${S.deck.length}</b><small>TALIA</small></div><div><b>${S.enemy.hp}</b><small>HP WROGA</small></div>
         </div>
         <button class="btn big" data-act="restart">JESZCZE RAZ</button>
@@ -1515,6 +1548,7 @@ overlayEl.addEventListener('click',e=>{
   const a=t.dataset.act;
   if(a==='start'){ audio.init(); audio.startBGM(); newGame(); }
   else if(a==='restart') newGame();
+  else if(a==='bis'){ S.over=false; S.endless=true; S.recordsBefore=Stats.load(); S.hp=Math.min(S.maxHp,S.hp+Math.round(S.maxHp*.3)); hideOverlay(); showReward(); }
   else if(a==='menu') showMenu();
   else if(a==='pick'){ S.deck.push(makeCard(t.dataset.id)); hideOverlay(); showBackstage(); }
   else if(a==='skip'){ S.maxHp+=6; S.hp+=6; hideOverlay(); showBackstage(); }
