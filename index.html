@@ -371,6 +371,23 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 #overlay.defeat .end-panel{border-color:rgba(200,40,40,.4)}
 #overlay.defeat .end-panel .sub{color:#ffb3b3}
 .cname.long{font-size:.68em;padding-left:2.3em}
+/* ================= RELIKTY ================= */
+#relicBar{display:flex;gap:5px;margin-top:6px;min-height:0}
+.relic{width:36px;height:36px;padding:1px;border-radius:7px;background:rgba(0,0,0,.65);border:2px solid var(--gold);box-shadow:0 0 8px rgba(245,183,0,.45),inset 0 0 6px rgba(0,0,0,.8);display:grid;place-items:center;animation:pop .4s}
+.relic img{width:30px;height:30px;object-fit:contain;display:block}
+.relic:active{transform:scale(.9)}
+.relic-emoji{font-size:19px;line-height:1}
+#relicTip{position:absolute;z-index:96;width:220px;padding:8px 10px;border-radius:10px;background:rgba(10,8,6,.95);border:2px solid var(--gold);box-shadow:0 6px 18px #000;pointer-events:none;opacity:0;transform:translateY(-6px);transition:opacity .18s,transform .18s}
+#relicTip.show{opacity:1;transform:none}
+#relicTip b{display:block;color:var(--gold);font-size:13px;margin-bottom:2px}
+#relicTip span{font-size:12px;color:#ddd;font-family:Arial,sans-serif;line-height:1.3}
+#relicTip::before{content:'';position:absolute;top:-8px;left:16px;border:6px solid transparent;border-bottom-color:var(--gold);border-top:0}
+.relic-gain{display:flex;align-items:center;gap:12px;text-align:left;margin:4px auto 12px;padding:10px 12px;max-width:330px;border-radius:12px;background:rgba(245,183,0,.08);border:1px solid rgba(245,183,0,.5);animation:pop .5s}
+.relic.big{width:58px;height:58px;flex:0 0 58px;pointer-events:none}
+.relic.big img{width:50px;height:50px}.relic.big .relic-emoji{font-size:30px}
+.relic-gain small{display:block;font-size:10px;letter-spacing:2px;color:var(--gold)}
+.relic-gain b{display:block;font-size:15px;color:#fff}
+.relic-gain span{font-size:12px;color:#ccc;font-family:Arial,sans-serif}
 </style>
 </head>
 <body>
@@ -435,7 +452,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
     <div id="bgTint"></div>
     <canvas id="weather"></canvas>
     <div id="lightning"></div>
-    <div id="topbar"><div id="waveLabel">ETAP 1/3<small>Cmentarz w deszczu</small></div><button id="muteBtn" aria-label="Wycisz / Graj">🔊</button></div>
+    <div id="topbar"><div class="tb-left"><div id="waveLabel">ETAP 1/3<small>Cmentarz w deszczu</small></div><div id="relicBar"></div></div><button id="muteBtn" aria-label="Wycisz / Graj">🔊</button></div>
     <div class="fighter" id="hero"></div>
     <div class="fighter" id="enemy"></div>
     <div class="intent" id="intent"></div>
@@ -464,6 +481,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
   </div>
 
   <div id="flash"></div>
+  <div id="relicTip"></div>
   <div id="banner"></div>
 
   <!-- ================= BACKSTAGE / WZMACNIACZ ================= -->
@@ -515,6 +533,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
           <li>🛡️ Pancerz pochłania obrażenia i znika na początku Twojej tury.</li>
           <li>🎯 <b>Podatność</b>: wróg otrzymuje +50% obrażeń. 💫 <b>Ogłuszenie</b>: wróg traci turę. 😵 <b>Osłabienie</b>: zadajesz 25% mniej.</li>
           <li>🏆 Po każdej wygranej walce wybierasz 1 z 3 kart do talii.</li>
+          <li>💀 <b>Relikty</b>: zaczynasz z jednym, kolejny dostajesz po każdym etapie. Dotknij ikony na górnym pasku, żeby zobaczyć, co daje.</li>
         </ul>
         <h2>KARTY</h2>
         <div class="card-gallery" id="cardGallery"></div>
@@ -545,7 +564,8 @@ const IMAGE_FILES = {
   victory:'victory-bg.webp',  // tło ekranu Zwycięstwa
   defeat:'defeat-bg.webp',    // tło ekranu Porażki
   cards3:'cards-3.webp',      // [As Pik | Dzwon Zagłady | Bieg do Wzgórz | Mistrz Marionetek]
-  bsIcons:'backstage-icons.webp' // [Odpoczynek | Wzmacniacz] na zielonym tle
+  bsIcons:'backstage-icons.webp', // [Odpoczynek | Wzmacniacz] na zielonym tle
+  relics:'relics.webp'        // [High-Topy | Kurtka | Wzmacniacz] na zielonym tle
 };
 const AUDIO_FILES = {
   bgm:'bgm.mp3',            // zapętlona muzyka w tle
@@ -767,7 +787,7 @@ ART.butelka=`<svg viewBox="0 0 80 50"><path d="M30 46 L34 22 L32 10 L38 4 L44 10
 /* =====================================================================
    🖼️ ŁADOWANIE I PRZETWARZANIE OBRAZÓW (ukryty <canvas>)
    ===================================================================== */
-const Assets={ bsIcons:[null,null], bg:[null,null,null], menuBg:null, backstage:null, hero:null, enemies:[null,null,null], cards:{}, enemyCards:[null,null,null], loaded:{}, canvasOK:true };
+const Assets={ relics:[null,null,null], bsIcons:[null,null], bg:[null,null,null], menuBg:null, backstage:null, hero:null, enemies:[null,null,null], cards:{}, enemyCards:[null,null,null], loaded:{}, canvasOK:true };
 function loadImage(src){ return new Promise(res=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>res(null); i.src=src; }); }
 function makeCanvas(w,h){ const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w)); c.height=Math.max(1,Math.round(h)); return c; }
 
@@ -860,6 +880,14 @@ async function loadAssets(onProgress){
       catch(e){ Assets.canvasOK=false; Assets.enemyCards[i]=cssCardCrop(url('enemyCards'),imgs.enemyCards,i); }
     }
   }
+  // Relikty: 3 równe części w poziomie, bez zielonego tła
+  if(imgs.relics){
+    const W=imgs.relics.naturalWidth,H=imgs.relics.naturalHeight;
+    for(let i=0;i<3;i++){
+      try{ Assets.relics[i]=trimCanvas(processGreenScreen(imgs.relics,i*W/3,0,W/3,H),2).toDataURL('image/png'); }
+      catch(e){ Assets.canvasOK=false; }
+    }
+  }
   // Ikony Backstage: lewa i prawa połowa arkusza, bez zielonego tła, przycięte
   if(imgs.bsIcons){
     const W=imgs.bsIcons.naturalWidth,H=imgs.bsIcons.naturalHeight;
@@ -876,8 +904,8 @@ async function loadAssets(onProgress){
    ===================================================================== */
 /* v = [wartość zwykła, wartość ulepszona (+)] */
 const CARDS={
-  gig:{name:'GIG – Gitara Elektryczna',cost:2,type:'attack',rare:true,v:[22,28],desc:u=>`Zadaje ${pd(V('gig',u))} obrażeń falą dźwiękową. Odzyskaj <b>2</b> Decybele.`,
-    async play(u){ await gigBlast(); await hitEnemy(V('gig',u),{silent:true}); gainEnergy(2); }},
+  gig:{name:'GIG – Gitara Elektryczna',cost:2,type:'attack',rare:true,v:[22,28],desc:u=>`Zadaje ${pd(V('gig',u)+gigBonus())} obrażeń falą dźwiękową. Odzyskaj <b>2</b> Decybele.`,
+    async play(u){ await gigBlast(); await hitEnemy(V('gig',u)+gigBonus(),{silent:true}); gainEnergy(2); }},
   slizg:{name:'Ślizg na Białych Butach',cost:1,type:'skill',v:[8,11],desc:u=>`Daje <b>${V('slizg',u)}</b> Pancerza. Dobierz <b>1</b> kartę.`,
     async play(u){ gainArmor(V('slizg',u)); await drawCards(1); }},
   statyw:{name:'Cios Statywem',cost:1,type:'attack',v:[9,12],desc:u=>`Zadaje ${pd(V('statyw',u))} obrażeń.`,
@@ -898,6 +926,40 @@ const CARDS={
     async play(u){ if(u) await hitEnemy(8); const e=S.enemy; if(e.hp>0){ e.stun=1; e.vuln+=2; floatText(enemyEl,'POCIĄGAM ZA SZNURKI!','curse'); renderStatus(); } }}
 };
 const V=(id,u)=>CARDS[id].v[u?1:0];
+
+/* =====================================================================
+   💀 RELIKTY – ekwipunek Metalowca (pasek na górze sceny)
+   ===================================================================== */
+const RELICS={
+  hightops:{name:'Białe High-Topy',frame:0,emoji:'👟',desc:'+1 karta w 1. turze każdej walki.'},
+  jacket:{name:'Skórzana Kurtka z Ćwiekami',frame:1,emoji:'🧥',desc:'+6 Pancerza na start każdej walki.'},
+  amp:{name:'Przesterowany Wzmacniacz',frame:2,emoji:'🔥',desc:'+8 obrażeń do karty GIG i solo GIG.'}
+};
+const hasRelic=id=>S&&S.relics&&S.relics.includes(id);
+const gigBonus=()=>hasRelic('amp')?8:0;
+function relicIcon(id){ const r=RELICS[id],src=Assets.relics[r.frame]; return src?`<img src="${src}" alt="${r.name}">`:`<span class="relic-emoji">${r.emoji}</span>`; }
+function grantRelic(){
+  const left=Object.keys(RELICS).filter(id=>!S.relics.includes(id)); if(!left.length) return null;
+  const id=left[Math.random()*left.length|0]; S.relics.push(id); renderRelics(); return id;
+}
+function renderRelics(){
+  const bar=$('relicBar'); if(!bar) return;
+  bar.innerHTML=(S.relics||[]).map(id=>`<button class="relic" data-relic="${id}" aria-label="${RELICS[id].name}">${relicIcon(id)}</button>`).join('');
+}
+let tipTimer=null;
+function showRelicTip(btn){
+  const id=btn.dataset.relic,r=RELICS[id],tip=$('relicTip'),g=gameEl.getBoundingClientRect(),b=btn.getBoundingClientRect();
+  tip.innerHTML=`<b>${r.name}</b><span>${r.desc}</span>`;
+  tip.style.left=Math.max(8,Math.min(g.width-228,b.left-g.left-6))+'px'; tip.style.top=(b.bottom-g.top+8)+'px';
+  tip.classList.remove('show'); void tip.offsetWidth; tip.classList.add('show');
+  clearTimeout(tipTimer); tipTimer=setTimeout(()=>tip.classList.remove('show'),3200);
+}
+document.addEventListener('pointerdown',e=>{
+  const btn=e.target.closest('.relic');
+  if(btn){ e.stopPropagation(); showRelicTip(btn); audio.play('select'); }
+  else $('relicTip').classList.remove('show');
+},true);
+
 const ENEMIES=[
   {name:'Opętana Marionetka',hp:66,frame:0,svg:'marionette',loc:'Cmentarz w deszczu',weather:'rain',bg:0,
    pattern:[{type:'attack',value:10,name:'Sznurki Marionetki'},{type:'attack',value:6,times:2,name:'Taniec na Sznurkach'},{type:'curse',name:'Klątwa Lalkarza'},{type:'attack',value:12,name:'Drewniany Cios'}]},
@@ -920,7 +982,7 @@ let S;
 
 function newState(){
   S={hp:75,maxHp:75,armor:0,energy:3,maxEnergy:3,weak:0,gig:0,gigMax:4,
-     deck:[],draw:[],hand:[],discard:[],exhaust:[],wave:0,enemy:null,busy:true,selected:null,turns:0,dealt:0,played:0,over:false};
+     deck:[],draw:[],hand:[],discard:[],exhaust:[],wave:0,enemy:null,busy:true,selected:null,turns:0,dealt:0,played:0,over:false,relics:[],bturn:0};
   ['statyw','statyw','statyw','statyw','slizg','slizg','slizg','slizg','kabel','wall','butelka','gig'].forEach(id=>S.deck.push(makeCard(id)));
 }
 const calcPlayerDmg=v=>{ const e=S.enemy; return Math.floor(v*(S.weak>0?.75:1)*(e&&e.vuln>0?1.5:1)); };
@@ -1131,7 +1193,7 @@ async function playCard(uid){
 async function useGig(){
   if(S.busy||S.over||S.gig<S.gigMax) return;
   S.busy=true; S.gig=0; S.selected=null; layoutHand(); renderStatus();
-  await gigBlast(); await hitEnemy(22,{silent:true}); gainEnergy(2);
+  await gigBlast(); await hitEnemy(22+gigBonus(),{silent:true}); gainEnergy(2);
   S.busy=false; renderStatus(); layoutHand(); await checkEnemyDead();
   scheduleAutoEnd();
 }
@@ -1144,8 +1206,11 @@ function scheduleAutoEnd(){
   autoEndTimer=setTimeout(()=>{ if(!S.busy&&!drag&&noMovesLeft()){ floatText($('endBtn'),'AUTO KONIEC TURY','info'); endTurn(); } else if(noMovesLeft()) scheduleAutoEnd(); },800);
 }
 async function startPlayerTurn(){
-  S.turns++; S.armor=0; S.energy=S.maxEnergy; S.busy=true; renderStatus();
-  await drawCards(5); S.busy=false; renderStatus(); layoutHand();
+  S.turns++; S.bturn++; S.armor=0; S.energy=S.maxEnergy; S.busy=true;
+  const first=S.bturn===1;
+  if(first&&hasRelic('jacket')){ S.armor=6; floatText(heroEl,'+6 🛡 KURTKA','block'); }
+  renderStatus();
+  await drawCards(5+(first&&hasRelic('hightops')?1:0)); S.busy=false; renderStatus(); layoutHand();
 }
 async function endTurn(){
   clearTimeout(autoEndTimer);
@@ -1190,7 +1255,7 @@ async function startWave(i){
   setEnemySprite(def); void enemyEl.offsetWidth; enemyEl.classList.add('enter');
   Weather.setMode(def.weather); audio.setTrack(i);
   cardEls.forEach(el=>el.remove()); cardEls.clear();
-  S.hand=[]; S.discard=[]; S.exhaust=[]; S.draw=shuffle(S.deck.map(c=>c)); S.gig=0; S.weak=0; S.armor=0; S.busy=true;
+  S.hand=[]; S.discard=[]; S.exhaust=[]; S.bturn=0; S.draw=shuffle(S.deck.map(c=>c)); S.gig=0; S.weak=0; S.armor=0; S.busy=true;
   renderStatus();
   const b=$('banner'); b.innerHTML=`<h2>${def.boss?'FINAŁ':'ETAP '+(i+1)}</h2><p>${def.name}</p>`; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
   await sleep(1300); await startPlayerTurn();
@@ -1297,7 +1362,9 @@ function rewardOptions(){
 }
 function showReward(){
   const heal=Math.min(10,S.maxHp-S.hp); S.hp+=heal; renderStatus(); audio.play('win');
-  showOverlay(`<div class="ov-box"><h2>KONCERT ZAGRANY!</h2><p class="sub">+${heal} HP · wybierz 1 z 3 kart do talii</p>
+  const rel=grantRelic();
+  const relHTML=rel?`<div class="relic-gain"><div class="relic big">${relicIcon(rel)}</div><div><small>NOWY RELIKT!</small><b>${RELICS[rel].name}</b><span>${RELICS[rel].desc}</span></div></div>`:'';
+  showOverlay(`<div class="ov-box"><h2>KONCERT ZAGRANY!</h2>${relHTML}<p class="sub">+${heal} HP · wybierz 1 z 3 kart do talii</p>
   <div class="reward-row">${rewardOptions().map(id=>`<div class="${cardClass(id)} static" data-act="pick" data-id="${id}">${cardHTML(id)}</div>`).join('')}</div>
   <button class="btn ghost" data-act="skip">Pomiń (+6 maks. HP)</button></div>`);
 }
@@ -1334,7 +1401,7 @@ function gameOver(){
     if(Assets.defeat) overlayEl.style.backgroundImage=`url('${Assets.defeat}')`;
   },1100);
 }
-function newGame(){ bsEl.classList.add('hidden'); newState(); setHeroSprite(); hideOverlay(); startWave(0); }
+function newGame(){ bsEl.classList.add('hidden'); newState(); grantRelic(); setHeroSprite(); hideOverlay(); startWave(0); }
 overlayEl.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]'); if(!t) return;
   const a=t.dataset.act;
