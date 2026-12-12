@@ -467,6 +467,75 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .card.static,.card.static *{touch-action:pan-y}
 #rules,.bs-col,.pk-box,#overlay{touch-action:pan-y;overscroll-behavior:contain}
 .card.static{will-change:auto}
+/* ================= SMACZKI ================= */
+/* Bohater: headbanging w rytm (sp-wrap), akcje nadpisują go na chwilę */
+#hero.sprite>.sp-wrap{transform-origin:50% 100%;animation:headbang var(--beat,1s) ease-in-out infinite}
+@keyframes headbang{0%,100%{transform:rotate(0) scale(1,1)}35%{transform:rotate(-2.2deg) scale(1.012,.985) translateY(2px)}60%{transform:rotate(1deg) scale(.995,1.01)}}
+#hero.lowhp>.sp-wrap{animation:stagger 1.8s ease-in-out infinite}
+@keyframes stagger{0%,100%{transform:rotate(-1.5deg) translateX(-2px)}50%{transform:rotate(2deg) translateX(3px) scale(1,.97)}}
+#hero.lowhp{filter:saturate(.75)}
+.fighter.atk>*{animation:heroAtk .42s cubic-bezier(.3,.7,.3,1)!important}
+@keyframes heroAtk{0%{transform:none}28%{transform:translateX(-10px) rotate(-7deg) scale(.96,1.04)}55%{transform:translateX(38px) rotate(9deg) scale(1.07,.95)}100%{transform:none}}
+.fighter.guard>*{animation:heroGuard .5s ease-out!important}
+@keyframes heroGuard{0%{transform:none}35%{transform:translateY(8px) scale(1.04,.9);filter:drop-shadow(0 0 14px #3fa9f5)}100%{transform:none}}
+.fighter.hurt>*{animation:heroHurt .38s!important}
+.fighter.hurt-big>*{animation:heroHurt .55s!important}
+@keyframes heroHurt{0%{filter:brightness(3) saturate(0)}25%{transform:translateX(-22px) rotate(-6deg);filter:brightness(1.6) sepia(1) hue-rotate(-40deg) saturate(5)}55%{transform:translateX(6px) rotate(2deg)}100%{transform:none;filter:none}}
+.fighter.shred>*{filter:drop-shadow(0 0 16px #b06bff) drop-shadow(0 0 30px #f5b700)}
+#hero.cheer>*{animation:heroCheer 1.2s cubic-bezier(.2,.9,.3,1.2)!important}
+@keyframes heroCheer{0%{transform:none}25%{transform:translateY(-34px) scale(1.06)}45%{transform:translateY(0) scale(1.03,.95)}60%{transform:translateY(-14px)}80%{transform:none;filter:drop-shadow(0 0 18px #ffd23b)}100%{transform:none}}
+.fx{position:absolute;pointer-events:none;z-index:8;transform:translate(-50%,-50%)}
+.fx.slash{width:160px;height:160px;margin-left:60px;border-radius:50%;border-right:6px solid rgba(255,255,255,.9);border-top:3px solid rgba(255,220,150,.6);filter:drop-shadow(0 0 8px #ffd27a);animation:slash .42s ease-out forwards}
+@keyframes slash{0%{opacity:0;transform:translate(-50%,-50%) rotate(-70deg) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(40deg) scale(1.15)}}
+.fx.bubble{width:150px;height:220px;border-radius:50%;border:3px solid #7cc8ff;background:radial-gradient(ellipse,rgba(63,169,245,.05),rgba(63,169,245,.28));box-shadow:0 0 22px #3fa9f5,inset 0 0 18px #3fa9f5;animation:bubble .65s ease-out forwards}
+@keyframes bubble{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.2)}}
+.fx.aura{width:220px;height:300px;border-radius:50%;background:radial-gradient(ellipse,rgba(176,107,255,.45),rgba(245,183,0,.15) 55%,transparent 70%);animation:aura .9s ease-out forwards}
+@keyframes aura{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.4)}}
+.fx.spot{width:200px;height:420px;margin-top:-90px;background:linear-gradient(rgba(255,240,180,.0),rgba(255,230,150,.35) 60%,rgba(255,230,150,0));clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);mix-blend-mode:screen;animation:spot 1.3s ease-out forwards}
+@keyframes spot{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+#game.hitstop *{animation-play-state:paused!important}
+/* Niebezpieczeństwo: pulsująca czerwona obwódka przy niskim HP */
+#game.danger #scene::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:13;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(190,0,0,.42) 100%);animation:danger 1.1s ease-in-out infinite}
+@keyframes danger{0%,100%{opacity:.55}50%{opacity:1}}
+/* Ślady kart */
+.trail{position:absolute;z-index:79;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);animation:trail .5s ease-out forwards;mix-blend-mode:screen}
+@keyframes trail{to{opacity:0;transform:translate(-50%,-50%) scale(.2)}}
+.trail.fire{background:radial-gradient(circle,#fff6c0,#ff9a1a 45%,rgba(255,40,0,0) 72%)}
+.trail.blood{background:radial-gradient(circle,#ff6b6b,#b3001a 50%,rgba(80,0,0,0) 72%);mix-blend-mode:normal}
+.trail.bolt{background:radial-gradient(circle,#fff,#c58cff 40%,rgba(120,40,255,0) 72%)}
+.trail.ice{background:radial-gradient(circle,#fff,#8fd0ff 40%,rgba(40,140,255,0) 72%)}
+.trail.toxic{background:radial-gradient(circle,#eaffd0,#3dff6a 40%,rgba(0,160,40,0) 72%)}
+.trail.gold{background:radial-gradient(circle,#fff,#ffd23b 40%,rgba(255,150,0,0) 72%)}
+/* Combo */
+#combo{position:absolute;left:50%;top:22%;z-index:72;pointer-events:none;text-align:center;opacity:0;transform:translateX(-50%)}
+#combo.show{animation:combo 1.3s ease-out forwards}
+#combo b{display:block;font-family:var(--metal);font-size:40px;color:#fff;text-shadow:0 0 14px #ff5a00,0 3px 0 #000;line-height:1}
+#combo span{display:block;font-weight:700;letter-spacing:3px;font-size:15px;color:#ffd23b;text-shadow:0 2px 4px #000}
+#combo.lvl5 b,#combo.lvl6 b{font-size:50px;color:#ffe066;text-shadow:0 0 20px #ff2a00,0 0 40px #ff9000,0 3px 0 #000}
+@keyframes combo{0%{opacity:0;transform:translateX(-50%) scale(2.2) rotate(-6deg)}15%{opacity:1;transform:translateX(-50%) scale(1) rotate(-3deg)}75%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-24px) scale(.95) rotate(-3deg)}}
+/* Kill-cam */
+#scene{transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+#scene.killcam{transform:scale(1.14)}
+#scene.boss-kill{transform:scale(1.24)}
+.spark{position:absolute;width:7px;height:7px;border-radius:50%;z-index:9;pointer-events:none;background:radial-gradient(circle,#fff,#ffcc33 45%,rgba(255,80,0,0) 72%);animation:spark 1s ease-out forwards}
+@keyframes spark{0%{transform:translate(-50%,-50%) scale(1.6)}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2);opacity:0}}
+.fighter.dying{animation-duration:1.2s}
+/* ================= TŁUM ================= */
+#crowd{position:absolute;left:-6%;right:-6%;bottom:-5%;height:33%;z-index:7;pointer-events:none}
+.crowd-l{position:absolute;left:0;right:0;bottom:0;height:100%;background-repeat:repeat-x;background-position:bottom center;background-size:auto 100%;transform-origin:50% 100%;will-change:transform}
+.crowd-l.back{bottom:9%;height:88%;opacity:.38;filter:blur(.6px) brightness(1.6);background-position:30% 100%;animation:crowdM var(--beat,1s) ease-in-out infinite}
+.crowd-l.mid{bottom:4%;height:94%;opacity:.62;filter:brightness(1.3);background-position:70% 100%;animation:crowdA var(--beat,1s) ease-in-out infinite;animation-delay:calc(var(--beat,1s) * -.5)}
+.crowd-l.front{animation:crowdA var(--beat,1s) ease-in-out infinite;filter:drop-shadow(0 -2px 6px rgba(255,90,0,.25))}
+@keyframes crowdA{0%,100%{transform:translateY(0) scaleY(1)}40%{transform:translateY(6%) scaleY(.97)}70%{transform:translateY(-2%) scaleY(1.02)}}
+@keyframes crowdM{0%,100%{transform:scaleX(-1) translateY(0)}50%{transform:scaleX(-1) translateY(7%)}}
+#crowd.tense .crowd-l{animation-duration:calc(var(--beat,1s) * 2.2)}
+#crowd.hype .front,#crowd.hype .mid{animation:crowdJump .45s ease-out 2}
+#crowd.hype2 .front,#crowd.hype2 .mid{animation:crowdJump .4s ease-out 3}
+#crowd.hype3 .crowd-l.front,#crowd.hype3 .crowd-l.mid{animation:crowdJump .38s ease-out 5}
+#crowd.hype2 .back,#crowd.hype3 .back{animation:crowdJumpM .42s ease-out 4}
+@keyframes crowdJump{0%,100%{transform:translateY(0)}35%{transform:translateY(-16%) scaleY(1.05)}65%{transform:translateY(3%) scaleY(.97)}}
+@keyframes crowdJumpM{0%,100%{transform:scaleX(-1) translateY(0)}40%{transform:scaleX(-1) translateY(-12%)}}
+.unit-ui{z-index:9}
 </style>
 </head>
 <body>
@@ -534,6 +603,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
     <div id="topbar"><div class="tb-left"><div id="waveLabel">ETAP 1/3<small>Cmentarz w deszczu</small></div><div id="relicBar"></div></div><button id="muteBtn" aria-label="Wycisz / Graj">🔊</button></div>
     <div class="fighter" id="hero"></div>
     <div class="fighter" id="enemy"></div>
+    <div id="crowd"><div class="crowd-l back"></div><div class="crowd-l mid"></div><div class="crowd-l front"></div></div>
     <div class="intent" id="intent"></div>
     <div class="unit-ui" id="heroUI">
       <div class="uname">🤘 Metalowiec</div>
@@ -561,6 +631,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 
   <div id="flash"></div>
   <div id="cardPreview"></div>
+  <div id="combo"></div>
   <div id="picker" class="hidden"><div class="pk-box"><div class="pk-title" id="pkTitle"></div><div class="pk-grid" id="pkGrid"></div><button class="btn ghost" id="pkSkip">Pomiń</button></div></div>
   <div id="relicTip"></div>
   <div id="banner"></div>
@@ -669,7 +740,8 @@ const IMAGE_FILES = {
   archetypes:'archetypes.webp', // siatka 2x2: [Shredder | Moshpit] / [Ściana Wzmacniaczy | Czarny Rytuał]
   archetypes2:'archetypes-2.webp', // siatka 2x2: [Perkusja | Łańcuchy] / [Barierka | Księga Cieni]
   archetypes3:'archetypes-3.webp', // siatka 2x2: [Kostka | Pirotechnika] / [Złota Płyta | Róg Wikinga]
-  enemyCards3:'enemy-cards-3.webp' // siatka 2x2: [Klątwa | Tarcza] / [Pazury | Wzmocnienie] – karty wrogów
+  enemyCards3:'enemy-cards-3.webp', // siatka 2x2: [Klątwa | Tarcza] / [Pazury | Wzmocnienie] – karty wrogów
+  crowd:'crowd.webp'          // tłum pod sceną (sylwetki na zielonym tle)
 };
 const AUDIO_FILES = {
   bgm:'bgm.mp3',            // zapętlona muzyka w tle (wszystkie etapy)
@@ -1024,6 +1096,11 @@ async function loadAssets(onProgress){
     }
   }
   // Archetypy: siatka 2x2 → imgShredder, imgMoshpit, imgDefense, imgRitual (wspólne dla kart archetypu)
+  // Tłum pod sceną: usunięcie zielonego tła i przycięcie
+  if(imgs.crowd){
+    try{ Assets.crowd=trimCanvas(processGreenScreen(imgs.crowd),0).toDataURL('image/png'); }
+    catch(e){ Assets.canvasOK=false; Assets.crowd=null; }
+  }
   // Karty wrogów, arkusz 3 (2x2): imgEnemyCurse, imgEnemyShield, imgEnemyClaw, imgEnemyBuff
   if(imgs.enemyCards3){
     const A=imgs.enemyCards3,W=A.naturalWidth,H=A.naturalHeight,qw=W/2,qh=H/2;
@@ -1475,6 +1552,7 @@ function setBackground(def){
 
 /* ---------- RENDER ---------- */
 function renderStatus(){
+  const low=S.hp>0&&S.hp<=S.maxHp*.3; heroEl.classList.toggle('lowhp',low); gameEl.classList.toggle('danger',low&&!S.over); $('crowd').classList.toggle('tense',low);
   $('heroHpFill').style.width=(S.hp/S.maxHp*100)+'%'; $('heroHpTxt').textContent=`${S.hp}/${S.maxHp}`;
   setArmor($('heroArmor'),$('heroBar'),S.armor);
   $('heroStatus').innerHTML=(S.vulnP?`<span class="chip vuln">🎯 Podatność ${S.vulnP}</span>`:'')+(S.bleed?`<span class="chip vuln">🩸 Krwawienie ${S.bleed}</span>`:'')+((S.atkBonus||0)+(S.pStr||0)?`<span class="chip str">💪 Ataki +${(S.atkBonus||0)+(S.pStr||0)}</span>`:'')+(S.keepArmor?`<span class="chip spikes">🏰 Pancerz zostaje</span>`:'')+(S.plating?`<span class="chip spikes">🧥 Katana +${S.plating}</span>`:'')+(S.weak?`<span class="chip weak">😵 Osłabienie ${S.weak}</span>`:'')+(S.spikes?`<span class="chip spikes">📌 Ćwieki ${S.spikes}</span>`:'')+(S.gigDouble?`<span class="chip str">🔊 GIG ×2</span>`:'');
@@ -1556,7 +1634,7 @@ function artHTML(id){ const a=CARDS[id].arch; if(a&&Assets.arch[a]) return `<div
 function cardHTML(id,up=false){ const d=CARDS[id];
   return `<div class="cost">${costOf(id,up)}</div><div class="cname${d.name.length>15?' long':''}">${d.name}${up?'<i class="plus">+</i>':''}</div>${artHTML(id)}<div class="cdesc"><span>${d.desc(up)}</span></div><div class="ctype">${d.arch?ARCH_INFO[d.arch]+' · ':''}${d.rare?'★ RZADKA · ':''}${d.exhaust?'JEDNORAZOWA · ':''}${d.type==='attack'?'ATAK':d.type==='curse'?'KLĄTWA':'UMIEJĘTNOŚĆ'}</div>`; }
 function cardClass(id,up=false){ const d=CARDS[id]; return 'card '+d.type+(d.arch?' arch-'+d.arch:'')+(d.rare?' rare':'')+(d.exhaust?' exhaust':'')+(up?' upgraded':''); }
-function createCardEl(c){ const el=document.createElement('div'); el.className=cardClass(c.id,isUp(c)); el.dataset.uid=c.uid; el.innerHTML=cardHTML(c.id,isUp(c)); return el; }
+function createCardEl(c){ const el=document.createElement('div'); el.className=cardClass(c.id,isUp(c)); el.dataset.uid=c.uid; el.dataset.cid=c.id; el.innerHTML=cardHTML(c.id,isUp(c)); return el; }
 function cardSize(){ const W=handEl.clientWidth,H=handEl.clientHeight; let cw=Math.max(76,Math.min(140,W*.31)); cw=Math.min(cw,(H-56)/1.45/1.12); return {W,H,cw,ch:cw*1.45}; }
 function pilePos(pile){ const {cw,ch}=cardSize(),p=$(pile); return {x:p.offsetLeft+p.offsetWidth/2-cw/2,y:p.offsetTop+p.offsetHeight/2-ch/2}; }
 function syncHand(){
@@ -1631,6 +1709,54 @@ function floatText(target,text,cls){
 }
 function shake(big){ gameEl.classList.remove('shake','shake-big'); void gameEl.offsetWidth; gameEl.classList.add(big?'shake-big':'shake'); }
 function flash(color){ const f=$('flash'); f.style.background=color; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
+/* ================= SMACZKI (game feel) ================= */
+/* Wibracje (Android; iPhone nie pozwala stronom wibrować). Wyciszenie dźwięku wyłącza też wibracje. */
+function buzz(p){ try{ if(!audio.muted&&navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+/* Hitstop: zamrożenie animacji na ułamek sekundy przy mocnym ciosie */
+function hitstop(ms=80){ gameEl.classList.add('hitstop'); setTimeout(()=>gameEl.classList.remove('hitstop'),ms); }
+function fxAt(el,cls,html='',life=700,host=sceneEl){ const g=host.getBoundingClientRect(),r=el.getBoundingClientRect(),d=document.createElement('div');
+  d.className='fx '+cls; d.innerHTML=html; d.style.left=(r.left-g.left+r.width/2)+'px'; d.style.top=(r.top-g.top+r.height/2)+'px'; host.appendChild(d); setTimeout(()=>d.remove(),life); return d; }
+function heroAttackFX(){ anim(heroEl,'atk'); setTimeout(()=>fxAt(heroEl,'slash','',420),120); }
+function heroGuardFX(){ anim(heroEl,'guard'); fxAt(heroEl,'bubble','',650); }
+function heroHurtFX(big){ anim(heroEl,big?'hurt-big':'hurt'); if(big) hitstop(90); }
+function heroCheerFX(){ heroEl.classList.remove('cheer'); void heroEl.offsetWidth; heroEl.classList.add('cheer'); setTimeout(()=>heroEl.classList.remove('cheer'),1300); fxAt(heroEl,'spot','',1300); }
+function setHeroBeat(bpm){ const b=(120/(bpm||120)).toFixed(3)+'s'; heroEl.style.setProperty('--beat',b); $('crowd').style.setProperty('--beat',b); }
+/* Tłum: trzy warstwy (tył lustrzany, środek, przód) kołyszą się w rytm z przesunięciem faz; przy emocjach skacze */
+function setupCrowd(){ const c=$('crowd'); if(!Assets.crowd){ c.style.display='none'; return; }
+  c.querySelectorAll('.crowd-l').forEach(l=>l.style.backgroundImage=`url('${Assets.crowd}')`); c.style.display=''; }
+let crowdTimer=null;
+function crowdHype(level=1){ const c=$('crowd'); if(!c) return; c.classList.remove('hype','hype2','hype3'); void c.offsetWidth;
+  c.classList.add(level>=3?'hype3':level>=2?'hype2':'hype'); clearTimeout(crowdTimer); crowdTimer=setTimeout(()=>c.classList.remove('hype','hype2','hype3'),level>=3?2200:1300); }
+/* Ślady za lecącymi kartami: kolor wg archetypu / typu karty */
+function trailStyle(id){ const d=CARDS[id]||{}; const a=d.arch;
+  if(d.rare||id==='gig') return 'gold';
+  if(a==='shred'||a==='drums'||a==='pick') return 'bolt';
+  if(a==='ritual'||a==='grim'||a==='horn') return 'toxic';
+  if(a==='def'||a==='barr'||a==='plat'||d.type==='skill') return 'ice';
+  if(a==='mosh'||a==='chains') return 'blood';
+  return 'fire'; }
+function runTrail(el,style,dur){ const g=gameEl.getBoundingClientRect(),t0=performance.now(); let last=0;
+  (function step(t){ if(t-t0>dur||!el.isConnected) return; if(t-last>16){ last=t; const r=el.getBoundingClientRect();
+      for(let k=0;k<2;k++){ const p=document.createElement('div'); p.className='trail '+style; const sz=6+Math.random()*10;
+        p.style.width=p.style.height=sz+'px'; p.style.left=(r.left-g.left+r.width/2+(Math.random()-.5)*r.width*.4)+'px'; p.style.top=(r.top-g.top+r.height/2+(Math.random()-.5)*r.height*.4)+'px';
+        gameEl.appendChild(p); setTimeout(()=>p.remove(),520); } }
+    requestAnimationFrame(step); })(t0); }
+/* Licznik combo (czysto kosmetyczny) */
+const COMBO_WORDS={3:'HEADBANG!',4:'MOSHPIT!',5:'WALL OF DEATH!',6:'LEGENDARNE SOLO!'};
+function showCombo(n){ if(n<3) return; crowdHype(n>=5?3:2); const c=$('combo'); c.innerHTML=`<b>COMBO ×${n}</b><span>${COMBO_WORDS[Math.min(n,6)]}</span>`;
+  c.className=''; void c.offsetWidth; c.className='show lvl'+Math.min(n,6); buzz(n>=5?[20,30,20,30,40]:[20,30,20]); }
+/* Dobicie wroga: hitstop → zoom na wroga → wybuch iskier */
+async function killCam(boss){
+  hitstop(160); buzz(boss?[90,60,180,60,260]:[60,40,120]); await sleep(160);
+  const s=sceneEl.getBoundingClientRect(),e=enemyEl.getBoundingClientRect();
+  sceneEl.style.transformOrigin=`${e.left-s.left+e.width/2}px ${e.top-s.top+e.height/2}px`; sceneEl.classList.add('killcam'); if(boss) sceneEl.classList.add('boss-kill'); crowdHype(3);
+  flash('radial-gradient(circle,#fff,rgba(255,200,120,.6) 40%,transparent 75%)');
+  const n=boss?44:24; for(let k=0;k<n;k++){ const p=document.createElement('div'); p.className='spark'; const a=Math.random()*Math.PI*2,dist=60+Math.random()*(boss?190:120);
+    p.style.left=(e.left-s.left+e.width/2)+'px'; p.style.top=(e.top-s.top+e.height/2)+'px'; p.style.setProperty('--dx',Math.cos(a)*dist+'px'); p.style.setProperty('--dy',Math.sin(a)*dist+'px');
+    p.style.animationDuration=(boss?1.1:.8)+Math.random()*.4+'s'; sceneEl.appendChild(p); setTimeout(()=>p.remove(),1700); }
+  audio.play('roar'); if(boss) setTimeout(()=>audio.play('gig'),250);
+}
+function endKillCam(){ sceneEl.classList.remove('killcam','boss-kill'); }
 function anim(el,cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(()=>el.classList.remove(cls),550); }
 async function flyCard(el,target,spin){
   const g=gameEl.getBoundingClientRect(),r=el.getBoundingClientRect(),{cw,ch}=cardSize();
@@ -1642,10 +1768,11 @@ async function flyCard(el,target,spin){
   el.style.transition='transform .36s cubic-bezier(.55,-0.25,.8,.55), opacity .36s';
   el.style.transform=`translate(${tx}px,${ty}px) rotate(${spin?560:0}deg) scale(${spin?.3:.5})`;
   el.style.opacity=spin?'1':'0';
+  runTrail(el,trailStyle(el.dataset.cid||''),360);
   await sleep(360); el.remove();
 }
 async function gigBlast(){
-  audio.play('gig'); anim(heroEl,'shred'); flash('radial-gradient(circle,#fff3b0,#f5b700 40%,transparent 75%)');
+  audio.play('gig'); anim(heroEl,'shred'); fxAt(heroEl,'aura','',900); crowdHype(2); buzz([30,40,30,40,90]); flash('radial-gradient(circle,#fff3b0,#f5b700 40%,transparent 75%)');
   const s=sceneEl.getBoundingClientRect(),h=heroEl.getBoundingClientRect(),e=enemyEl.getBoundingClientRect();
   const x0=h.left+h.width*.7-s.left, y0=h.top+h.height*.45-s.top, dx=e.left+e.width/2-s.left-x0, dy=e.top+e.height*.45-s.top-y0;
   for(let i=0;i<4;i++){ const r=document.createElement('div'); r.className='ring'; r.style.left=x0+'px'; r.style.top=y0+'px'; r.style.setProperty('--dx',dx+'px'); r.style.setProperty('--dy',dy+'px'); sceneEl.appendChild(r); setTimeout(()=>r.remove(),600); await sleep(90); }
@@ -1658,23 +1785,23 @@ async function gigBlast(){
 function descFor(c){ S._db=((S.cardBonus&&S.cardBonus[c.uid])||0)+atkExtra(c.id); const h=CARDS[c.id].desc(isUp(c)); S._db=0; return h; }
 async function hitEnemy(base,opt={}){
   const e=S.enemy; if(!e||e.hp<=0) return 0;
-  anim(heroEl,'lunge'); let dmg=calcPlayerDmg(base+(opt.raw?0:(S.curBonus||0)+(S.playing?atkExtra(S.playing.id):0)));
+  if(!opt.noFx) heroAttackFX(); let dmg=calcPlayerDmg(base+(opt.raw?0:(S.curBonus||0)+(S.playing?atkExtra(S.playing.id):0)));
   const ab=opt.pierce?0:Math.min(e.block,dmg); e.block-=ab; dmg-=ab;
   e.hp=Math.max(0,e.hp-dmg); S.dealt+=dmg;
   if(!opt.silent) audio.play('attack');
   if(ab) floatText(enemyEl,'🛡-'+ab,'block');
   if(dmg>0){ floatText(enemyEl,'-'+dmg,'dmg'+(dmg>=15?' big':'')); anim(enemyEl,'hit'); }
   else floatText(enemyEl,'ZABLOKOWANE','info');
-  if(dmg>=15) shake(true); else if(dmg>=8) shake(false);
+  if(dmg>=15){ shake(true); hitstop(70); buzz(35); crowdHype(1); } else if(dmg>=8) shake(false);
   renderStatus(); await sleep(140); return dmg;
 }
-function gainArmor(v){ S.armor+=v; audio.play('shield'); floatText(heroEl,'+'+v+' 🛡','block'); renderStatus(); }
+function gainArmor(v){ S.armor+=v; audio.play('shield'); heroGuardFX(); buzz(15); floatText(heroEl,'+'+v+' 🛡','block'); renderStatus(); }
 function gainEnergy(v){ S.energy+=v; anim(energyEl,'bump'); floatText(energyEl,'+'+v+' dB','info'); renderStatus(); layoutHand(); }
 function hitPlayer(dmg){
   S.hitsTaken=(S.hitsTaken||0)+1;
   const ab=Math.min(S.armor,dmg); S.armor-=ab; dmg-=ab; S.hp=Math.max(0,S.hp-dmg);
   if(ab){ floatText(heroEl,dmg?'🛡-'+ab:'UNIK!','block'); if(!dmg) audio.play('shield'); }
-  if(dmg>0){ floatText(heroEl,'-'+dmg,'dmg'+(dmg>=15?' big':'')); anim(heroEl,'hit'); audio.play('hurt'); flash('radial-gradient(circle,transparent 45%,rgba(200,0,0,.65))'); shake(dmg>=10); }
+  if(dmg>0){ floatText(heroEl,'-'+dmg,'dmg'+(dmg>=15?' big':'')); heroHurtFX(dmg>=12); buzz(dmg>=12?[60,30,80]:40); audio.play('hurt'); flash('radial-gradient(circle,transparent 45%,rgba(200,0,0,.65))'); shake(dmg>=10); }
   renderStatus();
 }
 async function playCard(uid){
@@ -1687,7 +1814,7 @@ async function playCard(uid){
   await flyCard(el,d.type==='attack'?enemyEl:heroEl,d.type==='attack');
   S.curBonus=(S.cardBonus&&S.cardBonus[c.uid])||0; S.playing=c;
   await d.play(isUp(c));
-  S.curBonus=0; S.playing=null; S.playedTurn=(S.playedTurn||0)+1;
+  S.curBonus=0; S.playing=null; S.playedTurn=(S.playedTurn||0)+1; showCombo(S.playedTurn);
   if(d.type==='curse'){ S.exhaust.push(c); }
   else if(d.exhaust||(S.exhaustOnce&&S.exhaustOnce[c.uid])){ S.exhaust.push(c); floatText(heroEl,'WYCZERPANA','info'); }
   else { S.discard.push(c); flashPile('discardPile'); }
@@ -1806,7 +1933,8 @@ async function checkEnemyDead(){
   if(!S.enemy||S.enemy.hp>0||S.over||S.enemy.dead) return;
   S.enemy.dead=true; const deadWave=S.wave;
   S.busy=true; S.enemy.vuln=0; S.enemy.stun=0; S.weak=0; renderStatus(); $('intent').style.display='none';
-  enemyEl.classList.add('dying'); audio.play('roar'); shake(true); await sleep(1000);
+  await killCam(!!S.enemy.def.boss); enemyEl.classList.add('dying'); shake(true); await sleep(S.enemy.def.boss?1300:950);
+  endKillCam(); heroCheerFX(); await sleep(600);
   [...S.hand].forEach(c=>{ const el=cardEls.get(c.uid); if(el) el.remove(); cardEls.delete(c.uid); });
   S.hand=[];
   if(S.wave!==deadWave||S.over) return;
@@ -1830,7 +1958,7 @@ async function startWave(i){
   $('waveLabel').innerHTML=`${stageLabel(i)}<small>${def.loc}</small>`;
   $('enemyName').textContent=def.name+(def.boss?' 👑':' 💀');
   setEnemySprite(def); void enemyEl.offsetWidth; enemyEl.classList.add('enter');
-  Weather.setMode(def.weather); audio.setTrack(Math.min(2,def.frame===4?2:def.frame%3));
+  setHeroBeat([110,140,120,150,130][def.frame]||120); Weather.setMode(def.weather); audio.setTrack(Math.min(2,def.frame===4?2:def.frame%3));
   cardEls.forEach(el=>el.remove()); cardEls.clear();
   S.hand=[]; S.discard=[]; S.exhaust=[]; S.bturn=0; S.cardBonus={}; S.spikes=0; S.gigDouble=false; S.gigPlayed=false; S.tempUp={}; S.plating=0; S.energyDebt=0; S.atkBonus=0; S.pStr=0; S.hitsTaken=0; S.costMod={}; S.exhaustOnce={}; S.freeTurn={}; S.keepArmor=false; S.forceEnd=false; S.vulnP=0; S.bleed=0; S.draw=shuffle(S.deck.map(c=>c)); S.gig=0; S.weak=0; S.armor=0; S.busy=true;
   renderStatus();
@@ -2012,7 +2140,7 @@ function showVictory(){
   if(Assets.victory) overlayEl.style.backgroundImage=`url('${Assets.victory}')`;
 }
 function gameOver(){
-  S.over=true; heroEl.classList.add('dying'); audio.play('lose');
+  S.over=true; heroEl.classList.add('dying'); audio.play('lose'); buzz([300,100,300]);
   const rec=finishTourStats(false);
   setTimeout(()=>{
     showOverlay(`<div class="end-box">
@@ -2126,7 +2254,7 @@ const Weather={
   const audioProbe=audio.probeAll();
   try{ await loadAssets((n,t)=>{ bar.style.width=(n/t*100)+'%'; $('loadTxt').textContent=`Ładowanie sprzętu… ${n}/${t}`; }); }catch(e){ console.warn('Zasoby:',e); }
   await Promise.race([audioProbe,sleep(2500)]);
-  setHeroSprite(); setEnemySprite(ENEMIES[0]); setBackground(ENEMIES[0]);
+  setHeroSprite(); setEnemySprite(ENEMIES[0]); setBackground(ENEMIES[0]); setupCrowd(); setHeroBeat(110);
   $('enemyName').textContent=ENEMIES[0].name+' 💀';
   renderStatus(); showMenu();
 })();
