@@ -521,19 +521,20 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
    (GitHub Pages rozróżnia wielkość liter w nazwach plików!)
    ===================================================================== */
 const ASSET_DIR = './assets/';
+/* Pliki .webp (lekkie). Jeśli .webp brak, gra spróbuje tej samej nazwy z .png */
 const IMAGE_FILES = {
-  bg1:'bg-1.png',      // Etap 1: cmentarz
-  bg2:'bg-2.png',      // Etap 2 i kolejne: teatr marionetek
-  hero:'hero.png',     // Metalowiec na zielonym tle #00FF00
-  enemies:'enemies.png', // 3 potwory obok siebie na zielonym tle
-  cards1:'cards-1.png',  // [GIG | Ślizg | Statyw]
-  cards2:'cards-2.png',  // [Wall of Death | Kabel | Butelka]
-  enemyCards:'enemy-cards.png', // [Sznurki Marionetki | Ogniste Spojrzenie | Piekielny Ryk]
-  bg3:'bg-3.png',            // Etap 3: piekielna arena (finał)
-  menuBg:'menu-bg.png',      // tło Menu Głównego
-  backstage:'backstage-bg.png', // tło przystanku BACKSTAGE / WZMACNIACZ
-  victory:'victory-bg.png',  // tło ekranu Zwycięstwa
-  defeat:'defeat-bg.png'     // tło ekranu Porażki
+  bg1:'bg-1.webp',      // Etap 1: cmentarz
+  bg2:'bg-2.webp',      // Etap 2 i kolejne: teatr marionetek
+  hero:'hero.webp',     // Metalowiec na zielonym tle #00FF00
+  enemies:'enemies.webp', // 3 potwory obok siebie na zielonym tle
+  cards1:'cards-1.webp',  // [GIG | Ślizg | Statyw]
+  cards2:'cards-2.webp',  // [Wall of Death | Kabel | Butelka]
+  enemyCards:'enemy-cards.webp', // [Sznurki Marionetki | Ogniste Spojrzenie | Piekielny Ryk]
+  bg3:'bg-3.webp',            // Etap 3: piekielna arena (finał)
+  menuBg:'menu-bg.webp',      // tło Menu Głównego
+  backstage:'backstage-bg.webp', // tło przystanku BACKSTAGE / WZMACNIACZ
+  victory:'victory-bg.webp',  // tło ekranu Zwycięstwa
+  defeat:'defeat-bg.webp'     // tło ekranu Porażki
 };
 const AUDIO_FILES = {
   bgm:'bgm.mp3',            // zapętlona muzyka w tle
@@ -805,8 +806,11 @@ const CARD_SOURCES={gig:['cards1',0],slizg:['cards1',1],statyw:['cards1',2],wall
 
 async function loadAssets(onProgress){
   const keys=Object.keys(IMAGE_FILES),imgs={}; let n=0;
-  await Promise.all(keys.map(k=>loadImage(ASSET_DIR+IMAGE_FILES[k]).then(i=>{ imgs[k]=i; Assets.loaded[k]=!!i; onProgress(++n,keys.length+1); })));
-  const url=k=>ASSET_DIR+IMAGE_FILES[k];
+  const src={};
+  const tryLoad=async k=>{ const f=IMAGE_FILES[k],alts=[f]; if(/\.webp$/i.test(f)) alts.push(f.replace(/\.webp$/i,'.png'));
+    for(const name of alts){ const i=await loadImage(ASSET_DIR+name); if(i){ src[k]=ASSET_DIR+name; return i; } } return null; };
+  await Promise.all(keys.map(k=>tryLoad(k).then(i=>{ imgs[k]=i; Assets.loaded[k]=!!i; onProgress(++n,keys.length+1); })));
+  const url=k=>src[k];
   if(imgs.bg1) Assets.bg[0]=url('bg1');
   if(imgs.bg2) Assets.bg[1]=url('bg2'); else if(imgs.bg1) Assets.bg[1]=url('bg1');
   if(imgs.bg3) Assets.bg[2]=url('bg3');
