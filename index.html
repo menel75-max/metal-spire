@@ -444,6 +444,18 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .card.arch-shred .ctype,.card.arch-drums .ctype{color:#d6a8ff}.card.arch-mosh .ctype,.card.arch-chains .ctype{color:#ff9b9b}.card.arch-def .ctype,.card.arch-barr .ctype{color:#9fd4ff}.card.arch-ritual .ctype,.card.arch-grim .ctype{color:#9dffb3}
 .card[class*=arch-].sel{box-shadow:0 0 0 .18em #fff,0 0 1.4em .3em rgba(255,200,80,.85)}
 .chip.poison{border-color:#3dff6a;color:#9dffb3}.chip.spikes{border-color:#9fd4ff;color:#cfe9ff}
+/* ================= WYBÓR KARTY ================= */
+#picker{position:absolute;inset:0;z-index:97;background:rgba(5,4,8,.88);display:flex;align-items:center;justify-content:center;padding:16px;animation:fadeIn .25s}
+#picker.hidden{display:none}
+.pk-box{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:12px;max-height:100%;overflow-y:auto}
+.pk-title{font-family:var(--metal);font-size:24px;color:#fff;text-shadow:0 0 12px var(--red);text-align:center}
+.pk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:100%;justify-items:center}
+.pk-grid .card.static{width:100%;max-width:118px;height:auto;aspect-ratio:1/1.45;font-size:clamp(9px,2.7vw,12.5px)}
+.card.arch-pick{border-color:#a24bff;box-shadow:0 .35em .8em rgba(0,0,0,.7),0 0 .7em rgba(162,75,255,.55)}
+.card.arch-pyro{border-color:#ff2a3a;box-shadow:0 .35em .8em rgba(0,0,0,.7),0 0 .7em rgba(255,42,58,.55)}
+.card.arch-plat{border-color:#3fa9f5;box-shadow:0 .35em .8em rgba(0,0,0,.7),0 0 .7em rgba(63,169,245,.55)}
+.card.arch-horn{border-color:#3dff6a;box-shadow:0 .35em .8em rgba(0,0,0,.7),0 0 .7em rgba(61,255,106,.5)}
+.card.arch-pick .ctype{color:#d6a8ff}.card.arch-pyro .ctype{color:#ff9b9b}.card.arch-plat .ctype{color:#9fd4ff}.card.arch-horn .ctype{color:#9dffb3}
 </style>
 </head>
 <body>
@@ -538,6 +550,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 
   <div id="flash"></div>
   <div id="cardPreview"></div>
+  <div id="picker" class="hidden"><div class="pk-box"><div class="pk-title" id="pkTitle"></div><div class="pk-grid" id="pkGrid"></div><button class="btn ghost" id="pkSkip">Pomiń</button></div></div>
   <div id="relicTip"></div>
   <div id="banner"></div>
 
@@ -642,7 +655,8 @@ const IMAGE_FILES = {
   hud:'hud-icons.webp',       // [Zdrowie | Pancerz | Energia] na zielonym tle
   enemyCards2:'enemy-cards-2.webp', // [Żelazny Kolos (etap 4) | Bestia Pełni Księżyca (etap 5)]
   archetypes:'archetypes.webp', // siatka 2x2: [Shredder | Moshpit] / [Ściana Wzmacniaczy | Czarny Rytuał]
-  archetypes2:'archetypes-2.webp' // siatka 2x2: [Perkusja | Łańcuchy] / [Barierka | Księga Cieni]
+  archetypes2:'archetypes-2.webp', // siatka 2x2: [Perkusja | Łańcuchy] / [Barierka | Księga Cieni]
+  archetypes3:'archetypes-3.webp' // siatka 2x2: [Kostka | Pirotechnika] / [Złota Płyta | Róg Wikinga]
 };
 const AUDIO_FILES = {
   bgm:'bgm.mp3',            // zapętlona muzyka w tle (wszystkie etapy)
@@ -997,7 +1011,7 @@ async function loadAssets(onProgress){
     }
   }
   // Archetypy: siatka 2x2 → imgShredder, imgMoshpit, imgDefense, imgRitual (wspólne dla kart archetypu)
-  for(const [sheet,keys] of [['archetypes',['shred','mosh','def','ritual']],['archetypes2',['drums','chains','barr','grim']]]){
+  for(const [sheet,keys] of [['archetypes',['shred','mosh','def','ritual']],['archetypes2',['drums','chains','barr','grim']],['archetypes3',['pick','pyro','plat','horn']]]){
     if(!imgs[sheet]) continue;
     const A=imgs[sheet],W=A.naturalWidth,H=A.naturalHeight,qw=W/2,qh=H/2;
     keys.forEach((k,i)=>{
@@ -1199,6 +1213,100 @@ Object.assign(CARDS,{
 });
 CARDS.zlamana={name:'Złamana Struna',cost:1,type:'curse',temp:true,v:[0,0],desc:()=>`<b>Status.</b> Nic nie robi. Zagraj, by ją wyrzucić.`,async play(){}};
 ART.zlamana=`<svg viewBox="0 0 80 50"><text x="40" y="38" font-size="34" text-anchor="middle">🪕</text></svg>`;
+/* =================== ARCHETYPY 3 (ostatnie 22 karty) =================== */
+Object.assign(ARCH_INFO,{pick:'KOSTKA PRZEZNACZENIA',pyro:'PIROTECHNIKA',plat:'ZŁOTA PŁYTA',horn:'RÓG WIKINGA'});
+/* Okno wyboru karty: zwraca wybraną kartę albo null */
+function pickCard(list,title,canSkip=true){
+  return new Promise(res=>{
+    if(!list.length){ res(null); return; }
+    const pk=$('picker'); $('pkTitle').textContent=title;
+    $('pkGrid').innerHTML=list.map((c,i)=>`<div class="${cardClass(c.id,isUp(c))} static" data-pk="${i}">${cardHTML(c.id,isUp(c))}</div>`).join('');
+    $('pkSkip').style.display=canSkip?'':'none';
+    const done=v=>{ pk.classList.add('hidden'); pk.onclick=null; res(v); };
+    pk.onclick=e=>{ const t=e.target.closest('[data-pk]'); if(t) done(list[+t.dataset.pk]); else if(e.target.id==='pkSkip') done(null); };
+    pk.classList.remove('hidden');
+  });
+}
+const SHRED_IDS=['sprzezenie','stopa','na11','blyskawica'];
+const deckCurses=()=>[...S.draw,...S.discard,...S.hand].filter(c=>CARDS[c.id].type==='curse').length;
+function drawFromTop(){ if(!S.draw.length&&S.discard.length){ S.draw=shuffle(S.discard); S.discard=[]; } return S.draw.pop(); }
+Object.assign(CARDS,{
+  // --- Kostka Przeznaczenia ---
+  kostka:{name:'Złota Kostka (Pick of Destiny)',arch:'pick',cost:0,type:'skill',exhaust:true,v:[1,2],
+    desc:u=>`Dobierz <b>${V('kostka',u)}</b> ${u?'karty':'kartę'}. Dobrane karty Ataku kosztują w tej turze <b>0</b>. <b>Wyczerpanie</b>.`,
+    async play(u){ const before=new Set(S.hand.map(c=>c.uid)); await drawCards(V('kostka',u));
+      S.hand.forEach(c=>{ if(!before.has(c.uid)&&CARDS[c.id].type==='attack'){ S.freeTurn[c.uid]=true; floatText(heroEl,'⭐ '+CARDS[c.id].name+' za 0','info'); } }); layoutHand(); }},
+  tapping:{name:'Tapping Oburęczny',arch:'pick',cost:1,type:'attack',v:[4,5],
+    desc:u=>`Zadaje ${pd(V('tapping',u))} obr. <b>3 razy</b>.`,
+    async play(u){ for(let k=0;k<3&&S.enemy.hp>0;k++){ await hitEnemy(V('tapping',u),{silent:k>0}); await sleep(50); } }},
+  harmonia:{name:'Harmonia Gitarowa',arch:'pick',cost:2,type:'attack',v:[12,16],
+    desc:u=>`Zadaje ${pd(V('harmonia',u))} obr. Dodaje do ręki losową kartę Shreddera tańszą o 1 (do końca walki).`,
+    async play(u){ await hitEnemy(V('harmonia',u)); if(S.hand.length<10){ const c=makeCard(SHRED_IDS[Math.random()*SHRED_IDS.length|0]); S.costMod[c.uid]=-1; S.hand.push(c); syncHand(); floatText(heroEl,'🎸 + '+CARDS[c.id].name,'info'); } }},
+  oddech:{name:'Solo do Utraty Tchu',arch:'pick',cost:3,type:'attack',v:[8,10],
+    desc:u=>`Zadaje ${pd(V('oddech',u))} obr. za każdą kartę zagraną wcześniej w tej turze (teraz: <b>${S?S.playedTurn||0:0}</b>).`,
+    async play(u){ const n=S.playedTurn||0; if(!n){ floatText(enemyEl,'BRAK TCHU','info'); return; } await hitEnemy(V('oddech',u)*n); }},
+  przester:{name:'Przester (Overdrive)',arch:'pick',cost:1,type:'skill',exhaust:true,v:[3,4],
+    desc:u=>`Do końca walki wszystkie Twoje karty Ataku zadają <b>+${V('przester',u)}</b> obr. <b>Wyczerpanie</b>.`,
+    async play(u){ S.atkBonus=(S.atkBonus||0)+V('przester',u); floatText(heroEl,'🔥 PRZESTER +'+V('przester',u),'info'); renderStatus(); layoutHand(); }},
+  bisKarta:{name:'Bis na Żądanie',arch:'pick',cost:1,costUp:0,type:'skill',v:[0,0],
+    desc:u=>`Skopiuj wybraną kartę z ręki. Kopia ma <b>Wyczerpanie</b>.`,
+    async play(){ const list=S.hand.filter(c=>CARDS[c.id].type!=='curse'); const c=await pickCard(list,'Którą kartę skopiować?');
+      if(c&&S.hand.length<10){ const k=makeCard(c.id,isUp(c)); S.exhaustOnce[k.uid]=true; S.hand.push(k); syncHand(); floatText(heroEl,'📋 KOPIA: '+CARDS[c.id].name,'info'); } }},
+  // --- Żelazna Pięść i Pirotechnika ---
+  piro:{name:'Pirotechnika Sceniczna',arch:'pyro',cost:2,type:'attack',v:[18,24],
+    desc:u=>`Zadaje ${pd(V('piro',u))} obr. wrogowi i <b>4</b> obr. Tobie.`,
+    async play(u){ await hitEnemy(V('piro',u)); S.hp=Math.max(1,S.hp-4); floatText(heroEl,'🎆 -4 HP','dmg'); anim(heroEl,'hit'); renderStatus(); }},
+  piesc:{name:'Żelazna Pięść',arch:'pyro',cost:1,type:'attack',v:[11,15],
+    desc:u=>`Zadaje ${pd(V('piesc',u))} obr. <b>Ignoruje Pancerz</b> wroga.`,
+    async play(u){ await hitEnemy(V('piesc',u),{pierce:true}); }},
+  niszczyciel:{name:'Niszczyciel Światów',arch:'pyro',cost:3,type:'attack',rare:true,v:[32,40],dynCost:k=>k-((S&&S.hitsTaken)||0),
+    desc:u=>`Zadaje ${pd(V('niszczyciel',u))} obr. Koszt spada o 1 za każdy otrzymany cios w tej walce.`,
+    async play(u){ await hitEnemy(V('niszczyciel',u)); }},
+  gniew:{name:'Gniew Tłumu',arch:'pyro',cost:1,type:'attack',v:[8,11],
+    desc:u=>`Zadaje ${pd(V('gniew',u))} obr. za każdą Klątwę lub Status w Twojej talii (teraz: <b>${S&&S.draw?deckCurses():0}</b>).`,
+    async play(u){ const n=deckCurses(); if(!n){ floatText(enemyEl,'TŁUM MILCZY','info'); return; } await hitEnemy(V('gniew',u)*n); }},
+  ostatniBis:{name:'Ostatni Bis',arch:'pyro',cost:0,type:'attack',v:[15,20],
+    desc:u=>`Zadaje ${pd(V('ostatniBis',u))} obr. <b>Natychmiast kończy Twoją turę.</b>`,
+    async play(u){ await hitEnemy(V('ostatniBis',u)); S.forceEnd=true; }},
+  headbutt:{name:'Uderzenie Głową (Headbutt)',arch:'pyro',cost:1,type:'attack',v:[10,14],
+    desc:u=>`Zadaje ${pd(V('headbutt',u))} obr. Wybraną kartę z odrzuconych kładziesz na wierzch talii.`,
+    async play(u){ await hitEnemy(V('headbutt',u)); const c=await pickCard([...S.discard],'Która karta wraca na wierzch talii?');
+      if(c){ S.discard.splice(S.discard.indexOf(c),1); S.draw.push(c); flashPile('drawPile'); renderStatus(); floatText($('drawPile'),'⬆️ '+CARDS[c.id].name,'info'); } }},
+  // --- Złota Płyta i Słuchawki ---
+  platyna:{name:'Platynowa Tarcza',arch:'plat',cost:2,type:'skill',v:[18,23],
+    desc:u=>`Daje <b>${V('platyna',u)}</b> Pancerza. Dobierz <b>1</b> kartę.`,
+    async play(u){ gainArmor(V('platyna',u)); await drawCards(1); }},
+  sluchawki:{name:'Słuchawki Studyjne',arch:'plat',cost:0,type:'skill',v:[6,9],
+    desc:u=>`Daje <b>${V('sluchawki',u)}</b> Pancerza. Usuwa z Ciebie Osłabienie i Podatność.`,
+    async play(u){ gainArmor(V('sluchawki',u)); if(S.weak){ S.weak=0; floatText(heroEl,'OCZYSZCZONY','info'); renderStatus(); layoutHand(); } }},
+  scena:{name:'Scena Nie do Zdobycia',arch:'plat',cost:2,type:'skill',exhaust:true,v:[12,16],
+    desc:u=>`Daje <b>${V('scena',u)}</b> Pancerza. Cały Pancerz zostaje na następną turę. <b>Wyczerpanie</b>.`,
+    async play(u){ gainArmor(V('scena',u)); S.keepArmor=true; renderStatus(); }},
+  glosniki:{name:'Głośniki na Full',arch:'plat',cost:1,type:'attack',v:[8,11],
+    desc:u=>`Daje <b>${V('glosniki',u)}</b> Pancerza, potem zadaje obr. równe połowie Twojego Pancerza (teraz: <b>${S?Math.floor((S.armor+V('glosniki',u))/2):0}</b>).`,
+    async play(u){ gainArmor(V('glosniki',u)); await hitEnemy(Math.floor(S.armor/2),{raw:true}); }},
+  odsluch:{name:'Mistrzowski Odsłuch',arch:'plat',cost:1,type:'skill',v:[7,10],
+    desc:u=>`Przejrzyj 3 wierzchnie karty talii: 1 weź do ręki, resztę odrzuć. Zyskaj <b>${V('odsluch',u)}</b> Pancerza.`,
+    async play(u){ gainArmor(V('odsluch',u)); const top=[]; for(let k=0;k<3;k++){ const c=drawFromTop(); if(c) top.push(c); }
+      const c=await pickCard(top,'Którą kartę bierzesz na rękę?',false);
+      top.forEach(x=>{ if(x===c&&S.hand.length<10) S.hand.push(x); else S.discard.push(x); }); syncHand(); flashPile('discardPile'); renderStatus(); }},
+  // --- Róg Wikinga i Mroczne Runy ---
+  walhalla:{name:'Zew Walhalli',arch:'horn',cost:2,type:'skill',exhaust:true,v:[12,16],w:[2,3],
+    desc:u=>`Leczy <b>${V('walhalla',u)}</b> HP. Do końca walki ataki zadają <b>+${CARDS.walhalla.w[u?1:0]}</b> obr. (Siła). <b>Wyczerpanie</b>.`,
+    async play(u){ const h=Math.min(V('walhalla',u),S.maxHp-S.hp); S.hp+=h; if(h) floatText(heroEl,'+'+h+' HP','heal'); S.pStr=(S.pStr||0)+CARDS.walhalla.w[u?1:0]; renderStatus(); layoutHand(); }},
+  jad:{name:'Jad Żmii',arch:'horn',cost:1,type:'skill',v:[7,10],
+    desc:u=>`Nakłada <b>${V('jad',u)}</b> Zatrucia.`,
+    async play(u){ S.enemy.poison=(S.enemy.poison||0)+V('jad',u); floatText(enemyEl,'🐍 ZATRUCIE +'+V('jad',u),'curse'); renderStatus(); }},
+  runa:{name:'Mroczna Runa',arch:'horn',cost:1,type:'skill',v:[3,5],
+    desc:u=>`Nakłada <b>${V('runa',u)}</b> Zatrucia. Dobierz <b>2</b> karty.`,
+    async play(u){ S.enemy.poison=(S.enemy.poison||0)+V('runa',u); floatText(enemyEl,'ᚱ ZATRUCIE +'+V('runa',u),'curse'); renderStatus(); await drawCards(2); }},
+  krew:{name:'Krew za Decybele',arch:'horn',cost:0,type:'skill',v:[3,2],
+    desc:u=>`Tracisz <b>${V('krew',u)}</b> HP. Dobierz <b>2</b> karty i zyskaj <b>+1</b> Decybel.`,
+    async play(u){ S.hp=Math.max(1,S.hp-V('krew',u)); floatText(heroEl,'-'+V('krew',u)+' HP','dmg'); anim(heroEl,'hit'); gainEnergy(1); await drawCards(2); }},
+  piesn:{name:'Pieśń Zagłady',arch:'horn',cost:2,type:'skill',v:[2,3],
+    desc:u=>`Wróg traci HP równe <b>${V('piesn',u)}×</b> jego Zatrucia (teraz: <b>${S&&S.enemy?(S.enemy.poison||0)*V('piesn',u):0}</b>), potem Zatrucie spada o połowę.`,
+    async play(u){ const e=S.enemy,p=e.poison||0; if(!p){ floatText(enemyEl,'BRAK ZATRUCIA','info'); return; } const d=p*V('piesn',u); e.hp=Math.max(0,e.hp-d); S.dealt+=d; floatText(enemyEl,'☠ -'+d,'dmg big'); anim(enemyEl,'hit'); shake(d>=15); e.poison=Math.floor(p/2); renderStatus(); }}
+});
 /* Karty-klątwy: wróg wtasowuje je do Twojej talii na czas walki. Można je wyrzucić, płacąc ich koszt. */
 CARDS.nuta={name:'Fałszywa Nuta',cost:1,type:'curse',temp:true,v:[3,3],desc:()=>`<b>Klątwa.</b> Na koniec tury w ręce: tracisz <b>3</b> HP. Zagraj, by ją wyrzucić.`,
   async play(){ floatText(heroEl,'Wyrzucono klątwę','info'); }};
@@ -1207,7 +1315,9 @@ CARDS.struna={name:'Zerwana Struna',cost:2,type:'curse',temp:true,v:[0,0],desc:(
 const V=(id,u)=>CARDS[id].v[u?1:0];
 const costOf=(id,u)=>{ const d=CARDS[id]; return (u&&d.costUp!=null)?d.costUp:d.cost; };
 const isUp=c=>!!(c.up||(S&&S.tempUp&&S.tempUp[c.uid]));
-const cCost=c=>costOf(c.id,isUp(c));
+const cCost=c=>{ const d=CARDS[c.id]; let k=costOf(c.id,isUp(c)); if(d.dynCost) k=d.dynCost(k);
+  if(S&&S.freeTurn&&S.freeTurn[c.uid]) k=0; if(S&&S.costMod&&S.costMod[c.uid]) k+=S.costMod[c.uid]; return Math.max(0,k); };
+const atkExtra=id=>CARDS[id]&&CARDS[id].type==='attack'?((S&&S.atkBonus)||0)+((S&&S.pStr)||0):0;
 
 /* =====================================================================
    💀 RELIKTY – ekwipunek Metalowca (pasek na górze sceny)
@@ -1319,7 +1429,7 @@ function setBackground(def){
 function renderStatus(){
   $('heroHpFill').style.width=(S.hp/S.maxHp*100)+'%'; $('heroHpTxt').textContent=`${S.hp}/${S.maxHp}`;
   setArmor($('heroArmor'),$('heroBar'),S.armor);
-  $('heroStatus').innerHTML=(S.plating?`<span class="chip spikes">🧥 Katana +${S.plating}</span>`:'')+(S.weak?`<span class="chip weak">😵 Osłabienie ${S.weak}</span>`:'')+(S.spikes?`<span class="chip spikes">📌 Ćwieki ${S.spikes}</span>`:'')+(S.gigDouble?`<span class="chip str">🔊 GIG ×2</span>`:'');
+  $('heroStatus').innerHTML=((S.atkBonus||0)+(S.pStr||0)?`<span class="chip str">💪 Ataki +${(S.atkBonus||0)+(S.pStr||0)}</span>`:'')+(S.keepArmor?`<span class="chip spikes">🏰 Pancerz zostaje</span>`:'')+(S.plating?`<span class="chip spikes">🧥 Katana +${S.plating}</span>`:'')+(S.weak?`<span class="chip weak">😵 Osłabienie ${S.weak}</span>`:'')+(S.spikes?`<span class="chip spikes">📌 Ćwieki ${S.spikes}</span>`:'')+(S.gigDouble?`<span class="chip str">🔊 GIG ×2</span>`:'');
   const e=S.enemy;
   if(e){
     $('enemyHpFill').style.width=(e.hp/e.maxHp*100)+'%'; $('enemyHpTxt').textContent=`${e.hp}/${e.maxHp}`;
@@ -1408,7 +1518,7 @@ function layoutHand(){
     el.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`; el.style.zIndex=z;
     el.classList.toggle('sel',sel);
     el.classList.toggle('unplayable',cCost(c)>S.energy);
-    el.querySelector('.cdesc span').innerHTML=descFor(c);
+    el.querySelector('.cdesc span').innerHTML=descFor(c); el.querySelector('.cost').textContent=cCost(c);
   });
   updatePreview();
 }
@@ -1483,11 +1593,11 @@ async function gigBlast(){
 
 
 /* ---------- WALKA ---------- */
-function descFor(c){ S._db=(S.cardBonus&&S.cardBonus[c.uid])||0; const h=CARDS[c.id].desc(isUp(c)); S._db=0; return h; }
+function descFor(c){ S._db=((S.cardBonus&&S.cardBonus[c.uid])||0)+atkExtra(c.id); const h=CARDS[c.id].desc(isUp(c)); S._db=0; return h; }
 async function hitEnemy(base,opt={}){
   const e=S.enemy; if(!e||e.hp<=0) return 0;
-  anim(heroEl,'lunge'); let dmg=calcPlayerDmg(base+(opt.raw?0:(S.curBonus||0)));
-  const ab=Math.min(e.block,dmg); e.block-=ab; dmg-=ab;
+  anim(heroEl,'lunge'); let dmg=calcPlayerDmg(base+(opt.raw?0:(S.curBonus||0)+(S.playing?atkExtra(S.playing.id):0)));
+  const ab=opt.pierce?0:Math.min(e.block,dmg); e.block-=ab; dmg-=ab;
   e.hp=Math.max(0,e.hp-dmg); S.dealt+=dmg;
   if(!opt.silent) audio.play('attack');
   if(ab) floatText(enemyEl,'🛡-'+ab,'block');
@@ -1499,6 +1609,7 @@ async function hitEnemy(base,opt={}){
 function gainArmor(v){ S.armor+=v; audio.play('shield'); floatText(heroEl,'+'+v+' 🛡','block'); renderStatus(); }
 function gainEnergy(v){ S.energy+=v; anim(energyEl,'bump'); floatText(energyEl,'+'+v+' dB','info'); renderStatus(); layoutHand(); }
 function hitPlayer(dmg){
+  S.hitsTaken=(S.hitsTaken||0)+1;
   const ab=Math.min(S.armor,dmg); S.armor-=ab; dmg-=ab; S.hp=Math.max(0,S.hp-dmg);
   if(ab){ floatText(heroEl,dmg?'🛡-'+ab:'UNIK!','block'); if(!dmg) audio.play('shield'); }
   if(dmg>0){ floatText(heroEl,'-'+dmg,'dmg'+(dmg>=15?' big':'')); anim(heroEl,'hit'); audio.play('hurt'); flash('radial-gradient(circle,transparent 45%,rgba(200,0,0,.65))'); shake(dmg>=10); }
@@ -1514,14 +1625,15 @@ async function playCard(uid){
   await flyCard(el,d.type==='attack'?enemyEl:heroEl,d.type==='attack');
   S.curBonus=(S.cardBonus&&S.cardBonus[c.uid])||0; S.playing=c;
   await d.play(isUp(c));
-  S.curBonus=0; S.playing=null;
+  S.curBonus=0; S.playing=null; S.playedTurn=(S.playedTurn||0)+1;
   if(d.type==='curse'){ S.exhaust.push(c); }
-  else if(d.exhaust){ S.exhaust.push(c); floatText(heroEl,'WYCZERPANA','info'); }
+  else if(d.exhaust||(S.exhaustOnce&&S.exhaustOnce[c.uid])){ S.exhaust.push(c); floatText(heroEl,'WYCZERPANA','info'); }
   else { S.discard.push(c); flashPile('discardPile'); }
   if(d.type==='attack'&&S.enemy.def.passive==='thorns'&&S.enemy.hp>0){ floatText(enemyEl,'🔥 PIEKIELNA SKÓRA','curse'); hitPlayer(2); if(S.hp<=0){ S.busy=false; return gameOver(); } }
   if(d.type==='attack'&&c.id!=='gig'&&S.gig<S.gigMax){ S.gig++; if(S.gig===S.gigMax){ floatText($('gigBtn'),'GIG NAŁADOWANY!','info'); audio.play('select'); } }
   S.busy=false; renderStatus(); layoutHand();
   await checkEnemyDead();
+  if(S.forceEnd){ S.forceEnd=false; if(!S.over&&S.enemy.hp>0){ floatText($('endBtn'),'OSTATNI BIS – KONIEC TURY','info'); return endTurn(); } }
   scheduleAutoEnd();
 }
 async function useGig(){
@@ -1540,7 +1652,7 @@ function scheduleAutoEnd(){
   autoEndTimer=setTimeout(()=>{ if(!S.busy&&!drag&&noMovesLeft()){ floatText($('endBtn'),'AUTO KONIEC TURY','info'); endTurn(); } else if(noMovesLeft()) scheduleAutoEnd(); },800);
 }
 async function startPlayerTurn(){
-  S.turns++; S.bturn++; S.armor=0; S.energy=S.maxEnergy-(S.energyDebt||0); S.busy=true; S.gigPlayed=false; S.gigDouble=false;
+  S.turns++; S.bturn++; if(S.keepArmor){ S.keepArmor=false; floatText(heroEl,'🛡 PANCERZ ZACHOWANY','block'); } else S.armor=0; S.energy=S.maxEnergy-(S.energyDebt||0); S.playedTurn=0; S.freeTurn={}; S.busy=true; S.gigPlayed=false; S.gigDouble=false;
   if(S.energyDebt){ setTimeout(()=>floatText(energyEl,'🥁 −'+S.energyDebt+' dB','curse'),150); S.energyDebt=0; }
   if(S.plating){ S.armor+=S.plating; setTimeout(()=>floatText(heroEl,'+'+S.plating+' 🛡 KATANA','block'),250); }
   const first=S.bturn===1;
@@ -1641,7 +1753,7 @@ async function startWave(i){
   setEnemySprite(def); void enemyEl.offsetWidth; enemyEl.classList.add('enter');
   Weather.setMode(def.weather); audio.setTrack(Math.min(2,def.frame===4?2:def.frame%3));
   cardEls.forEach(el=>el.remove()); cardEls.clear();
-  S.hand=[]; S.discard=[]; S.exhaust=[]; S.bturn=0; S.cardBonus={}; S.spikes=0; S.gigDouble=false; S.gigPlayed=false; S.tempUp={}; S.plating=0; S.energyDebt=0; S.draw=shuffle(S.deck.map(c=>c)); S.gig=0; S.weak=0; S.armor=0; S.busy=true;
+  S.hand=[]; S.discard=[]; S.exhaust=[]; S.bturn=0; S.cardBonus={}; S.spikes=0; S.gigDouble=false; S.gigPlayed=false; S.tempUp={}; S.plating=0; S.energyDebt=0; S.atkBonus=0; S.pStr=0; S.hitsTaken=0; S.costMod={}; S.exhaustOnce={}; S.freeTurn={}; S.keepArmor=false; S.forceEnd=false; S.draw=shuffle(S.deck.map(c=>c)); S.gig=0; S.weak=0; S.armor=0; S.busy=true;
   renderStatus();
   const b=$('banner'); b.innerHTML=`<h2>${def.final?'FINAŁ':def.endless?'BIS '+(i+1):'ETAP '+(i+1)}</h2><p>${def.name}</p>`; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
   await sleep(1300); await startPlayerTurn();
@@ -1789,7 +1901,9 @@ function rewardOptions(){
     ['sprzezenie',.8],['stopa',1],['na11',.6],['blyskawica',.8],['stagedive',1],['glowa',.9],['pogo',.8],['wrzask',.45],
     ['marshalle',.9],['cwieki',.7],['korek',.9],['forteca',.7],['pakt',.7],['muchy',.9],['kielich',.9],['egzorcyzm',.7],
     ['solowka',1],['blast',.8],['rytm',.6],['fala',.8],['lancuch',.9],['growl',.9],['petla',.8],['struny',.9],
-    ['rzad',1],['katana',.6],['ochroniarz',.8],['zbroja',.4],['klepsydra',.7],['pentagram',.7],['wyssanie',.8],['zakazany',.6]],out=[];
+    ['rzad',1],['katana',.6],['ochroniarz',.8],['zbroja',.4],['klepsydra',.7],['pentagram',.7],['wyssanie',.8],['zakazany',.6],
+    ['kostka',.6],['tapping',1],['harmonia',.8],['oddech',.6],['przester',.5],['bisKarta',.6],['piro',.8],['piesc',.9],['niszczyciel',.4],['gniew',.6],['ostatniBis',.8],['headbutt',.8],
+    ['platyna',.8],['sluchawki',.9],['scena',.6],['glosniki',.8],['odsluch',.7],['walhalla',.5],['jad',.9],['runa',.8],['krew',.7],['piesn',.6]],out=[];
   while(out.length<3){ const avail=pool.filter(p=>!out.includes(p[0])),tot=avail.reduce((s,p)=>s+p[1],0); let r=Math.random()*tot; for(const p of avail){ r-=p[1]; if(r<=0){ out.push(p[0]); break; } } }
   return out;
 }
