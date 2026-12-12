@@ -208,6 +208,8 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 #bgImg.on{opacity:1}
 #bgTint{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.15),transparent 30%,transparent 55%,rgba(0,0,0,.6))}
 #scene.boss #bgImg{filter:hue-rotate(75deg) saturate(1.5) brightness(.8)}
+#scene.boss.own-bg #bgImg{filter:none}
+#scene.boss.own-bg #bgTint{background:linear-gradient(rgba(0,0,0,.2),transparent 30%,transparent 55%,rgba(0,0,0,.6))}
 #scene.boss #bgTint{background:linear-gradient(rgba(120,0,0,.3),rgba(60,0,0,.25) 50%,rgba(0,0,0,.65))}
 .fighter.sprite{aspect-ratio:auto;width:auto}
 #hero.sprite{height:62%;bottom:17%;left:1%}
@@ -272,11 +274,42 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .eplay.has-art .ic-name{font-size:18px}
 /* Karta wroga jest ukryta w turze gracza – pojawia się dopiero w turze przeciwnika */
 #intent{display:none!important}
+/* ================= BACKSTAGE ================= */
+#backstage{position:absolute;inset:0;z-index:105;overflow:hidden;background:#0a0806;animation:fadeIn .6s}
+#backstage.hidden{display:none}
+#bsBg{position:absolute;inset:-3%;background:#1a140e center 60%/cover no-repeat;filter:brightness(.5) sepia(.15);animation:menuZoom 30s ease-in-out infinite alternate}
+#backstage::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 30%,rgba(255,190,90,.12),transparent 55%),radial-gradient(ellipse at 50% 60%,transparent 35%,rgba(0,0,0,.8) 90%)}
+.bs-col{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 34px) 16px calc(env(safe-area-inset-bottom) + 20px);overflow-y:auto}
+.bs-title{text-align:center;margin-bottom:18px}
+.bs-top{font-size:11px;letter-spacing:4px;color:#e9c48a}
+.bs-title h2{font-family:var(--metal);font-size:clamp(48px,15vw,66px);line-height:1;color:#ffe2a8;text-shadow:0 0 18px rgba(255,170,60,.7),0 4px 0 #2a1600}
+.bs-hp{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:12px;background:rgba(0,0,0,.6);border:1px solid #7a5a2a;font-size:14px}
+.bs-choices{display:flex;flex-direction:column;gap:14px;width:min(100%,340px);margin-top:auto;margin-bottom:auto}
+.bs-opt{display:grid;grid-template-columns:54px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:14px 16px;border-radius:14px;background:rgba(18,14,10,.88);border:2px solid #8a6a36;box-shadow:0 5px 0 #000,0 0 20px rgba(255,180,80,.15)}
+.bs-opt:active{transform:translateY(3px);box-shadow:0 2px 0 #000}
+.bs-ico{grid-row:1/3;font-size:38px;text-align:center}
+.bs-opt b{font-family:var(--metal);font-size:26px;letter-spacing:1px;color:#ffe2a8;font-weight:400}
+.bs-opt small{font-size:12.5px;color:#cbb;font-family:Arial,sans-serif;line-height:1.3}
+.bs-opt.amp{border-color:#b3101f;box-shadow:0 5px 0 #000,0 0 22px rgba(255,40,20,.3)}
+.bs-opt.amp b{color:#ff8a6b}
+.bs-upgrade{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.bs-upgrade.hidden,.bs-choices.hidden{display:none}
+.bs-hint{color:#e9c48a;letter-spacing:1px;font-size:14px}
+.bs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:100%;max-width:400px;justify-items:center}
+.bs-grid .card.static{width:100%;max-width:118px;height:auto;aspect-ratio:1/1.45;font-size:clamp(9px,2.7vw,12.5px)}
+.bs-count{position:absolute;top:.3em;right:.3em;z-index:3;font-size:1em;font-weight:700;padding:.1em .45em;border-radius:1em;background:#000;border:1px solid #4cff6a;color:#4cff6a}
+.bs-hint.small{font-size:11px;color:#aaa;margin-top:-6px}
+.bs-grid .card.static.done{opacity:.35;filter:grayscale(1);pointer-events:none}
+.card.upgraded{box-shadow:0 .35em .8em rgba(0,0,0,.7),0 0 0 .1em #4cff6a,0 0 .9em rgba(76,255,106,.45)}
+.cname .plus{font-style:normal;color:#4cff6a;margin-left:.15em;text-shadow:0 0 .4em #4cff6a}
+.card.zap{animation:zap .7s}
+@keyframes zap{0%{transform:scale(1)}30%{transform:scale(1.18) rotate(-3deg);filter:brightness(2)}100%{transform:scale(1)}}
+
 /* ================= MENU GŁÓWNE ================= */
 #menu{position:absolute;inset:0;z-index:120;overflow:hidden;background:#050407;transition:opacity .8s ease,transform .8s ease}
 #menu.hidden{display:none}
 #menu.fade{opacity:0;transform:scale(1.06);pointer-events:none}
-#menuBg{position:absolute;inset:-4%;background:#0b0d12 center 70%/cover no-repeat;filter:brightness(.42) saturate(.85) blur(1px);animation:menuZoom 24s ease-in-out infinite alternate}
+#menuBg{position:absolute;inset:-4%;background:#0b0d12 center 55%/cover no-repeat;filter:brightness(.55) saturate(.95);animation:menuZoom 24s ease-in-out infinite alternate}
 #menu::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 30%,rgba(0,0,0,.75) 85%),linear-gradient(transparent 60%,rgba(40,0,0,.55))}
 @keyframes menuZoom{to{transform:scale(1.08) translateY(-1%)}}
 #menuFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
@@ -309,6 +342,26 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .card-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;justify-items:center}
 .card-gallery .card.static{width:100%;max-width:120px;height:auto;aspect-ratio:1/1.45;font-size:clamp(9px,2.7vw,12.5px)}
 .card-gallery .card.static:active{transform:none}
+/* ================= ZWYCIĘSTWO ================= */
+#overlay.endscreen{padding:0;background:#120a14 center 40%/cover no-repeat;backdrop-filter:none}
+#overlay.defeat{background-color:#0a0a0e;background-position:center 60%}
+#overlay.endscreen::before{content:'';position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.55),transparent 28%,transparent 48%,rgba(0,0,0,.35) 62%,rgba(0,0,0,.85));pointer-events:none}
+.end-box{position:relative;height:100%;width:100%;max-width:440px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(env(safe-area-inset-top) + 22px) 16px calc(env(safe-area-inset-bottom) + 18px)}
+.vic-top{font-weight:700;letter-spacing:5px;font-size:15px;color:#ffe2a8;text-shadow:0 2px 6px #000;margin-bottom:4px;animation:logoIn .9s both}
+.end-box .logo{font-size:52px;margin:0;animation:logoIn 1.1s .15s both}
+.end-box .logo span{font-size:64px}
+.end-panel{width:100%;background:rgba(6,4,8,.78);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid rgba(255,190,90,.35);border-radius:16px;padding:12px 14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.7);display:flex;flex-direction:column;align-items:center;gap:10px;animation:btnsIn .8s .5s both}
+.end-panel .sub{margin:0;color:#ffd9a0}
+.vic-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
+.vic-stats div{background:rgba(255,255,255,.05);border:1px solid #3a2a1a;border-radius:8px;padding:6px 2px}
+.vic-stats b{display:block;font-family:var(--metal);font-size:22px;color:#fff;line-height:1.1}
+.vic-stats small{font-size:9px;letter-spacing:1.5px;color:#c9a97a}
+#overlay.defeat::before{background:linear-gradient(rgba(0,0,0,.6),transparent 30%,transparent 42%,rgba(0,0,0,.5) 58%,rgba(0,0,0,.88))}
+.vic-top.def{color:#ff8a8a}
+.logo.def{color:#ddd;text-shadow:0 0 18px rgba(120,0,0,.9),0 4px 0 #300}
+.logo.def span{color:#b3101f;text-shadow:0 0 20px #600,0 4px 0 #000}
+#overlay.defeat .end-panel{border-color:rgba(200,40,40,.4)}
+#overlay.defeat .end-panel .sub{color:#ffb3b3}
 </style>
 </head>
 <body>
@@ -404,6 +457,23 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
   <div id="flash"></div>
   <div id="banner"></div>
 
+  <!-- ================= BACKSTAGE / WZMACNIACZ ================= -->
+  <div id="backstage" class="hidden">
+    <div id="bsBg"></div>
+    <div class="bs-col">
+      <div class="bs-title"><div class="bs-top">PRZYSTANEK NA TRASIE</div><h2>BACKSTAGE</h2><div class="bs-hp" id="bsHp"></div></div>
+      <div class="bs-choices" id="bsChoices">
+        <button class="bs-opt" data-bs="rest"><span class="bs-ico">🛋️</span><b>ODPOCZYNEK</b><small id="bsRestTxt"></small></button>
+        <button class="bs-opt amp" data-bs="amp"><span class="bs-ico">🔊</span><b>WZMACNIACZ</b><small>Ulepsz jedną kartę z talii na stałe (+)</small></button>
+      </div>
+      <div class="bs-upgrade hidden" id="bsUpgrade">
+        <p class="bs-hint">Wybierz kartę do podkręcenia:</p><p class="bs-hint small">Ulepszasz jeden egzemplarz – podgląd pokazuje wartości po ulepszeniu</p>
+        <div class="bs-grid" id="bsGrid"></div>
+        <button class="btn ghost" data-bs="back">← WRÓĆ</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= MENU GŁÓWNE ================= -->
   <div id="menu" class="hidden">
     <div id="menuBg"></div>
@@ -458,7 +528,12 @@ const IMAGE_FILES = {
   enemies:'enemies.png', // 3 potwory obok siebie na zielonym tle
   cards1:'cards-1.png',  // [GIG | Ślizg | Statyw]
   cards2:'cards-2.png',  // [Wall of Death | Kabel | Butelka]
-  enemyCards:'enemy-cards.png' // [Sznurki Marionetki | Ogniste Spojrzenie | Piekielny Ryk]
+  enemyCards:'enemy-cards.png', // [Sznurki Marionetki | Ogniste Spojrzenie | Piekielny Ryk]
+  bg3:'bg-3.png',            // Etap 3: piekielna arena (finał)
+  menuBg:'menu-bg.png',      // tło Menu Głównego
+  backstage:'backstage-bg.png', // tło przystanku BACKSTAGE / WZMACNIACZ
+  victory:'victory-bg.png',  // tło ekranu Zwycięstwa
+  defeat:'defeat-bg.png'     // tło ekranu Porażki
 };
 const AUDIO_FILES = {
   bgm:'bgm.mp3',            // zapętlona muzyka w tle
@@ -676,7 +751,7 @@ ART.butelka=`<svg viewBox="0 0 80 50"><path d="M30 46 L34 22 L32 10 L38 4 L44 10
 /* =====================================================================
    🖼️ ŁADOWANIE I PRZETWARZANIE OBRAZÓW (ukryty <canvas>)
    ===================================================================== */
-const Assets={ bg:[null,null], hero:null, enemies:[null,null,null], cards:{}, enemyCards:[null,null,null], loaded:{}, canvasOK:true };
+const Assets={ bg:[null,null,null], menuBg:null, backstage:null, hero:null, enemies:[null,null,null], cards:{}, enemyCards:[null,null,null], loaded:{}, canvasOK:true };
 function loadImage(src){ return new Promise(res=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>res(null); i.src=src; }); }
 function makeCanvas(w,h){ const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w)); c.height=Math.max(1,Math.round(h)); return c; }
 
@@ -734,6 +809,11 @@ async function loadAssets(onProgress){
   const url=k=>ASSET_DIR+IMAGE_FILES[k];
   if(imgs.bg1) Assets.bg[0]=url('bg1');
   if(imgs.bg2) Assets.bg[1]=url('bg2'); else if(imgs.bg1) Assets.bg[1]=url('bg1');
+  if(imgs.bg3) Assets.bg[2]=url('bg3');
+  Assets.menuBg=imgs.menuBg?url('menuBg'):Assets.bg[0];
+  if(imgs.backstage) Assets.backstage=url('backstage');
+  if(imgs.victory) Assets.victory=url('victory');
+  if(imgs.defeat) Assets.defeat=url('defeat');
   // Bohater
   if(imgs.hero){
     try{ Assets.hero=`<img src="${trimCanvas(processGreenScreen(imgs.hero)).toDataURL('image/png')}" alt="Metalowiec">`; }
@@ -766,26 +846,28 @@ async function loadAssets(onProgress){
 /* =====================================================================
    🃏 KARTY I WROGOWIE
    ===================================================================== */
+/* v = [wartość zwykła, wartość ulepszona (+)] */
 const CARDS={
-  gig:{name:'GIG – Gitara Elektryczna',cost:2,type:'attack',rare:true,desc:()=>`Zadaje ${pd(22)} obrażeń falą dźwiękową. Odzyskaj <b>2</b> Decybele.`,
-    async play(){ await gigBlast(); await hitEnemy(22,{silent:true}); gainEnergy(2); }},
-  slizg:{name:'Ślizg na Białych Butach',cost:1,type:'skill',desc:()=>`Daje <b>8</b> Pancerza. Dobierz <b>1</b> kartę.`,
-    async play(){ gainArmor(8); await drawCards(1); }},
-  statyw:{name:'Cios Statywem',cost:1,type:'attack',desc:()=>`Zadaje ${pd(9)} obrażeń.`,
-    async play(){ await hitEnemy(9); }},
-  wall:{name:'Wall of Death',cost:2,type:'attack',desc:()=>`Zadaje ${pd(16)} obrażeń. <b>Ogłusza</b> wroga na 1 turę.`,
-    async play(){ await hitEnemy(16); if(S.enemy.hp>0){ S.enemy.stun=1; floatText(enemyEl,'OGŁUSZONY! 💫','info'); renderStatus(); } }},
-  kabel:{name:'Chłosta Kablem',cost:1,type:'attack',desc:()=>`Zadaje ${pd(6)} obrażeń. Nakłada <b>Podatność</b> (+50% obr.) na 2 tury.`,
-    async play(){ await hitEnemy(6); if(S.enemy.hp>0){ S.enemy.vuln+=2; floatText(enemyEl,'PODATNY! 🎯','curse'); renderStatus(); } }},
-  butelka:{name:'Rozbita Butelka',cost:0,type:'attack',exhaust:true,desc:()=>`Zadaje ${pd(5)} obrażeń. <b>Wyczerpanie</b>.`,
-    async play(){ await hitEnemy(5); }}
+  gig:{name:'GIG – Gitara Elektryczna',cost:2,type:'attack',rare:true,v:[22,28],desc:u=>`Zadaje ${pd(V('gig',u))} obrażeń falą dźwiękową. Odzyskaj <b>2</b> Decybele.`,
+    async play(u){ await gigBlast(); await hitEnemy(V('gig',u),{silent:true}); gainEnergy(2); }},
+  slizg:{name:'Ślizg na Białych Butach',cost:1,type:'skill',v:[8,11],desc:u=>`Daje <b>${V('slizg',u)}</b> Pancerza. Dobierz <b>1</b> kartę.`,
+    async play(u){ gainArmor(V('slizg',u)); await drawCards(1); }},
+  statyw:{name:'Cios Statywem',cost:1,type:'attack',v:[9,12],desc:u=>`Zadaje ${pd(V('statyw',u))} obrażeń.`,
+    async play(u){ await hitEnemy(V('statyw',u)); }},
+  wall:{name:'Wall of Death',cost:2,type:'attack',v:[16,21],desc:u=>`Zadaje ${pd(V('wall',u))} obrażeń. <b>Ogłusza</b> wroga na 1 turę.`,
+    async play(u){ await hitEnemy(V('wall',u)); if(S.enemy.hp>0){ S.enemy.stun=1; floatText(enemyEl,'OGŁUSZONY! 💫','info'); renderStatus(); } }},
+  kabel:{name:'Chłosta Kablem',cost:1,type:'attack',v:[6,9],w:[2,3],desc:u=>`Zadaje ${pd(V('kabel',u))} obrażeń. Nakłada <b>Podatność</b> (+50% obr.) na ${CARDS.kabel.w[u?1:0]} tury.`,
+    async play(u){ await hitEnemy(V('kabel',u)); if(S.enemy.hp>0){ S.enemy.vuln+=CARDS.kabel.w[u?1:0]; floatText(enemyEl,'PODATNY! 🎯','curse'); renderStatus(); } }},
+  butelka:{name:'Rozbita Butelka',cost:0,type:'attack',exhaust:true,v:[5,8],desc:u=>`Zadaje ${pd(V('butelka',u))} obrażeń. <b>Wyczerpanie</b>.`,
+    async play(u){ await hitEnemy(V('butelka',u)); }}
 };
+const V=(id,u)=>CARDS[id].v[u?1:0];
 const ENEMIES=[
   {name:'Opętana Marionetka',hp:66,frame:0,svg:'marionette',loc:'Cmentarz w deszczu',weather:'rain',bg:0,
    pattern:[{type:'attack',value:10,name:'Sznurki Marionetki'},{type:'attack',value:6,times:2,name:'Taniec na Sznurkach'},{type:'curse',name:'Klątwa Lalkarza'},{type:'attack',value:12,name:'Drewniany Cios'}]},
   {name:'Cień z Ognistymi Oczami',hp:105,frame:1,svg:'shadow',loc:'Teatr Marionetek',weather:'mist',bg:1,
    pattern:[{type:'attack',value:14,name:'Ogniste Spojrzenie'},{type:'block',value:12,name:'Płaszcz Mroku'},{type:'attack',value:7,times:2,name:'Szpony Cienia'},{type:'buff',value:2,name:'Zew Ciemności'},{type:'curse',name:'Szept z Otchłani'},{type:'attack',value:16,name:'Pożoga Mroku'}]},
-  {name:'Piekielny Demon',hp:175,frame:2,svg:'demon',loc:'Teatr Marionetek · FINAŁ',weather:'embers',bg:1,big:true,boss:true,
+  {name:'Piekielny Demon',hp:175,frame:2,svg:'demon',loc:'Piekielna Arena · FINAŁ',weather:'embers',bg:2,big:true,boss:true,
    pattern:[{type:'buff',value:4,name:'Piekielny Ryk'},{type:'attack',value:14,name:'Kopyto Szatana'},{type:'attack',value:8,times:2,name:'Łańcuchy Potępienia'},{type:'block',value:16,name:'Pancerz z Lawy'},{type:'attack',value:22,name:'Ogień Piekielny'}]}
 ];
 
@@ -796,7 +878,7 @@ const $=id=>document.getElementById(id);
 const gameEl=$('game'),sceneEl=$('scene'),heroEl=$('hero'),enemyEl=$('enemy'),handEl=$('hand'),energyEl=$('energy'),overlayEl=$('overlay');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const shuffle=a=>{ for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
-let uidC=0; const makeCard=id=>({uid:++uidC,id});
+let uidC=0; const makeCard=(id,up=false)=>({uid:++uidC,id,up});
 const cardEls=new Map();
 let S;
 
@@ -820,9 +902,9 @@ function setEnemySprite(def){
   else { enemyEl.className='fighter'+(def.big?' big':''); enemyEl.innerHTML=ENEMY_SVGS[def.svg]; }
 }
 function setBackground(def){
-  const b=$('bgImg'),src=Assets.bg[def.bg];
+  const b=$('bgImg'),own=Assets.bg[def.bg],src=own||Assets.bg[1]||Assets.bg[0];
   if(src){ b.style.backgroundImage=`url('${src}')`; b.classList.add('on'); } else b.classList.remove('on');
-  sceneEl.className='w'+(S.wave+1)+(def.boss?' boss':'');
+  sceneEl.className='w'+(S.wave+1)+(def.boss?' boss':'')+(def.boss&&own?' own-bg':'');
 }
 
 /* ---------- RENDER ---------- */
@@ -891,10 +973,10 @@ async function revealEnemyCard(){
 
 /* ---------- KARTY ---------- */
 function artHTML(id){ return Assets.cards[id]?`<div class="art img">${Assets.cards[id]}</div>`:`<div class="art">${ART[id]}</div>`; }
-function cardHTML(id){ const d=CARDS[id];
-  return `<div class="cost">${d.cost}</div><div class="cname">${d.name}</div>${artHTML(id)}<div class="cdesc"><span>${d.desc()}</span></div><div class="ctype">${d.rare?'★ RZADKA · ':''}${d.exhaust?'JEDNORAZOWA · ':''}${d.type==='attack'?'ATAK':'UMIEJĘTNOŚĆ'}</div>`; }
-function cardClass(id){ const d=CARDS[id]; return 'card '+d.type+(d.rare?' rare':'')+(d.exhaust?' exhaust':''); }
-function createCardEl(c){ const el=document.createElement('div'); el.className=cardClass(c.id); el.dataset.uid=c.uid; el.innerHTML=cardHTML(c.id); return el; }
+function cardHTML(id,up=false){ const d=CARDS[id];
+  return `<div class="cost">${d.cost}</div><div class="cname">${d.name}${up?'<i class="plus">+</i>':''}</div>${artHTML(id)}<div class="cdesc"><span>${d.desc(up)}</span></div><div class="ctype">${d.rare?'★ RZADKA · ':''}${d.exhaust?'JEDNORAZOWA · ':''}${d.type==='attack'?'ATAK':'UMIEJĘTNOŚĆ'}</div>`; }
+function cardClass(id,up=false){ const d=CARDS[id]; return 'card '+d.type+(d.rare?' rare':'')+(d.exhaust?' exhaust':'')+(up?' upgraded':''); }
+function createCardEl(c){ const el=document.createElement('div'); el.className=cardClass(c.id,c.up); el.dataset.uid=c.uid; el.innerHTML=cardHTML(c.id,c.up); return el; }
 function cardSize(){ const W=handEl.clientWidth,H=handEl.clientHeight; let cw=Math.max(76,Math.min(140,W*.31)); cw=Math.min(cw,(H-56)/1.45/1.12); return {W,H,cw,ch:cw*1.45}; }
 function pilePos(pile){ const {cw,ch}=cardSize(),p=$(pile); return {x:p.offsetLeft+p.offsetWidth/2-cw/2,y:p.offsetTop+p.offsetHeight/2-ch/2}; }
 function syncHand(){
@@ -918,7 +1000,7 @@ function layoutHand(){
     el.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`; el.style.zIndex=z;
     el.classList.toggle('sel',sel);
     el.classList.toggle('unplayable',CARDS[c.id].cost>S.energy);
-    el.querySelector('.cdesc span').innerHTML=CARDS[c.id].desc();
+    el.querySelector('.cdesc span').innerHTML=CARDS[c.id].desc(c.up);
   });
 }
 async function drawCards(n){
@@ -1002,7 +1084,7 @@ async function playCard(uid){
   S.busy=true; S.selected=null; S.played++; $('hint').style.opacity=0;
   S.hand.splice(idx,1); cardEls.delete(uid); S.energy-=d.cost; renderStatus(); layoutHand();
   await flyCard(el,d.type==='attack'?enemyEl:heroEl,d.type==='attack');
-  await d.play();
+  await d.play(c.up);
   if(d.exhaust){ S.exhaust.push(c); floatText(heroEl,'WYCZERPANA','info'); }
   else { S.discard.push(c); flashPile('discardPile'); }
   if(d.type==='attack'&&c.id!=='gig'&&S.gig<S.gigMax){ S.gig++; if(S.gig===S.gigMax){ floatText($('gigBtn'),'GIG NAŁADOWANY!','info'); audio.play('select'); } }
@@ -1079,8 +1161,39 @@ async function startWave(i){
 }
 
 /* ---------- NAKŁADKI ---------- */
-function showOverlay(html){ overlayEl.innerHTML=html; overlayEl.classList.add('show'); }
-function hideOverlay(){ overlayEl.classList.remove('show'); }
+function showOverlay(html,cls=''){ overlayEl.className=cls; overlayEl.style.backgroundImage=''; overlayEl.innerHTML=html; void overlayEl.offsetWidth; overlayEl.classList.add('show'); }
+function hideOverlay(){ overlayEl.className=''; overlayEl.style.backgroundImage=''; }
+/* ================= BACKSTAGE / WZMACNIACZ ================= */
+const bsEl=$('backstage');
+const restAmount=()=>Math.min(Math.round(S.maxHp*.3),S.maxHp-S.hp);
+function showBackstage(){
+  if(Assets.backstage) $('bsBg').style.backgroundImage=`url('${Assets.backstage}')`;
+  $('bsHp').textContent=`❤️ ${S.hp}/${S.maxHp} HP · Talia: ${S.deck.length} kart`;
+  $('bsRestTxt').textContent=restAmount()>0?`Ulecz 30% HP (+${restAmount()}) przed kolejnym koncertem`:'HP pełne – lepiej podkręć kartę';
+  $('bsChoices').classList.remove('hidden'); $('bsUpgrade').classList.add('hidden');
+  bsEl.classList.remove('hidden');
+}
+function leaveBackstage(){ bsEl.classList.add('hidden'); startWave(S.wave+1); }
+function showUpgradeGrid(){
+  const groups={}; S.deck.forEach(c=>{ if(!c.up){ (groups[c.id]=groups[c.id]||[]).push(c); } });
+  const list=Object.values(groups);
+  $('bsGrid').innerHTML=list.length?list.map(g=>`<div class="${cardClass(g[0].id,true)} static" data-bs="up" data-uid="${g[0].uid}">${cardHTML(g[0].id,true)}${g.length>1?`<span class="bs-count">×${g.length}</span>`:''}</div>`).join(''):'<p class="bs-hint">Wszystkie karty są już podkręcone!</p>';
+  $('bsChoices').classList.add('hidden'); $('bsUpgrade').classList.remove('hidden');
+}
+bsEl.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-bs]'); if(!t||bsEl.dataset.lock) return;
+  const a=t.dataset.bs;
+  if(a==='rest'){ const h=restAmount(); S.hp+=h; renderStatus(); audio.play('shield'); bsEl.dataset.lock=1; $('bsHp').textContent=`❤️ ${S.hp}/${S.maxHp} HP  (+${h})`; await sleep(900); delete bsEl.dataset.lock; leaveBackstage(); }
+  else if(a==='amp'){ audio.play('select'); showUpgradeGrid(); }
+  else if(a==='back'){ $('bsChoices').classList.remove('hidden'); $('bsUpgrade').classList.add('hidden'); }
+  else if(a==='up'){
+    const c=S.deck.find(x=>x.uid==t.dataset.uid); if(!c) return;
+    c.up=true; bsEl.dataset.lock=1; audio.play('attack');
+    t.classList.add('zap'); $('bsGrid').querySelectorAll('.card').forEach(x=>{ if(x!==t) x.classList.add('done'); });
+    await sleep(900); delete bsEl.dataset.lock; leaveBackstage();
+  }
+});
+
 /* ================= MENU GŁÓWNE ================= */
 const menuEl=$('menu');
 const MenuFx={
@@ -1110,7 +1223,7 @@ function showMenu(){
   hideOverlay();
   const miss=Object.keys(IMAGE_FILES).filter(k=>!Assets.loaded[k]).map(k=>IMAGE_FILES[k]);
   $('menuNote').textContent=miss.length?`Brak w ./assets/: ${miss.join(', ')} – używam grafik zastępczych.`:(!Assets.canvasOK?'Plik otwarty lokalnie – używam zapasowego filtra. Na GitHub Pages zadziała w pełni.':'');
-  if(Assets.bg[0]) $('menuBg').style.backgroundImage=`url('${Assets.bg[0]}')`;
+  if(Assets.menuBg) $('menuBg').style.backgroundImage=`url('${Assets.menuBg}')`;
   $('menuHero').innerHTML=Assets.hero||HERO_SVG;
   $('rules').classList.add('hidden');
   menuEl.classList.remove('hidden','fade'); MenuFx.start();
@@ -1152,26 +1265,47 @@ function showReward(){
   <button class="btn ghost" data-act="skip">Pomiń (+6 maks. HP)</button></div>`);
 }
 function showVictory(){
-  S.over=true; audio.play('win');
-  showOverlay(`<div class="ov-box"><h1 class="logo">LEGENDA<br><span>METALU</span></h1><p class="sub">Trasa zakończona – piekło zagłuszone</p>
-  <div class="stats">Tury: <b>${S.turns}</b> · Zadane obrażenia: <b>${S.dealt}</b><br>Zagrane karty: <b>${S.played}</b> · HP: <b>${S.hp}/${S.maxHp}</b> · Talia: <b>${S.deck.length}</b></div>
-  <button class="btn big" data-act="restart">BIS! 🤘</button><br><br><button class="btn ghost" data-act="menu">MENU GŁÓWNE</button></div>`);
+  S.over=true; audio.play('win'); setTimeout(()=>audio.play('gig'),900);
+  showOverlay(`<div class="victory-box end-box">
+    <div class="vic-title"><div class="vic-top">TRASA PODBITA!</div><h1 class="logo">LEGENDA<br><span>METALU</span></h1></div>
+    <div class="vic-panel end-panel">
+      <p class="sub">Piekło zagłuszone – tłum szaleje!</p>
+      <div class="vic-stats">
+        <div><b>${S.turns}</b><small>TURY</small></div><div><b>${S.dealt}</b><small>OBRAŻENIA</small></div>
+        <div><b>${S.played}</b><small>KARTY</small></div><div><b>${S.hp}/${S.maxHp}</b><small>HP</small></div>
+        <div><b>${S.deck.length}</b><small>TALIA</small></div><div><b>${S.deck.filter(c=>c.up).length}</b><small>ULEPSZENIA</small></div>
+      </div>
+      <button class="btn big" data-act="restart">BIS! 🤘</button>
+      <button class="btn ghost" data-act="menu">MENU GŁÓWNE</button>
+    </div></div>`,'victory endscreen');
+  if(Assets.victory) overlayEl.style.backgroundImage=`url('${Assets.victory}')`;
 }
 function gameOver(){
   S.over=true; heroEl.classList.add('dying'); audio.play('lose');
-  setTimeout(()=>showOverlay(`<div class="ov-box"><h2>KONIEC TRASY</h2><p class="sub">Pokonał cię: ${S.enemy.def.name}</p>
-  <div class="stats">Dotarłeś do etapu <b>${S.wave+1}/3</b><br>Tury: <b>${S.turns}</b> · Zadane obrażenia: <b>${S.dealt}</b></div>
-  <button class="btn big" data-act="restart">JESZCZE RAZ</button><br><br><button class="btn ghost" data-act="menu">MENU GŁÓWNE</button></div>`),1100);
+  setTimeout(()=>{
+    showOverlay(`<div class="end-box">
+      <div class="vic-title"><div class="vic-top def">KONCERT PRZERWANY</div><h1 class="logo def">KONIEC<br><span>TRASY</span></h1></div>
+      <div class="end-panel">
+        <p class="sub">Pokonał cię: ${S.enemy.def.name}</p>
+        <div class="vic-stats">
+          <div><b>${S.wave+1}/3</b><small>ETAP</small></div><div><b>${S.turns}</b><small>TURY</small></div><div><b>${S.dealt}</b><small>OBRAŻENIA</small></div>
+          <div><b>${S.played}</b><small>KARTY</small></div><div><b>${S.deck.length}</b><small>TALIA</small></div><div><b>${S.enemy.hp}</b><small>HP WROGA</small></div>
+        </div>
+        <button class="btn big" data-act="restart">JESZCZE RAZ</button>
+        <button class="btn ghost" data-act="menu">MENU GŁÓWNE</button>
+      </div></div>`,'defeat endscreen');
+    if(Assets.defeat) overlayEl.style.backgroundImage=`url('${Assets.defeat}')`;
+  },1100);
 }
-function newGame(){ newState(); setHeroSprite(); hideOverlay(); startWave(0); }
+function newGame(){ bsEl.classList.add('hidden'); newState(); setHeroSprite(); hideOverlay(); startWave(0); }
 overlayEl.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]'); if(!t) return;
   const a=t.dataset.act;
   if(a==='start'){ audio.init(); audio.startBGM(); newGame(); }
   else if(a==='restart') newGame();
   else if(a==='menu') showMenu();
-  else if(a==='pick'){ S.deck.push(makeCard(t.dataset.id)); hideOverlay(); startWave(S.wave+1); }
-  else if(a==='skip'){ S.maxHp+=6; S.hp+=6; hideOverlay(); startWave(S.wave+1); }
+  else if(a==='pick'){ S.deck.push(makeCard(t.dataset.id)); hideOverlay(); showBackstage(); }
+  else if(a==='skip'){ S.maxHp+=6; S.hp+=6; hideOverlay(); showBackstage(); }
 });
 
 /* ---------- STEROWANIE DOTYKIEM ---------- */
