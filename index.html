@@ -463,6 +463,10 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .icard.ef-buff,.eplay.ef-buff{border-color:#ffb300!important;box-shadow:0 0 18px rgba(255,140,0,.7)}
 .eplay.ef-buff .ic-val{color:#ffcf5a}.eplay.ef-curse .ic-val{color:#d6a8ff}.eplay.ef-shield .ic-val{color:#8fd0ff}.eplay.ef-claw .ic-val{color:#ff5a5a}
 .eplay .ic-desc{font-size:12px;line-height:1.25}
+/* Karty poza ręką (galeria, nagrody, Backstage, wybór) nie blokują przewijania palcem */
+.card.static,.card.static *{touch-action:pan-y}
+#rules,.bs-col,.pk-box,#overlay{touch-action:pan-y;overscroll-behavior:contain}
+.card.static{will-change:auto}
 </style>
 </head>
 <body>
