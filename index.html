@@ -429,6 +429,13 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 #cardPreview .pv-card .cdesc{font-size:.66em}
 .pv-hint{font-size:11px;letter-spacing:.3px;color:#ffe9b0;background:rgba(0,0,0,.8);border:1px solid #6a5a3a;border-radius:10px;padding:4px 10px;text-align:center;max-width:250px}
 .pv-hint.bad{color:#ffb3b3;border-color:#7a2a2a}
+/* ================= KLĄTWY I PASYWKI ================= */
+.card.curse{border-color:#6b3fa0;background:linear-gradient(160deg,#24142e,#0e0a12)}
+.card.curse .cost{background:radial-gradient(circle at 35% 30%,#b07aff,#4a1d7a);box-shadow:0 0 .4em #a24bff}
+.card.curse .ctype{color:#c9a2ff}
+.chip.passive{background:rgba(60,10,10,.8);border-color:#ff7a3a;color:#ffc9a0;font-family:inherit;cursor:pointer}
+.chip.een{border-color:#8a6a2a;color:#ffe2a8}
+.tip-sub{display:block;margin-top:4px;font-size:10.5px!important;color:#aaa!important}
 </style>
 </head>
 <body>
@@ -581,7 +588,9 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
           <li>🔊 Co turę masz <b>3 Decybele</b> (energię) i dobierasz <b>5 kart</b>. Liczba w czerwonym kółku to koszt karty.</li>
           <li>👆 Dotknij kartę i dotknij ponownie <b>albo przeciągnij ją w górę</b>, żeby zagrać.</li>
           <li>⏭️ Gdy skończą Ci się Decybele i karty za 0, tura kończy się sama. „Koniec tury” kończy ją wcześniej.</li>
-          <li>🃏 W swojej turze wróg wykłada kartę na środek sceny – zobaczysz, czym uderzy.</li>
+          <li>🃏 Wróg ma własne <b>Decybele</b> (2–4) i w swojej turze zagrywa kilka kart po kolei.</li>
+          <li>👹 Każdy wróg ma <b>umiejętność</b> – dotknij jej nazwy pod paskiem HP wroga.</li>
+          <li>☠️ <b>Klątwy</b> (np. Fałszywa Nuta) trafiają do Twojej talii na czas walki. Zapychają rękę – zagraj je, by się ich pozbyć.</li>
           <li>⚡ 4 zagrane karty ataku ładują <b>GIG</b>: darmowe solo za 22 obrażeń i +2 Decybele.</li>
           <li>🛡️ Pancerz pochłania obrażenia i znika na początku Twojej tury.</li>
           <li>🎯 <b>Podatność</b>: wróg otrzymuje +50% obrażeń. 💫 <b>Ogłuszenie</b>: wróg traci turę. 😵 <b>Osłabienie</b>: zadajesz 25% mniej.</li>
@@ -875,6 +884,8 @@ gig:`<svg viewBox="0 0 80 50"><path d="M40 28 L6 14 L10 24 L28 32 L12 42 L18 48Z
 };
 
 
+ART.nuta=`<svg viewBox="0 0 80 50"><text x="40" y="38" font-size="34" text-anchor="middle">🎵</text></svg>`;
+ART.struna=`<svg viewBox="0 0 80 50"><text x="40" y="38" font-size="34" text-anchor="middle">🎸</text></svg>`;
 ART.aspik=`<svg viewBox="0 0 80 50"><text x="40" y="38" font-size="34" text-anchor="middle">♠️</text></svg>`;
 ART.dzwon=`<svg viewBox="0 0 80 50"><text x="40" y="38" font-size="34" text-anchor="middle">🔔</text></svg>`;
 ART.bieg=`<svg viewBox="0 0 80 50"><text x="40" y="38" font-size="34" text-anchor="middle">⛰️</text></svg>`;
@@ -1048,6 +1059,11 @@ const CARDS={
   mistrz:{name:'Mistrz Marionetek',cost:2,type:'skill',rare:true,exhaust:true,v:[0,8],desc:u=>`${u?`Zadaje ${pd(8)} obrażeń. `:''}<b>Ogłusza</b> wroga i nakłada <b>Podatność</b> na 2 tury. <b>Wyczerpanie</b>.`,
     async play(u){ if(u) await hitEnemy(8); const e=S.enemy; if(e.hp>0){ e.stun=1; e.vuln+=2; floatText(enemyEl,'POCIĄGAM ZA SZNURKI!','curse'); renderStatus(); } }}
 };
+/* Karty-klątwy: wróg wtasowuje je do Twojej talii na czas walki. Można je wyrzucić, płacąc ich koszt. */
+CARDS.nuta={name:'Fałszywa Nuta',cost:1,type:'curse',temp:true,v:[3,3],desc:()=>`<b>Klątwa.</b> Na koniec tury w ręce: tracisz <b>3</b> HP. Zagraj, by ją wyrzucić.`,
+  async play(){ floatText(heroEl,'Wyrzucono klątwę','info'); }};
+CARDS.struna={name:'Zerwana Struna',cost:2,type:'curse',temp:true,v:[0,0],desc:()=>`<b>Klątwa.</b> Zapycha rękę. Zagraj za 2 dB, by ją wyrzucić.`,
+  async play(){ floatText(heroEl,'Wyrzucono klątwę','info'); }};
 const V=(id,u)=>CARDS[id].v[u?1:0];
 
 /* =====================================================================
@@ -1081,31 +1097,50 @@ function showRelicTip(btn){
   tip.classList.remove('show'); void tip.offsetWidth; tip.classList.add('show');
   clearTimeout(tipTimer); tipTimer=setTimeout(()=>tip.classList.remove('show'),3200);
 }
+function showPassiveTip(btn){
+  const p=PASSIVES[btn.dataset.passive],tip=$('relicTip'),g=gameEl.getBoundingClientRect(),b=btn.getBoundingClientRect();
+  tip.innerHTML=`<b>${p.ic} ${p.name}</b><span>${p.desc}</span><span class="tip-sub">Wróg ma ${enemyEnergy(S.enemy)} Decybele na turę i zagrywa kilka kart.</span>`;
+  tip.style.left=Math.max(8,Math.min(g.width-228,b.right-g.left-220))+'px'; tip.style.top=(b.bottom-g.top+8)+'px';
+  tip.classList.remove('show'); void tip.offsetWidth; tip.classList.add('show');
+  clearTimeout(tipTimer); tipTimer=setTimeout(()=>tip.classList.remove('show'),3600);
+}
 document.addEventListener('pointerdown',e=>{
+  const pb=e.target.closest('.chip.passive'); if(pb){ e.stopPropagation(); showPassiveTip(pb); return; }
   const btn=e.target.closest('.relic');
   if(btn){ e.stopPropagation(); showRelicTip(btn); audio.play('select'); }
   else $('relicTip').classList.remove('show');
 },true);
 
+/* Wrogowie: energy = Decybele wroga na turę; każda karta ruchu ma koszt c.
+   W swojej turze wróg zagrywa kolejne karty ze swojego wzoru, dopóki starcza mu Decybeli. */
 const ENEMIES=[
-  {name:'Opętana Marionetka',hp:66,frame:0,svg:'marionette',loc:'Cmentarz w deszczu',weather:'rain',bg:0,
-   pattern:[{type:'attack',value:10,name:'Sznurki Marionetki'},{type:'attack',value:6,times:2,name:'Taniec na Sznurkach'},{type:'curse',name:'Klątwa Lalkarza'},{type:'attack',value:12,name:'Drewniany Cios'}]},
-  {name:'Cień z Ognistymi Oczami',hp:105,frame:1,svg:'shadow',loc:'Teatr Marionetek',weather:'mist',bg:1,
-   pattern:[{type:'attack',value:14,name:'Ogniste Spojrzenie'},{type:'block',value:12,name:'Płaszcz Mroku'},{type:'attack',value:7,times:2,name:'Szpony Cienia'},{type:'buff',value:2,name:'Zew Ciemności'},{type:'curse',name:'Szept z Otchłani'},{type:'attack',value:16,name:'Pożoga Mroku'}]},
-  {name:'Piekielny Demon',hp:175,frame:2,svg:'demon',loc:'Piekielna Arena',weather:'embers',bg:2,big:true,boss:true,
-   pattern:[{type:'buff',value:4,name:'Piekielny Ryk'},{type:'attack',value:14,name:'Kopyto Szatana'},{type:'attack',value:8,times:2,name:'Łańcuchy Potępienia'},{type:'block',value:16,name:'Pancerz z Lawy'},{type:'attack',value:22,name:'Ogień Piekielny'}]},
-  {name:'Żelazny Kolos',hp:135,frame:3,svg:'demon',loc:'Żelazny Pociąg',weather:'embers',bg:3,big:true,boss:true,
-   pattern:[{type:'attack',value:18,name:'Parowy Taran'},{type:'buff',value:5,block:8,name:'Gwizd Zagłady'}]},
-  {name:'Bestia Pełni Księżyca',hp:160,frame:4,svg:'shadow',loc:'Wiktoriańskie Miasteczko · FINAŁ',weather:'mist',bg:4,big:true,boss:true,final:true,
-   pattern:[{type:'buff',value:6,heal:10,name:'Wycie do Księżyca'},{type:'attack',value:20,name:'Rozszarpanie'}]}
+  {name:'Opętana Marionetka',hp:72,frame:0,svg:'marionette',loc:'Cmentarz w deszczu',weather:'rain',bg:0,energy:3,passive:'puppeteer',
+   pattern:[{type:'attack',value:10,c:1,name:'Sznurki Marionetki'},{type:'attack',value:5,times:2,c:2,name:'Taniec na Sznurkach'},{type:'curse',c:1,card:'nuta',name:'Klątwa Lalkarza'},{type:'attack',value:9,c:1,name:'Drewniany Cios'}]},
+  {name:'Cień z Ognistymi Oczami',hp:115,frame:1,svg:'shadow',loc:'Teatr Marionetek',weather:'mist',bg:1,energy:4,passive:'drain',
+   pattern:[{type:'attack',value:13,c:2,name:'Ogniste Spojrzenie'},{type:'block',value:10,c:1,name:'Płaszcz Mroku'},{type:'attack',value:6,times:2,c:2,name:'Szpony Cienia'},{type:'buff',value:2,c:1,name:'Zew Ciemności'},{type:'curse',c:1,card:'struna',name:'Szept z Otchłani'},{type:'attack',value:15,c:2,name:'Pożoga Mroku'}]},
+  {name:'Piekielny Demon',hp:185,frame:2,svg:'demon',loc:'Piekielna Arena',weather:'embers',bg:2,big:true,boss:true,energy:4,passive:'thorns',
+   pattern:[{type:'buff',value:3,c:1,name:'Piekielny Ryk'},{type:'attack',value:14,c:2,name:'Kopyto Szatana'},{type:'attack',value:7,times:2,c:2,name:'Łańcuchy Potępienia'},{type:'block',value:14,c:1,name:'Pancerz z Lawy'},{type:'curse',c:1,card:'nuta',name:'Siarkowy Dym'},{type:'attack',value:20,c:2,name:'Ogień Piekielny'}]},
+  {name:'Żelazny Kolos',hp:135,frame:3,svg:'demon',loc:'Żelazny Pociąg',weather:'embers',bg:3,big:true,boss:true,energy:4,passive:'plates',
+   pattern:[{type:'attack',value:18,c:2,name:'Parowy Taran'},{type:'attack',value:5,c:1,name:'Iskry z Komina'},{type:'buff',value:5,block:8,c:2,name:'Gwizd Zagłady'},{type:'curse',c:1,card:'struna',name:'Zgrzyt Kół'}]},
+  {name:'Bestia Pełni Księżyca',hp:160,frame:4,svg:'shadow',loc:'Wiktoriańskie Miasteczko · FINAŁ',weather:'mist',bg:4,big:true,boss:true,final:true,energy:4,passive:'frenzy',
+   pattern:[{type:'buff',value:6,heal:10,c:2,name:'Wycie do Księżyca'},{type:'attack',value:5,c:1,name:'Pazury'},{type:'attack',value:20,c:2,name:'Rozszarpanie'},{type:'curse',c:1,card:'nuta',name:'Zew Watahy'}]}
 ];
+/* Umiejętności (pasywki) wrogów */
+const PASSIVES={
+  puppeteer:{name:'Lalkarz',ic:'🪢',desc:'Co 3. turę wtasowuje Ci do talii Fałszywą Nutę.'},
+  drain:{name:'Pożeracz Dźwięku',ic:'🌑',desc:'Co drugą turę kradnie Ci 1 Decybel.'},
+  thorns:{name:'Piekielna Skóra',ic:'🔥',desc:'Każda Twoja karta ataku parzy Cię za 2 obrażenia.'},
+  plates:{name:'Stalowe Płyty',ic:'⚙️',desc:'Na początku każdej swojej tury zyskuje 5 Pancerza.'},
+  frenzy:{name:'Szał Pełni',ic:'🌕',desc:'Poniżej 50% HP ma +1 Decybel na turę.'}
+};
+
 
 /* =====================================================================
    ⚙️ STAN GRY
    ===================================================================== */
 const $=id=>document.getElementById(id);
 const gameEl=$('game'),sceneEl=$('scene'),heroEl=$('hero'),enemyEl=$('enemy'),handEl=$('hand'),energyEl=$('energy'),overlayEl=$('overlay');
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms*(window.GAME_SPEED||1)));
 const shuffle=a=>{ for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
 let uidC=0; const makeCard=(id,up=false)=>({uid:++uidC,id,up});
 const cardEls=new Map();
@@ -1145,7 +1180,7 @@ function renderStatus(){
   if(e){
     $('enemyHpFill').style.width=(e.hp/e.maxHp*100)+'%'; $('enemyHpTxt').textContent=`${e.hp}/${e.maxHp}`;
     setArmor($('enemyArmor'),$('enemyBar'),e.block);
-    $('enemyStatus').innerHTML=(e.stun?`<span class="chip stun">💫 Ogłuszony</span>`:'')+(e.vuln?`<span class="chip vuln">🎯 Podatność ${e.vuln}</span>`:'')+(e.str?`<span class="chip str">💪 Siła ${e.str}</span>`:'');
+    $('enemyStatus').innerHTML=(e.def.passive?`<button class="chip passive" data-passive="${e.def.passive}">${PASSIVES[e.def.passive].ic} ${PASSIVES[e.def.passive].name}</button>`:'')+`<span class="chip een">🔊 ${enemyEnergy(e)} dB</span>`+(e.stun?`<span class="chip stun">💫 Ogłuszony</span>`:'')+(e.vuln?`<span class="chip vuln">🎯 Podatność ${e.vuln}</span>`:'')+(e.str?`<span class="chip str">💪 Siła ${e.str}</span>`:'');
     renderIntent();
   }
   $('enCur').textContent=S.energy; $('enMax').textContent=S.maxEnergy;
@@ -1166,11 +1201,11 @@ function setArmor(el,bar,v){
 }
 function intentInfo(){
   const e=S.enemy,it=e.intent;
-  if(e.stun) return {ic:'💫',cls:'stun',name:'Ogłuszony',val:'—',desc:'Traci najbliższą turę'};
+  if(e.stun||it.type==='stun') return {ic:'💫',cls:'stun',name:'Ogłuszony',val:'—',desc:'Traci tę turę'};
   if(it.type==='attack'){ const v=calcEnemyDmg(it.value),t=it.times||1;
     return {ic:'⚔️',cls:'atk',name:it.name,val:t>1?`${v}×${t}`:`${v}`,desc:t>1?`Zadaje ${v} obr. ${t} razy`:`Zadaje ${v} obrażeń`}; }
   if(it.type==='block') return {ic:'🛡️',cls:'def',name:it.name,val:`+${it.value}`,desc:`Zyskuje ${it.value} Pancerza`};
-  if(it.type==='curse') return {ic:'☠️',cls:'curse',name:it.name,val:'2',desc:'Osłabienie: −25% Twoich obr.'};
+  if(it.type==='curse') return {ic:'☠️',cls:'curse',name:it.name,val:'2',desc:'Osłabienie (−25% obr.)'+(it.card?` + klątwa „${CARDS[it.card].name}” do talii`:'')};
   return {ic:'🔥',cls:'buff',name:it.name,val:`+${it.value}`,desc:`+${it.value} Siły`+(it.block?` i ${it.block} Pancerza`:'')+(it.heal?`, leczy ${it.heal} HP`:'')};
 }
 function intentArt(){ const d=S.enemy&&S.enemy.def,a=d&&Assets.enemyCards[d.cardArt??d.frame]; return a?`<div class="ic-art">${a}</div>`:''; }
@@ -1181,10 +1216,10 @@ function renderIntent(){
   el.style.display=S.enemy.hp>0?'':'none';
 }
 /* Zagranie karty wroga: karta wysuwa się na środek sceny z błyskiem (1.2 s) */
-async function revealEnemyCard(){
+async function revealEnemyCard(idx=1,total=1){
   const i=intentInfo(),src=$('intent'),g=gameEl.getBoundingClientRect(),sc=sceneEl.getBoundingClientRect(),r=enemyEl.getBoundingClientRect();
   const big=document.createElement('div'); big.className='eplay '+i.cls+(intentArt()?' has-art':'');
-  big.innerHTML=`<div class="ic-tag">${S.enemy.def.name.toUpperCase()} ZAGRYWA</div>`+intentCardHTML(i);
+  big.innerHTML=`<div class="ic-tag">${S.enemy.def.name.toUpperCase()} ZAGRYWA${total>1?` · KARTA ${idx}/${total}`:''}</div>`+intentCardHTML(i);
   gameEl.appendChild(big);
   const bw=big.offsetWidth,bh=big.offsetHeight;
   const cx=sc.left-g.left+sc.width/2-bw/2, cy=sc.top-g.top+sc.height*.42-bh/2;
@@ -1193,7 +1228,7 @@ async function revealEnemyCard(){
   src.style.opacity='.25'; audio.play('whoosh');
   big.animate([{transform:`translate(${fromX}px,${fromY}px) scale(.55) rotate(6deg)`,opacity:.6},{transform:'translate(0,0) scale(1.12) rotate(-2deg)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.9,.3,1.3)',fill:'forwards'});
   setTimeout(()=>{ big.classList.add('flare'); flash(i.cls==='atk'?'radial-gradient(circle,rgba(255,80,40,.55),transparent 65%)':i.cls==='curse'?'radial-gradient(circle,rgba(160,60,255,.55),transparent 65%)':'radial-gradient(circle,rgba(255,240,200,.45),transparent 65%)'); },300);
-  await sleep(1200);
+  await sleep(idx>1?900:1200);
   const tx=i.cls==='atk'?(heroEl.getBoundingClientRect().left-g.left+60-(cx+bw/2)):0;
   big.animate([{transform:'scale(1)',opacity:1},{transform:`translate(${tx}px,20px) scale(.4) rotate(-20deg)`,opacity:0}],{duration:260,easing:'ease-in',fill:'forwards'});
   setTimeout(()=>big.remove(),280); src.style.opacity='';
@@ -1203,7 +1238,7 @@ async function revealEnemyCard(){
 /* ---------- KARTY ---------- */
 function artHTML(id){ return Assets.cards[id]?`<div class="art img">${Assets.cards[id]}</div>`:`<div class="art">${ART[id]}</div>`; }
 function cardHTML(id,up=false){ const d=CARDS[id];
-  return `<div class="cost">${d.cost}</div><div class="cname${d.name.length>15?' long':''}">${d.name}${up?'<i class="plus">+</i>':''}</div>${artHTML(id)}<div class="cdesc"><span>${d.desc(up)}</span></div><div class="ctype">${d.rare?'★ RZADKA · ':''}${d.exhaust?'JEDNORAZOWA · ':''}${d.type==='attack'?'ATAK':'UMIEJĘTNOŚĆ'}</div>`; }
+  return `<div class="cost">${d.cost}</div><div class="cname${d.name.length>15?' long':''}">${d.name}${up?'<i class="plus">+</i>':''}</div>${artHTML(id)}<div class="cdesc"><span>${d.desc(up)}</span></div><div class="ctype">${d.rare?'★ RZADKA · ':''}${d.exhaust?'JEDNORAZOWA · ':''}${d.type==='attack'?'ATAK':d.type==='curse'?'KLĄTWA':'UMIEJĘTNOŚĆ'}</div>`; }
 function cardClass(id,up=false){ const d=CARDS[id]; return 'card '+d.type+(d.rare?' rare':'')+(d.exhaust?' exhaust':'')+(up?' upgraded':''); }
 function createCardEl(c){ const el=document.createElement('div'); el.className=cardClass(c.id,c.up); el.dataset.uid=c.uid; el.innerHTML=cardHTML(c.id,c.up); return el; }
 function cardSize(){ const W=handEl.clientWidth,H=handEl.clientHeight; let cw=Math.max(76,Math.min(140,W*.31)); cw=Math.min(cw,(H-56)/1.45/1.12); return {W,H,cw,ch:cw*1.45}; }
@@ -1333,8 +1368,10 @@ async function playCard(uid){
   S.hand.splice(idx,1); cardEls.delete(uid); S.energy-=d.cost; renderStatus(); layoutHand();
   await flyCard(el,d.type==='attack'?enemyEl:heroEl,d.type==='attack');
   await d.play(c.up);
-  if(d.exhaust){ S.exhaust.push(c); floatText(heroEl,'WYCZERPANA','info'); }
+  if(d.type==='curse'){ S.exhaust.push(c); }
+  else if(d.exhaust){ S.exhaust.push(c); floatText(heroEl,'WYCZERPANA','info'); }
   else { S.discard.push(c); flashPile('discardPile'); }
+  if(d.type==='attack'&&S.enemy.def.passive==='thorns'&&S.enemy.hp>0){ floatText(enemyEl,'🔥 PIEKIELNA SKÓRA','curse'); hitPlayer(2); if(S.hp<=0){ S.busy=false; return gameOver(); } }
   if(d.type==='attack'&&c.id!=='gig'&&S.gig<S.gigMax){ S.gig++; if(S.gig===S.gigMax){ floatText($('gigBtn'),'GIG NAŁADOWANY!','info'); audio.play('select'); } }
   S.busy=false; renderStatus(); layoutHand();
   await checkEnemyDead();
@@ -1359,6 +1396,7 @@ async function startPlayerTurn(){
   S.turns++; S.bturn++; S.armor=0; S.energy=S.maxEnergy; S.busy=true;
   const first=S.bturn===1;
   if(first&&hasRelic('jacket')){ S.armor=6; floatText(heroEl,'+6 🛡 KURTKA','block'); }
+  if(S.enemy&&S.enemy.def.passive==='drain'&&S.bturn%2===0){ S.energy--; setTimeout(()=>{ floatText(energyEl,'🌑 −1 dB','curse'); anim(energyEl,'nope'); },200); }
   renderStatus();
   await drawCards(5+(first&&hasRelic('hightops')?1:0)); S.busy=false; renderStatus(); layoutHand();
 }
@@ -1366,34 +1404,66 @@ async function endTurn(){
   clearTimeout(autoEndTimer);
   if(S.busy||S.over) return;
   S.busy=true; S.selected=null; renderStatus();
+  const notes=S.hand.filter(c=>c.id==='nuta').length;
+  if(notes){ const loss=notes*3; S.hp=Math.max(0,S.hp-loss); floatText(heroEl,'🎵 FAŁSZ −'+loss,'dmg'); anim(heroEl,'hit'); audio.play('hurt'); renderStatus(); if(S.hp<=0) return gameOver(); await sleep(350); }
   [...S.hand].forEach((c,i)=>{ const el=cardEls.get(c.uid); cardEls.delete(c.uid); setTimeout(()=>sendToDiscard(c,el),i*50); });
   S.hand=[]; await sleep(400);
   if(S.weak>0) S.weak--;
   renderStatus(); await enemyTurn();
   if(S.hp<=0) return gameOver();
-  S.enemy.turn++; S.enemy.intent=S.enemy.def.pattern[S.enemy.turn%S.enemy.def.pattern.length];
+  S.enemy.turn++;
   renderStatus(); await startPlayerTurn();
 }
-async function enemyTurn(){
-  const e=S.enemy,it=e.intent; e.block=0; renderStatus(); await sleep(200);
-  await revealEnemyCard();
-  if(e.stun){ e.stun=0; floatText(enemyEl,'OGŁUSZONY 💫','info'); anim(enemyEl,'hit'); }
-  else if(it.type==='attack'){
+const enemyEnergy=e=>(e.def.energy||1)+(e.def.bisBonus||0)+(e.def.passive==='frenzy'&&e.hp<=e.maxHp/2?1:0);
+/* Plan tury wroga: kolejne karty wzoru, dopóki starcza Decybeli (zawsze co najmniej jedna) */
+function planEnemyTurn(e){
+  const P=e.def.pattern,plan=[]; let en=enemyEnergy(e);
+  while(plan.length<4){ const m=P[e.ptr%P.length],c=m.c||1; if(plan.length&&c>en) break; plan.push(m); en-=c; e.ptr++; if(en<=0) break; }
+  return plan;
+}
+function addCurseCards(id,n=1,toDraw=false){
+  for(let k=0;k<n;k++){ const c=makeCard(id); if(toDraw) S.draw.splice(Math.random()*(S.draw.length+1)|0,0,c); else S.discard.push(c); }
+  flashPile(toDraw?'drawPile':'discardPile'); renderStatus();
+}
+async function doEnemyMove(it){
+  const e=S.enemy;
+  if(it.type==='attack'){
     for(let k=0;k<(it.times||1);k++){ anim(enemyEl,'lunge-l'); await sleep(170); hitPlayer(calcEnemyDmg(it.value)); await sleep(330); if(S.hp<=0) break; }
   } else if(it.type==='block'){ e.block+=it.value; audio.play('shield'); floatText(enemyEl,'+'+it.value+' 🛡','block'); }
-  else if(it.type==='curse'){ S.weak+=2; audio.play('curse'); flash('radial-gradient(circle,transparent 30%,rgba(120,30,200,.7))'); floatText(heroEl,'KLĄTWA! Osłabienie','curse'); }
+  else if(it.type==='curse'){ S.weak+=2; audio.play('curse'); flash('radial-gradient(circle,transparent 30%,rgba(120,30,200,.7))'); floatText(heroEl,'KLĄTWA! Osłabienie','curse');
+    if(it.card){ addCurseCards(it.card,1); setTimeout(()=>floatText($('discardPile'),'+ '+CARDS[it.card].name,'curse'),350); } }
   else if(it.type==='buff'){ e.str+=it.value; audio.play('roar'); anim(enemyEl,'shred'); floatText(enemyEl,'WZMOCNIENIE +'+it.value,'info'); shake(false);
     if(it.block){ e.block+=it.block; setTimeout(()=>floatText(enemyEl,'+'+it.block+' 🛡','block'),250); }
     if(it.heal){ const h=Math.min(it.heal,e.maxHp-e.hp); e.hp+=h; if(h) setTimeout(()=>floatText(enemyEl,'+'+h+' HP','heal'),450); } }
+  renderStatus();
+}
+async function enemyTurn(){
+  const e=S.enemy; e.block=0; e.eturn=(e.eturn||0)+1; renderStatus(); await sleep(200);
+  // pasywki na początku tury wroga
+  if(e.def.passive==='plates'){ e.block+=5; floatText(enemyEl,'⚙️ STALOWE PŁYTY +5 🛡','block'); audio.play('shield'); await sleep(400); }
+  if(e.def.passive==='puppeteer'&&e.eturn%3===0){ addCurseCards('nuta',1,true); floatText($('drawPile'),'🪢 + Fałszywa Nuta','curse'); await sleep(400); }
+  if(e.stun){ e.stun=0; e.intent={type:'stun'}; await revealEnemyCard(1,1); floatText(enemyEl,'OGŁUSZONY 💫','info'); anim(enemyEl,'hit'); }
+  else {
+    const plan=planEnemyTurn(e);
+    for(let k=0;k<plan.length;k++){
+      e.intent=plan[k]; renderStatus();
+      await revealEnemyCard(k+1,plan.length);
+      await doEnemyMove(plan[k]);
+      if(S.hp<=0) break;
+      await sleep(150);
+    }
+  }
   if(e.vuln>0) e.vuln--;
   renderStatus(); await sleep(300);
 }
 async function checkEnemyDead(){
-  if(!S.enemy||S.enemy.hp>0||S.over) return;
+  if(!S.enemy||S.enemy.hp>0||S.over||S.enemy.dead) return;
+  S.enemy.dead=true; const deadWave=S.wave;
   S.busy=true; S.enemy.vuln=0; S.enemy.stun=0; S.weak=0; renderStatus(); $('intent').style.display='none';
   enemyEl.classList.add('dying'); audio.play('roar'); shake(true); await sleep(1000);
   [...S.hand].forEach(c=>{ const el=cardEls.get(c.uid); if(el) el.remove(); cardEls.delete(c.uid); });
   S.hand=[];
+  if(S.wave!==deadWave||S.over) return;
   if(S.wave===TOUR_LEN-1&&!S.endless) showVictory(); else showReward();
 }
 
@@ -1404,12 +1474,12 @@ function stageDef(i){
   // BIS: losowy przeciwnik z tłem swojego etapu, coraz silniejszy
   let k; do{ k=Math.random()*TOUR_LEN|0; }while(TOUR_LEN>1&&k===S.lastBisPick); S.lastBisPick=k;
   const base=ENEMIES[k],lvl=i-TOUR_LEN+1;
-  return {...base,hp:Math.round(base.hp*(1+.18*lvl)),bisStr:lvl,loc:'BIS · '+base.loc.replace(' · FINAŁ',''),final:false,endless:true};
+  return {...base,hp:Math.round(base.hp*(1+.18*lvl)),bisStr:lvl,bisBonus:lvl>=3?1:0,loc:'BIS · '+base.loc.replace(' · FINAŁ',''),final:false,endless:true};
 }
 function stageLabel(i){ return i<TOUR_LEN?`ETAP ${i+1}/${TOUR_LEN}`:`BIS · ETAP ${i+1}`; }
 async function startWave(i){
   S.wave=i; const def=stageDef(i); statStage(i+1); audio.playStageBgm(ENEMIES.findIndex(e=>e.name===def.name));
-  S.enemy={def,hp:def.hp,maxHp:def.hp,block:0,str:def.bisStr||0,vuln:0,stun:0,turn:0,intent:def.pattern[0]};
+  S.enemy={def,hp:def.hp,maxHp:def.hp,block:0,str:def.bisStr||0,vuln:0,stun:0,turn:0,ptr:0,eturn:0,intent:def.pattern[0]};
   setBackground(def);
   $('waveLabel').innerHTML=`${stageLabel(i)}<small>${def.loc}</small>`;
   $('enemyName').textContent=def.name+(def.boss?' 👑':' 💀');
@@ -1455,16 +1525,16 @@ function renderMenuRecords(){
 
 /* ================= BACKSTAGE / WZMACNIACZ ================= */
 const bsEl=$('backstage');
-const restAmount=()=>Math.min(Math.round(S.maxHp*.3),S.maxHp-S.hp);
+const restAmount=()=>Math.min(Math.round(S.maxHp*.25),S.maxHp-S.hp);
 function showBackstage(){
   [['bsIcoRest',0,'Odpoczynek'],['bsIcoAmp',1,'Wzmacniacz']].forEach(([id,i,alt])=>{ if(Assets.bsIcons[i]) $(id).innerHTML=`<img src="${Assets.bsIcons[i]}" alt="${alt}">`; });
   if(Assets.backstage) $('bsBg').style.backgroundImage=`url('${Assets.backstage}')`;
   $('bsHp').innerHTML=withIcons(`❤️ ${S.hp}/${S.maxHp} HP · Talia: ${S.deck.length} kart`);
-  $('bsRestTxt').textContent=restAmount()>0?`Ulecz 30% HP (+${restAmount()}) przed kolejnym koncertem`:'HP pełne – lepiej podkręć kartę';
+  $('bsRestTxt').textContent=restAmount()>0?`Ulecz 25% HP (+${restAmount()}) przed kolejnym koncertem`:'HP pełne – lepiej podkręć kartę';
   $('bsChoices').classList.remove('hidden'); $('bsUpgrade').classList.add('hidden');
   bsEl.classList.remove('hidden');
 }
-function leaveBackstage(){ bsEl.classList.add('hidden'); startWave(S.wave+1); }
+function leaveBackstage(){ if(bsEl.classList.contains('hidden')) return; bsEl.classList.add('hidden'); startWave(S.wave+1); }
 function showUpgradeGrid(){
   const groups={}; S.deck.forEach(c=>{ if(!c.up){ (groups[c.id]=groups[c.id]||[]).push(c); } });
   const list=Object.values(groups);
@@ -1472,7 +1542,7 @@ function showUpgradeGrid(){
   $('bsChoices').classList.add('hidden'); $('bsUpgrade').classList.remove('hidden');
 }
 bsEl.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-bs]'); if(!t||bsEl.dataset.lock) return;
+  const t=e.target.closest('[data-bs]'); if(!t||bsEl.dataset.lock||bsEl.classList.contains('hidden')) return;
   const a=t.dataset.bs;
   if(a==='rest'){ const h=restAmount(); S.hp+=h; renderStatus(); audio.play('shield'); bsEl.dataset.lock=1; $('bsHp').innerHTML=withIcons(`❤️ ${S.hp}/${S.maxHp} HP  (+${h})`); await sleep(900); delete bsEl.dataset.lock; leaveBackstage(); }
   else if(a==='amp'){ audio.play('select'); showUpgradeGrid(); }
@@ -1565,7 +1635,7 @@ function rewardOptions(){
   return out;
 }
 function showReward(){
-  const heal=Math.min(10,S.maxHp-S.hp); S.hp+=heal; renderStatus(); audio.play('win');
+  const heal=Math.min(5,S.maxHp-S.hp); S.hp+=heal; renderStatus(); audio.play('win');
   const rel=grantRelic();
   const relHTML=rel?`<div class="relic-gain"><div class="relic big">${relicIcon(rel)}</div><div><small>NOWY RELIKT!</small><b>${RELICS[rel].name}</b><span>${RELICS[rel].desc}</span></div></div>`:'';
   showOverlay(`<div class="ov-box"><h2>KONCERT ZAGRANY!</h2>${relHTML}<p class="sub">+${heal} HP · wybierz 1 z 3 kart do talii</p>
