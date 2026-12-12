@@ -626,7 +626,8 @@ const IMAGE_FILES = {
   enemyCards2:'enemy-cards-2.webp' // [Żelazny Kolos (etap 4) | Bestia Pełni Księżyca (etap 5)]
 };
 const AUDIO_FILES = {
-  bgm:'bgm.mp3',            // zapętlona muzyka w tle
+  bgm:'bgm.mp3',            // zapętlona muzyka w tle (wszystkie etapy)
+  bgm1:'bgm-1.mp3',         // muzyka tylko dla Etapu 1 (gdy brak – używa bgm.mp3)
   attack:'sfx-attack.mp3',  // uderzenie / riff przy kartach ataku
   gig:'sfx-gig.mp3',        // solo gitarowe przy karcie GIG
   shield:'sfx-shield.mp3'   // dźwięk obrony
@@ -646,7 +647,7 @@ class AudioManager {
       a.addEventListener('canplaythrough',()=>finish(true),{once:true});
       a.addEventListener('loadeddata',()=>finish(true),{once:true});
       a.addEventListener('error',()=>finish(false),{once:true});
-      setTimeout(()=>finish(false),6000);
+      setTimeout(()=>{ if(!done){ done=true; res(false); } },6000); // wolne łącze: zostaw 'loading', odtwarzacz spróbuje sam
       this.state[key]='loading';
       try{ a.src=ASSET_DIR+AUDIO_FILES[key]; a.load(); }catch(e){ finish(false); }
     });
@@ -682,13 +683,25 @@ class AudioManager {
     return this.muted;
   }
   setTrack(i){ this.riffIdx=i; this.bpm=[118,150,176][i]; this.intense=i===2; }
+  /* Muzyka w tle: jeden odtwarzacz <audio> (odblokowany pierwszym dotknięciem), podmieniany per etap.
+     Etap 1: bgm-1.mp3 → bgm.mp3 → synteza; pozostałe etapy: bgm.mp3 → synteza */
   startBGM(){
-    if(this.bgmWanted) return; this.bgmWanted=true;
-    if(this.state.bgm==='ok'){
-      this.bgmEl=this.files.bgm; this.bgmEl.loop=true; this.bgmEl.volume=.45; this.bgmEl.muted=this.muted;
-      const p=this.bgmEl.play(); if(p) p.catch(()=>{ this.bgmEl=null; this.startSynthBGM(); });
-    } else this.startSynthBGM();
+    if(!this.player){ const el=this.player=new Audio(); el.loop=true; el.volume=.45; el.preload='auto';
+      el.addEventListener('error',()=>{ if(this.bgmEl!==el||!this.bgmKey||this.bgmKey==='synth') return; this.state[this.bgmKey]='fail'; this.bgmKey=null; this.bgmEl=null; this.playStageBgm(this.stage||0); }); }
+    this.bgmWanted=true; this.playStageBgm(this.stage||0);
   }
+  playStageBgm(i){
+    this.stage=i; if(!this.bgmWanted) return;
+    const usable=k=>this.state[k]==='ok'||this.state[k]==='loading';
+    const key=(i===0&&usable('bgm1'))?'bgm1':(usable('bgm')?'bgm':'synth');
+    if(key===this.bgmKey) return;
+    this.bgmKey=key;
+    if(key==='synth'){ if(this.bgmEl){ this.bgmEl.pause(); this.bgmEl=null; } this.startSynthBGM(); return; }
+    this.stopSynthBGM();
+    const el=this.player; el.src=ASSET_DIR+AUDIO_FILES[key]; el.muted=this.muted; el.currentTime=0; this.bgmEl=el;
+    const p=el.play(); if(p) p.catch(()=>{ this.bgmEl=null; this.bgmKey='synth'; this.startSynthBGM(); });
+  }
+  stopSynthBGM(){ if(this.seqTimer){ clearInterval(this.seqTimer); this.seqTimer=null; } }
   /* ---------- prymitywy syntezy ---------- */
   noise(t,dur){ const s=this.ctx.createBufferSource(); s.buffer=this.noiseBuf; s.start(t,Math.random()*.5); s.stop(t+dur); return s; }
   env(t,v,dur,bus){ const g=this.ctx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v,t+.004); g.gain.exponentialRampToValueAtTime(.0001,t+dur); g.connect(bus||this.sfxBus); return g; }
@@ -1369,7 +1382,7 @@ function stageDef(i){
 }
 function stageLabel(i){ return i<TOUR_LEN?`ETAP ${i+1}/${TOUR_LEN}`:`BIS · ETAP ${i+1}`; }
 async function startWave(i){
-  S.wave=i; const def=stageDef(i); statStage(i+1);
+  S.wave=i; const def=stageDef(i); statStage(i+1); audio.playStageBgm(i);
   S.enemy={def,hp:def.hp,maxHp:def.hp,block:0,str:def.bisStr||0,vuln:0,stun:0,turn:0,intent:def.pattern[0]};
   setBackground(def);
   $('waveLabel').innerHTML=`${stageLabel(i)}<small>${def.loc}</small>`;
