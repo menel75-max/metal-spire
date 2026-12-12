@@ -270,6 +270,8 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .eplay.has-art .ic-art{width:170px;height:150px;align-self:center;margin:2px 0 6px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08)}
 .eplay.has-art .ic-ico{font-size:30px}.eplay.has-art .ic-val{font-size:40px}
 .eplay.has-art .ic-name{font-size:18px}
+/* Karta wroga jest ukryta w turze gracza – pojawia się dopiero w turze przeciwnika */
+#intent{display:none!important}
 </style>
 </head>
 <body>
@@ -793,7 +795,7 @@ function renderIntent(){
 }
 /* Zagranie karty wroga: karta wysuwa się na środek sceny z błyskiem (1.2 s) */
 async function revealEnemyCard(){
-  const i=intentInfo(),src=$('intent'),g=gameEl.getBoundingClientRect(),sc=sceneEl.getBoundingClientRect(),r=src.getBoundingClientRect();
+  const i=intentInfo(),src=$('intent'),g=gameEl.getBoundingClientRect(),sc=sceneEl.getBoundingClientRect(),r=enemyEl.getBoundingClientRect();
   const big=document.createElement('div'); big.className='eplay '+i.cls+(intentArt()?' has-art':'');
   big.innerHTML=`<div class="ic-tag">${S.enemy.def.name.toUpperCase()} ZAGRYWA</div>`+intentCardHTML(i);
   gameEl.appendChild(big);
