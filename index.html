@@ -880,8 +880,41 @@ const AUDIO_FILES = {
   bgm5:'bgm-5.mp3',         // muzyka Etapu 5 (opcjonalna)
   attack:'sfx-attack.mp3',  // uderzenie / riff przy kartach ataku
   gig:'sfx-gig.mp3',        // solo gitarowe przy karcie GIG
-  shield:'sfx-shield.mp3'   // dźwięk obrony
+  shield:'sfx-shield.mp3',  // dźwięk obrony
+  // --- muzyka scen (pętle) i dżingle ---
+  bgmMenu:'bgm-menu.mp3',           // menu główne
+  bgmBackstage:'bgm-backstage.mp3', // przystanek BACKSTAGE
+  bgmBis:'bgm-bis.mp3',             // tryb BIS
+  jingleVictory:'jingle-victory.mp3', // koniec trasy – zwycięstwo
+  jingleDefeat:'jingle-defeat.mp3',   // porażka
+  // --- SFX walki ---
+  draw:'sfx/draw.mp3', shuffle:'sfx/shuffle.mp3', cardZero:'sfx/card-zero.mp3',
+  bleed:'sfx/bleed.mp3', poison:'sfx/poison.mp3', curse:'sfx/curse.mp3',
+  armorBreak:'sfx/armor-break.mp3', heal:'sfx/heal.mp3', buff:'sfx/buff.mp3',
+  relic:'sfx/relic.mp3', cardPick:'sfx/card-pick.mp3', stageClear:'sfx/stage-clear.mp3',
+  // --- bossowie (indeks = etap 1..5) ---
+  boss1Spawn:'vox/boss-1-spawn.mp3', boss1Death:'vox/boss-1-death.mp3',
+  boss2Spawn:'vox/boss-2-spawn.mp3', boss2Death:'vox/boss-2-death.mp3',
+  boss3Spawn:'vox/boss-3-spawn.mp3', boss3Death:'vox/boss-3-death.mp3',
+  boss4Spawn:'vox/boss-4-spawn.mp3', boss4Death:'vox/boss-4-death.mp3',
+  boss5Spawn:'vox/boss-5-spawn.mp3', boss5Death:'vox/boss-5-death.mp3',
+  // --- tłum ---
+  crowdCheer:'vox/crowd-cheer.mp3', crowdRoar:'vox/crowd-roar.mp3', crowdBoo:'vox/crowd-boo.mp3',
+  crowdChant:'vox/crowd-chant.mp3', crowdWhistle:'vox/crowd-whistle.mp3',
+  // --- zapowiadacz stadionowy i okrzyki bohatera ---
+  annStage1:'vox/ann-stage-1.mp3', annStage2:'vox/ann-stage-2.mp3', annStage3:'vox/ann-stage-3.mp3',
+  annStage4:'vox/ann-stage-4.mp3', annStage5:'vox/ann-stage-5.mp3',
+  annBis:'vox/ann-bis.mp3', annBackstage:'vox/ann-backstage.mp3', annRecord:'vox/ann-record.mp3',
+  annVictory:'vox/ann-victory.mp3', annDefeat:'vox/ann-defeat.mp3',
+  heroGig1:'vox/hero-gig-1.mp3', heroGig2:'vox/hero-gig-2.mp3', heroGig3:'vox/hero-gig-3.mp3'
 };
+// długie pliki: przy starcie sprawdzamy tylko nagłówek (bez pobierania całości)
+const AUDIO_LIGHT_PROBE=new Set(['bgm','bgm1','bgm2','bgm3','bgm4','bgm5','bgmMenu','bgmBackstage','bgmBis']);
+// gdy pliku brak – synteza zastępcza (stary dźwięk); klucze spoza listy i bez s_<klucz> po prostu milczą
+const AUDIO_SYNTH_FALLBACK={stageClear:'win',jingleVictory:'win',jingleDefeat:'lose',heal:'shield',buff:'roar',
+  armorBreak:'shield',cardPick:'attack',relic:'select',shuffle:'whoosh'};
+// głośność plików (domyślnie .85)
+const AUDIO_VOL={gig:1,draw:.5,shuffle:.6,cardZero:.7,crowdCheer:.6,crowdWhistle:.6,crowdChant:.8,crowdRoar:.8,crowdBoo:.8,heroGig1:.9,heroGig2:.9,heroGig3:.9};
 
 /* =====================================================================
    🎵 AUDIO MANAGER – MP3 z ./assets/, a gdy pliku brak: synteza Web Audio
@@ -893,7 +926,9 @@ class AudioManager {
     return new Promise(res=>{
       const a=new Audio(); let done=false;
       const finish=ok=>{ if(done) return; done=true; this.state[key]=ok?'ok':'fail'; if(ok) this.files[key]=a; res(ok); };
-      a.preload='auto';
+      const light=AUDIO_LIGHT_PROBE.has(key);
+      a.preload=light?'metadata':'auto';
+      if(light) a.addEventListener('loadedmetadata',()=>finish(true),{once:true});
       a.addEventListener('canplaythrough',()=>finish(true),{once:true});
       a.addEventListener('loadeddata',()=>finish(true),{once:true});
       a.addEventListener('error',()=>finish(false),{once:true});
@@ -919,13 +954,22 @@ class AudioManager {
   }
   probeAll(){ return Promise.all(Object.keys(AUDIO_FILES).map(k=>this.probe(k))); }
   makeCurve(k){ const n=44100,c=new Float32Array(n),deg=Math.PI/180; for(let i=0;i<n;i++){const x=i*2/n-1; c[i]=(3+k)*x*20*deg/(Math.PI+k*Math.abs(x));} return c; }
+  has(name){ return this.state[name]==='ok'&&!!this.files[name]; }
   play(name){
-    if(this.muted) return;
-    const f=this.state[name]==='ok'&&this.files[name];
-    if(f){ try{ const a=f.cloneNode(); a.volume=name==='gig'?1:.85; const p=a.play(); if(p) p.catch(()=>this.synth(name)); }catch(e){ this.synth(name); } return; }
-    this.synth(name);
+    if(this.muted) return null;
+    const f=this.has(name)&&this.files[name];
+    if(f){ try{ const a=f.cloneNode(); a.volume=AUDIO_VOL[name]??.85; const p=a.play(); if(p) p.catch(()=>this.synth(name)); return a; }catch(e){ this.synth(name); } return null; }
+    this.synth(name); return null;
   }
-  synth(name){ if(!this.ctx) return; const fn=this['s_'+name]; if(fn) try{ fn.call(this,this.ctx.currentTime+.01); }catch(e){} }
+  // jedna ścieżka naraz dla zapowiadacza/okrzyków – nowa kwestia ucina poprzednią
+  say(name,delay=0){
+    if(this.muted||!this.has(name)) return;
+    const go=()=>{ if(this.voiceEl){ try{ this.voiceEl.pause(); }catch(e){} } this.voiceEl=this.play(name); };
+    if(delay) setTimeout(go,delay); else go();
+  }
+  // losowy wariant z serii plików (np. heroGig1..3); brak plików = cisza
+  playAny(prefix,n){ const ok=[]; for(let i=1;i<=n;i++) if(this.has(prefix+i)) ok.push(prefix+i); if(ok.length) this.say(ok[Math.random()*ok.length|0]); }
+  synth(name){ if(!this.ctx) return; const fn=this['s_'+name]||this['s_'+AUDIO_SYNTH_FALLBACK[name]]; if(fn) try{ fn.call(this,this.ctx.currentTime+.01); }catch(e){} }
   toggleMute(){
     this.muted=!this.muted;
     if(this.master) this.master.gain.setTargetAtTime(this.muted?0:.85,this.ctx.currentTime,.02);
@@ -935,23 +979,30 @@ class AudioManager {
   setTrack(i){ this.riffIdx=i; this.bpm=[118,150,176][i]; this.intense=i===2; }
   /* Muzyka w tle: jeden odtwarzacz <audio> (odblokowany pierwszym dotknięciem), podmieniany per etap.
      Etap N: bgm-N.mp3 → bgm.mp3 → synteza (w trybie BIS: muzyka etapu, z którego jest wróg) */
-  startBGM(){
-    if(!this.player){ const el=this.player=new Audio(); el.loop=true; el.volume=.45; el.preload='auto';
-      el.addEventListener('error',()=>{ if(this.bgmEl!==el||!this.bgmKey||this.bgmKey==='synth') return; this.state[this.bgmKey]='fail'; this.bgmKey=null; this.bgmEl=null; this.playStageBgm(this.stage||0); }); }
-    this.bgmWanted=true; this.playStageBgm(this.stage||0);
+  ensurePlayer(){
+    if(this.player) return;
+    const el=this.player=new Audio(); el.loop=true; el.volume=.45; el.preload='auto';
+    el.addEventListener('error',()=>{ if(this.bgmEl!==el||!this.bgmKey||this.bgmKey==='synth') return; this.state[this.bgmKey]='fail'; this.bgmKey=null; this.bgmEl=null; this.playBgm(this.bgmChain||[],this.bgmNoSynth); });
   }
-  playStageBgm(i){
-    this.stage=i; if(!this.bgmWanted) return;
+  startBGM(){ this.ensurePlayer(); this.bgmWanted=true; this.playStageBgm(this.stage||0,this.endless); }
+  // menu: tylko z pliku (bez pliku – cisza, jak dawniej)
+  startMenuBGM(){ this.ensurePlayer(); this.bgmWanted=true; this.stage=0; this.endless=false; this.playBgm(['bgmMenu'],true); }
+  playStageBgm(i,endless){ this.stage=i; this.endless=!!endless; this.playBgm([...(endless?['bgmBis']:[]),'bgm'+(i+1),'bgm']); }
+  playBackstageBgm(){ this.playBgm(['bgmBackstage',...(this.bgmChain||[])],this.bgmNoSynth); }
+  /* Pierwszy dostępny plik z listy; brak wszystkich → synteza (albo cisza, gdy noSynth) */
+  playBgm(chain,noSynth){
+    this.bgmChain=chain; this.bgmNoSynth=!!noSynth; if(!this.bgmWanted) return;
     const usable=k=>this.state[k]==='ok'||this.state[k]==='loading';
-    const own='bgm'+(i+1);
-    const key=usable(own)?own:(usable('bgm')?'bgm':'synth');
-    if(key===this.bgmKey) return;
+    const key=chain.find(usable)||(noSynth?'none':'synth');
+    if(key===this.bgmKey&&(key!=='none')) return;
     this.bgmKey=key;
-    if(key==='synth'){ if(this.bgmEl){ this.bgmEl.pause(); this.bgmEl=null; } this.startSynthBGM(); return; }
+    if(key==='synth'||key==='none'){ if(this.bgmEl){ this.bgmEl.pause(); this.bgmEl=null; } if(key==='synth') this.startSynthBGM(); else this.stopSynthBGM(); return; }
     this.stopSynthBGM();
     const el=this.player; el.src=ASSET_DIR+AUDIO_FILES[key]; el.muted=this.muted; el.currentTime=0; this.bgmEl=el;
-    const p=el.play(); if(p) p.catch(()=>{ this.bgmEl=null; this.bgmKey='synth'; this.startSynthBGM(); });
+    const p=el.play(); if(p) p.catch(()=>{ if(this.bgmKey!==key) return; this.bgmEl=null; this.bgmKey=noSynth?'none':'synth'; if(!noSynth) this.startSynthBGM(); });
   }
+  // zatrzymuje podkład i gra dżingiel (koniec trasy / porażka); kolejna scena wznowi muzykę
+  jingle(name){ if(this.bgmEl){ this.bgmEl.pause(); this.bgmEl=null; } this.stopSynthBGM(); this.bgmKey=null; this.play(name); }
   stopSynthBGM(){ if(this.seqTimer){ clearInterval(this.seqTimer); this.seqTimer=null; } }
   /* ---------- prymitywy syntezy ---------- */
   noise(t,dur){ const s=this.ctx.createBufferSource(); s.buffer=this.noiseBuf; s.start(t,Math.random()*.5); s.stop(t+dur); return s; }
@@ -1879,7 +1930,7 @@ function updatePreview(){
 async function drawCards(n){
   for(let k=0;k<n;k++){
     if(S.hand.length>=10) break;
-    if(!S.draw.length){ if(!S.discard.length) break; S.draw=shuffle(S.discard); S.discard=[]; flashPile('drawPile'); floatText($('drawPile'),'TASOWANIE','info'); }
+    if(!S.draw.length){ if(!S.discard.length) break; S.draw=shuffle(S.discard); S.discard=[]; flashPile('drawPile'); audio.play('shuffle'); floatText($('drawPile'),'TASOWANIE','info'); }
     S.hand.push(S.draw.pop()); audio.play('draw'); syncHand(); renderStatus(); await sleep(90);
   }
 }
@@ -1896,7 +1947,15 @@ function discardRandom(){
 }
 
 /* ---------- EFEKTY ---------- */
+/* Dźwięki statusów podpięte w jednym miejscu: każde leczenie bohatera, nałożenie Zatrucia na wroga
+   i Krwawienia na bohatera pokazuje napis – tu dobieramy do niego dźwięk */
+function floatSfx(target,text,cls){
+  if(cls==='heal'&&target===heroEl) audio.play('heal');
+  else if(cls==='curse'&&/ZATRUCIE/.test(text)) audio.play('poison');
+  else if(cls==='curse'&&/KRWAWIENIE/.test(text)) audio.play('bleed');
+}
 function floatText(target,text,cls){
+  floatSfx(target,text,cls);
   const g=gameEl.getBoundingClientRect(),r=target.getBoundingClientRect(),d=document.createElement('div');
   d.className='float '+cls; d.innerHTML=withIcons(text);
   let x=r.left-g.left+r.width/2+(Math.random()*30-15); x=Math.max(60,Math.min(g.width-60,x));
@@ -1939,7 +1998,7 @@ function runTrail(el,style,dur){ const g=gameEl.getBoundingClientRect(),t0=perfo
     requestAnimationFrame(step); })(t0); }
 /* Licznik combo (czysto kosmetyczny) */
 const COMBO_WORDS={3:'HEADBANG!',4:'MOSHPIT!',5:'WALL OF DEATH!',6:'LEGENDARNE SOLO!'};
-function showCombo(n){ if(n<3) return; crowdHype(n>=5?3:2); const c=$('combo'); c.innerHTML=`<b>COMBO ×${n}</b><span>${COMBO_WORDS[Math.min(n,6)]}</span>`;
+function showCombo(n){ if(n<3) return; crowdHype(n>=5?3:2); audio.play(n>=5?'crowdWhistle':'crowdCheer'); const c=$('combo'); c.innerHTML=`<b>COMBO ×${n}</b><span>${COMBO_WORDS[Math.min(n,6)]}</span>`;
   c.className=''; void c.offsetWidth; c.className='show lvl'+Math.min(n,6); buzz(n>=5?[20,30,20,30,40]:[20,30,20]); }
 /* Dobicie wroga: hitstop → zoom na wroga → wybuch iskier */
 async function killCam(boss){
@@ -1950,7 +2009,8 @@ async function killCam(boss){
   const n=boss?44:24; for(let k=0;k<n;k++){ const p=document.createElement('div'); p.className='spark'; const a=Math.random()*Math.PI*2,dist=60+Math.random()*(boss?190:120);
     p.style.left=(e.left-s.left+e.width/2)+'px'; p.style.top=(e.top-s.top+e.height/2)+'px'; p.style.setProperty('--dx',Math.cos(a)*dist+'px'); p.style.setProperty('--dy',Math.sin(a)*dist+'px');
     p.style.animationDuration=(boss?1.1:.8)+Math.random()*.4+'s'; sceneEl.appendChild(p); setTimeout(()=>p.remove(),1700); }
-  audio.play('roar'); if(boss) setTimeout(()=>audio.play('gig'),250);
+  const death='boss'+(ENEMIES.findIndex(x=>x.name===S.enemy.def.name)+1)+'Death';
+  audio.play(audio.has(death)?death:'roar'); setTimeout(()=>audio.play('crowdRoar'),boss?450:300); if(boss) setTimeout(()=>audio.play('gig'),250);
 }
 function endKillCam(){ sceneEl.classList.remove('killcam','boss-kill'); }
 function anim(el,cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(()=>el.classList.remove(cls),550); }
@@ -1968,7 +2028,7 @@ async function flyCard(el,target,spin){
   await sleep(360); el.remove();
 }
 async function gigBlast(){
-  audio.play('gig'); anim(heroEl,'shred'); fxAt(heroEl,'aura','',900); crowdHype(2); buzz([30,40,30,40,90]); flash('radial-gradient(circle,#fff3b0,#f5b700 40%,transparent 75%)');
+  audio.play('gig'); setTimeout(()=>audio.playAny('heroGig',3),350); anim(heroEl,'shred'); fxAt(heroEl,'aura','',900); crowdHype(2); buzz([30,40,30,40,90]); flash('radial-gradient(circle,#fff3b0,#f5b700 40%,transparent 75%)');
   const s=sceneEl.getBoundingClientRect(),h=heroEl.getBoundingClientRect(),e=enemyEl.getBoundingClientRect();
   const x0=h.left+h.width*.7-s.left, y0=h.top+h.height*.45-s.top, dx=e.left+e.width/2-s.left-x0, dy=e.top+e.height*.45-s.top-y0;
   for(let i=0;i<4;i++){ const r=document.createElement('div'); r.className='ring'; r.style.left=x0+'px'; r.style.top=y0+'px'; r.style.setProperty('--dx',dx+'px'); r.style.setProperty('--dy',dy+'px'); sceneEl.appendChild(r); setTimeout(()=>r.remove(),600); await sleep(90); }
@@ -1982,7 +2042,7 @@ function descFor(c){ S._db=((S.cardBonus&&S.cardBonus[c.uid])||0)+atkExtra(c.id)
 async function hitEnemy(base,opt={}){
   const e=S.enemy; if(!e||e.hp<=0) return 0;
   if(!opt.noFx) heroAttackFX(); let dmg=calcPlayerDmg(base+(opt.raw?0:(S.curBonus||0)+(S.playing?atkExtra(S.playing.id):0)));
-  const ab=opt.pierce?0:Math.min(e.block,dmg); e.block-=ab; dmg-=ab;
+  const ab=opt.pierce?0:Math.min(e.block,dmg); e.block-=ab; dmg-=ab; if(ab&&!e.block&&dmg>0) audio.play('armorBreak');
   e.hp=Math.max(0,e.hp-dmg); S.dealt+=dmg;
   if(!opt.silent) audio.play('attack');
   if(ab) floatText(enemyEl,'🛡-'+ab,'block');
@@ -1995,7 +2055,7 @@ function gainArmor(v){ S.armor+=v; audio.play('shield'); heroGuardFX(); buzz(15)
 function gainEnergy(v){ S.energy+=v; anim(energyEl,'bump'); floatText(energyEl,'+'+v+' dB','info'); renderStatus(); layoutHand(); }
 function hitPlayer(dmg){
   S.hitsTaken=(S.hitsTaken||0)+1;
-  const ab=Math.min(S.armor,dmg); S.armor-=ab; dmg-=ab; S.hp=Math.max(0,S.hp-dmg);
+  const ab=Math.min(S.armor,dmg); S.armor-=ab; dmg-=ab; S.hp=Math.max(0,S.hp-dmg); if(ab&&!S.armor&&dmg>0) audio.play('armorBreak');
   if(ab){ floatText(heroEl,dmg?'🛡-'+ab:'UNIK!','block'); if(!dmg) audio.play('shield'); }
   if(dmg>0){ floatText(heroEl,'-'+dmg,'dmg'+(dmg>=15?' big':'')); heroHurtFX(dmg>=12); buzz(dmg>=12?[60,30,80]:40); audio.play('hurt'); flash('radial-gradient(circle,transparent 45%,rgba(200,0,0,.65))'); shake(dmg>=10); }
   renderStatus();
@@ -2006,6 +2066,7 @@ async function playCard(uid){
   const c=S.hand[idx],d=CARDS[c.id],el=cardEls.get(uid);
   if(cCost(c)>S.energy){ anim(energyEl,'nope'); floatText(energyEl,'Za mało decybeli!','info'); S.selected=null; layoutHand(); return; }
   S.busy=true; S.selected=null; S.played++; $('hint').style.opacity=0;
+  if(cCost(c)===0&&d.type!=='curse') audio.play('cardZero');
   S.hand.splice(idx,1); cardEls.delete(uid); S.energy-=cCost(c); renderStatus(); layoutHand();
   await flyCard(el,d.type==='attack'?enemyEl:heroEl,d.type==='attack');
   S.curBonus=(S.cardBonus&&S.cardBonus[c.uid])||0; S.playing=c;
@@ -2090,7 +2151,7 @@ async function doEnemyMove(it){
   }
   if(it.selfDmg){ e.hp=Math.max(0,e.hp-it.selfDmg); floatText(enemyEl,'-'+it.selfDmg+' (sam)','dmg'); renderStatus(); }
   if(it.block){ e.block+=it.block; audio.play('shield'); floatText(enemyEl,'+'+it.block+' 🛡','block'); }
-  if(it.str){ e.str+=it.str; audio.play('roar'); anim(enemyEl,'shred'); enemyBuffFX(it); setTimeout(()=>floatText(enemyEl,'SIŁA +'+it.str,'info'),200); }
+  if(it.str){ e.str+=it.str; audio.play('buff'); anim(enemyEl,'shred'); enemyBuffFX(it); setTimeout(()=>floatText(enemyEl,'SIŁA +'+it.str,'info'),200); }
   if(it.heal){ const h=Math.min(it.heal,e.maxHp-e.hp); e.hp+=h; if(h) setTimeout(()=>floatText(enemyEl,'+'+h+' HP','heal'),350); }
   if(it.cleanse&&(e.weak||e.vuln)){ e.weak=0; e.vuln=0; setTimeout(()=>floatText(enemyEl,'OCZYSZCZONY','info'),300); }
   if((it.vulnP||it.weakP||it.card)&&ekind()==='marionette') stringsOnHero();
@@ -2099,7 +2160,7 @@ async function doEnemyMove(it){
     if(it.weakP){ S.weak+=it.weakP; setTimeout(()=>floatText(heroEl,'😵 OSŁABIENIE '+it.weakP,'curse'),250); } }
   if(it.drain){ S.energyDebt=(S.energyDebt||0)+it.drain; floatText(energyEl,'🔔 −'+it.drain+' dB w nast. turze','curse'); }
   if(it.burn&&S.draw.length){ const c=S.draw.pop(); S.discard.push(c); flashPile('discardPile'); floatText($('drawPile'),'🔥 SPALONO: '+CARDS[c.id].name,'curse'); }
-  if(it.card){ addCurseCards(it.card,it.cardN||1); setTimeout(()=>floatText($('discardPile'),'+ '+(it.cardN>1?it.cardN+'× ':'')+CARDS[it.card].name,'curse'),350); }
+  if(it.card){ addCurseCards(it.card,it.cardN||1); if(!(it.vulnP||it.weakP)) audio.play('curse'); setTimeout(()=>floatText($('discardPile'),'+ '+(it.cardN>1?it.cardN+'× ':'')+CARDS[it.card].name,'curse'),350); }
   if(it.bleed){ S.bleed=(S.bleed||0)+it.bleed; setTimeout(()=>floatText(heroEl,'🩸 KRWAWIENIE '+it.bleed,'curse'),300); }
   if(it.doubleNext){ e.doubleNext=true; setTimeout(()=>floatText(enemyEl,'🌕 NASTĘPNA TURA ×2','curse'),400); }
   renderStatus();
@@ -2149,7 +2210,8 @@ function stageDef(i){
 }
 function stageLabel(i){ return i<TOUR_LEN?`ETAP ${i+1}/${TOUR_LEN}`:`BIS · ETAP ${i+1}`; }
 async function startWave(i){
-  S.wave=i; const def=stageDef(i); statStage(i+1); audio.playStageBgm(ENEMIES.findIndex(e=>e.name===def.name));
+  S.wave=i; const def=stageDef(i); statStage(i+1); const ei=ENEMIES.findIndex(e=>e.name===def.name); audio.playStageBgm(ei,!!def.endless);
+  audio.say(def.endless?'annBis':'annStage'+(i+1),250); setTimeout(()=>audio.play('boss'+(ei+1)+'Spawn'),def.endless?1500:2100);
   S.enemy={def,hp:def.hp,maxHp:def.hp,block:0,str:def.bisStr||0,vuln:0,stun:0,turn:0,ptr:0,eturn:0,order:null,intent:def.pattern[0]};
   setBackground(def);
   $('waveLabel').innerHTML=`${stageLabel(i)}<small>${def.loc}</small>`;
@@ -2183,7 +2245,7 @@ function finishTourStats(won){
   const before=S.recordsBefore||STATS_DEFAULT, stage=S.wave+1;
   const newStage=stage>before.maxStage, newDmg=S.dealt>before.bestDamage;
   const d=Stats.update(x=>{ if(won) x.toursWon++; if(stage>x.maxStage) x.maxStage=stage; if(S.dealt>x.bestDamage) x.bestDamage=S.dealt; });
-  const lines=[]; if(newStage) lines.push(`Najwyższy etap: ${stage}`); if(newDmg) lines.push(`Obrażenia w trasie: ${S.dealt}`);
+  S.newRecord=newStage||newDmg; const lines=[]; if(newStage) lines.push(`Najwyższy etap: ${stage}`); if(newDmg) lines.push(`Obrażenia w trasie: ${S.dealt}`);
   const banner=(newStage||newDmg)?`<div class="new-record">🏆 NOWY REKORD ŻYCIOWY! 🏆<small>${lines.join(' · ')}</small></div>`:
     `<div class="old-record">Rekordy: etap <b>${d.maxStage}</b> · obrażenia <b>${d.bestDamage}</b></div>`;
   return banner;
@@ -2203,7 +2265,7 @@ function showBackstage(){
   $('bsHp').innerHTML=withIcons(`❤️ ${S.hp}/${S.maxHp} HP · Talia: ${S.deck.length} kart`);
   $('bsRestTxt').textContent=restAmount()>0?`Ulecz 25% HP (+${restAmount()}) przed kolejnym koncertem`:'HP pełne – lepiej podkręć kartę';
   $('bsChoices').classList.remove('hidden'); $('bsUpgrade').classList.add('hidden');
-  bsEl.classList.remove('hidden');
+  bsEl.classList.remove('hidden'); audio.playBackstageBgm(); audio.say('annBackstage',200);
 }
 function leaveBackstage(){ if(bsEl.classList.contains('hidden')) return; bsEl.classList.add('hidden'); startWave(S.wave+1); }
 function showUpgradeGrid(){
@@ -2215,7 +2277,7 @@ function showUpgradeGrid(){
 bsEl.addEventListener('click',async e=>{
   const t=e.target.closest('[data-bs]'); if(!t||bsEl.dataset.lock||bsEl.classList.contains('hidden')) return;
   const a=t.dataset.bs;
-  if(a==='rest'){ const h=restAmount(); S.hp+=h; renderStatus(); audio.play('shield'); bsEl.dataset.lock=1; $('bsHp').innerHTML=withIcons(`❤️ ${S.hp}/${S.maxHp} HP  (+${h})`); await sleep(900); delete bsEl.dataset.lock; leaveBackstage(); }
+  if(a==='rest'){ const h=restAmount(); S.hp+=h; renderStatus(); audio.play(h?'heal':'shield'); bsEl.dataset.lock=1; $('bsHp').innerHTML=withIcons(`❤️ ${S.hp}/${S.maxHp} HP  (+${h})`); await sleep(900); delete bsEl.dataset.lock; leaveBackstage(); }
   else if(a==='amp'){ audio.play('select'); showUpgradeGrid(); }
   else if(a==='back'){ $('bsChoices').classList.remove('hidden'); $('bsUpgrade').classList.add('hidden'); }
   else if(a==='up'){
@@ -2260,7 +2322,7 @@ function applyHudIcons(){
 }
 function showMenu(){
   applyHudIcons(); renderMenuRecords();
-  hideOverlay();
+  hideOverlay(); if(audio.bgmWanted) audio.startMenuBGM();
   const miss=Object.keys(IMAGE_FILES).filter(k=>!Assets.loaded[k]).map(k=>IMAGE_FILES[k]);
   $('menuNote').textContent=miss.length?`Brak w ./assets/: ${miss.join(', ')} – używam grafik zastępczych.`:(!Assets.canvasOK?'Plik otwarty lokalnie – używam zapasowego filtra. Na GitHub Pages zadziała w pełni.':'');
   if(Assets.menuBg) $('menuBg').style.backgroundImage=`url('${Assets.menuBg}')`;
@@ -2276,6 +2338,8 @@ async function startTour(){
   newGame();
   await sleep(800); menuEl.classList.add('hidden'); MenuFx.stop();
 }
+// muzyka menu rusza przy pierwszym dotknięciu (przeglądarki blokują autoodtwarzanie); START włącza od razu muzykę etapu
+menuEl.addEventListener('pointerdown',e=>{ if(audio.bgmWanted||e.target.closest('[data-menu="start"]')) return; audio.init(); audio.startMenuBGM(); });
 menuEl.addEventListener('click',e=>{
   const t=e.target.closest('[data-menu]'); if(!t) return;
   const a=t.dataset.menu;
@@ -2330,15 +2394,16 @@ function rewardOptions(){
   return out;
 }
 function showReward(){
-  const heal=Math.min(5,S.maxHp-S.hp); S.hp+=heal; renderStatus(); audio.play('win');
-  const rel=grantRelic();
+  const heal=Math.min(5,S.maxHp-S.hp); S.hp+=heal; renderStatus(); audio.play('stageClear');
+  const rel=grantRelic(); if(rel) setTimeout(()=>audio.play('relic'),700);
   const relHTML=rel?`<div class="relic-gain"><div class="relic big">${relicIcon(rel)}</div><div><small>NOWY RELIKT!</small><b>${RELICS[rel].name}</b><span>${RELICS[rel].desc}</span></div></div>`:'';
   showOverlay(`<div class="ov-box"><h2>KONCERT ZAGRANY!</h2>${relHTML}<p class="sub">+${heal} HP · wybierz 1 z 3 kart do talii</p>
   <div class="reward-row">${rewardOptions().map(id=>`<div class="${cardClass(id)} static" data-act="pick" data-id="${id}">${cardHTML(id)}</div>`).join('')}</div>
   <button class="btn ghost" data-act="skip">Pomiń (+6 maks. HP)</button></div>`);
 }
 function showVictory(){
-  S.over=true; const rec=finishTourStats(true); audio.play('win'); setTimeout(()=>audio.play('gig'),900);
+  S.over=true; const rec=finishTourStats(true); audio.jingle('jingleVictory'); if(!audio.has('jingleVictory')) setTimeout(()=>audio.play('gig'),900);
+  audio.play('crowdRoar'); if(S.newRecord){ audio.say('annRecord',1200); audio.say('annVictory',3600); } else audio.say('annVictory',1200);
   showOverlay(`<div class="victory-box end-box">
     <div class="vic-title"><div class="vic-top">TRASA PODBITA!</div><h1 class="logo">LEGENDA<br><span>METALU</span></h1></div>
     <div class="vic-panel end-panel">
@@ -2355,7 +2420,7 @@ function showVictory(){
   if(Assets.victory) overlayEl.style.backgroundImage=`url('${Assets.victory}')`;
 }
 function gameOver(){
-  S.over=true; heroEl.classList.add('dying'); audio.play('lose'); buzz([300,100,300]);
+  S.over=true; heroEl.classList.add('dying'); audio.jingle('jingleDefeat'); setTimeout(()=>audio.play('crowdBoo'),300); audio.say('annDefeat',900); buzz([300,100,300]);
   const rec=finishTourStats(false);
   setTimeout(()=>{
     showOverlay(`<div class="end-box">
@@ -2379,9 +2444,9 @@ overlayEl.addEventListener('click',e=>{
   const a=t.dataset.act;
   if(a==='start'){ audio.init(); audio.startBGM(); newGame(); }
   else if(a==='restart') newGame();
-  else if(a==='bis'){ S.over=false; S.endless=true; S.recordsBefore=Stats.load(); S.hp=Math.min(S.maxHp,S.hp+Math.round(S.maxHp*.3)); hideOverlay(); showReward(); }
+  else if(a==='bis'){ audio.play('crowdChant'); S.over=false; S.endless=true; S.recordsBefore=Stats.load(); S.hp=Math.min(S.maxHp,S.hp+Math.round(S.maxHp*.3)); hideOverlay(); showReward(); }
   else if(a==='menu') showMenu();
-  else if(a==='pick'){ S.deck.push(makeCard(t.dataset.id)); hideOverlay(); showBackstage(); }
+  else if(a==='pick'){ audio.play('cardPick'); S.deck.push(makeCard(t.dataset.id)); hideOverlay(); showBackstage(); }
   else if(a==='skip'){ S.maxHp+=6; S.hp+=6; hideOverlay(); showBackstage(); }
 });
 

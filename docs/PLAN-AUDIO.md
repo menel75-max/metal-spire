@@ -44,3 +44,10 @@ Zasady (od właściciela projektu):
 - bgm-bis.mp3 – szybki thrash, ~60 s, pętla
 - jingle-victory.mp3 – krótki triumfalny riff, ~6 s
 - jingle-defeat.mp3 – opadający, smutny riff z feedbackiem, ~5 s
+
+## Status: zrobione (2026-12-12)
+- Wszystkie pliki z sekcji 1–4 są w `assets/` (1 wariant każdy, mp3 128 kbps, cisza na początku przycięta).
+- Głosy: zapowiadacz – „Marunio” (WZWY41HpsUVj15DdpPEX), okrzyki bohatera – „Jarosław” (ihTsqWCgsTDbANOCuZD2), model eleven_v4.
+  SFX: eleven_text_to_sound_v3, muzyka: eleven_music_v2_5. Flow w ElevenLabs: „Metal Spire – audio”.
+- Podpięcie w `index.html`: klucze w `AUDIO_FILES`, `AudioManager.say()` (jedna kwestia lektora naraz),
+  `playBgm()` (menu / etap / BIS / backstage), `jingle()` (wygrana / porażka). Brak pliku → stara synteza albo cisza.
