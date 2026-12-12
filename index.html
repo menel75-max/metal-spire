@@ -362,6 +362,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .logo.def span{color:#b3101f;text-shadow:0 0 20px #600,0 4px 0 #000}
 #overlay.defeat .end-panel{border-color:rgba(200,40,40,.4)}
 #overlay.defeat .end-panel .sub{color:#ffb3b3}
+.cname.long{font-size:.68em;padding-left:2.3em}
 </style>
 </head>
 <body>
@@ -534,7 +535,8 @@ const IMAGE_FILES = {
   menuBg:'menu-bg.webp',      // tło Menu Głównego
   backstage:'backstage-bg.webp', // tło przystanku BACKSTAGE / WZMACNIACZ
   victory:'victory-bg.webp',  // tło ekranu Zwycięstwa
-  defeat:'defeat-bg.webp'     // tło ekranu Porażki
+  defeat:'defeat-bg.webp',    // tło ekranu Porażki
+  cards3:'cards-3.webp'       // [As Pik | Dzwon Zagłady | Bieg do Wzgórz | Mistrz Marionetek]
 };
 const AUDIO_FILES = {
   bgm:'bgm.mp3',            // zapętlona muzyka w tle
@@ -747,6 +749,10 @@ gig:`<svg viewBox="0 0 80 50"><path d="M40 28 L6 14 L10 24 L28 32 L12 42 L18 48Z
 };
 
 
+ART.aspik=`<svg viewBox="0 0 80 50"><text x="40" y="38" font-size="34" text-anchor="middle">♠️</text></svg>`;
+ART.dzwon=`<svg viewBox="0 0 80 50"><text x="40" y="38" font-size="34" text-anchor="middle">🔔</text></svg>`;
+ART.bieg=`<svg viewBox="0 0 80 50"><text x="40" y="38" font-size="34" text-anchor="middle">⛰️</text></svg>`;
+ART.mistrz=`<svg viewBox="0 0 80 50"><text x="40" y="38" font-size="34" text-anchor="middle">🎭</text></svg>`;
 ART.butelka=`<svg viewBox="0 0 80 50"><path d="M30 46 L34 22 L32 10 L38 4 L44 10 L42 22 L48 46Z" fill="#7a4a12" stroke="#d9a35a" stroke-width="1.2"/><path d="M33 4 L36 0 L40 3 L44 0 L46 5" fill="none" stroke="#bfe" stroke-width="1.5"/><g fill="#cfefff" opacity=".85"><path d="M52 8 l6 -3 l-2 6z"/><path d="M58 18 l7 0 l-4 4z"/><path d="M20 10 l-6 -2 l3 5z"/><path d="M16 22 l-7 2 l5 3z"/></g><path d="M44 26 q10 6 22 2" stroke="#e8b14a" stroke-width="2" fill="none"/></svg>`;
 
 /* =====================================================================
@@ -782,8 +788,8 @@ function trimCanvas(c,pad=4){
   const o=makeCanvas(x1-x0+1,y1-y0+1); o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height); return o;
 }
 /* Wycina kwadratową ilustrację nr idx (0–2) z arkusza kart: wykrywa ramkę na tle i bierze środek */
-function cropCardSquare(img,idx){
-  const W=img.naturalWidth,H=img.naturalHeight,sw=W/3,sx=idx*sw;
+function cropCardSquare(img,idx,cols=3){
+  const W=img.naturalWidth,H=img.naturalHeight,sw=W/cols,sx=idx*sw;
   const scan=makeCanvas(sw,H),x=scan.getContext('2d',{willReadFrequently:true});
   x.drawImage(img,sx,0,sw,H,0,0,scan.width,scan.height);
   const w=scan.width,h=scan.height,d=x.getImageData(0,0,w,h).data;
@@ -798,11 +804,12 @@ function cropCardSquare(img,idx){
   return out.toDataURL('image/jpeg',.88);
 }
 /* Zapas CSS (bez canvasu): wycinek kwadratu z arkusza przez background-position */
-function cssCardCrop(url,img,idx){
-  const W=img.naturalWidth,H=img.naturalHeight,sw=W/3,s=Math.min(sw,H)*.82,x=idx*sw+(sw-s)/2,y=(H-s)/2;
+function cssCardCrop(url,img,idx,cols=3){
+  const W=img.naturalWidth,H=img.naturalHeight,sw=W/cols,s=Math.min(sw,H)*.82,x=idx*sw+(sw-s)/2,y=(H-s)/2;
   return `<div class="sp-css" style="background-image:url('${url}');background-size:${W/s*100}% auto;background-position:${x/(W-s)*100}% ${y/(H-s)*100}%"></div>`;
 }
-const CARD_SOURCES={gig:['cards1',0],slizg:['cards1',1],statyw:['cards1',2],wall:['cards2',0],kabel:['cards2',1],butelka:['cards2',2]};
+const CARD_SOURCES={gig:['cards1',0],slizg:['cards1',1],statyw:['cards1',2],wall:['cards2',0],kabel:['cards2',1],butelka:['cards2',2],
+  aspik:['cards3',0,4],dzwon:['cards3',1,4],bieg:['cards3',2,4],mistrz:['cards3',3,4]};
 
 async function loadAssets(onProgress){
   const keys=Object.keys(IMAGE_FILES),imgs={}; let n=0;
@@ -832,10 +839,10 @@ async function loadAssets(onProgress){
     }
   }
   // Ilustracje kart
-  for(const [id,[sheet,idx]] of Object.entries(CARD_SOURCES)){
+  for(const [id,[sheet,idx,cols=3]] of Object.entries(CARD_SOURCES)){
     const img=imgs[sheet]; if(!img) continue;
-    try{ Assets.cards[id]=`<img src="${cropCardSquare(img,idx)}" alt="">`; }
-    catch(e){ Assets.canvasOK=false; Assets.cards[id]=cssCardCrop(url(sheet),img,idx); }
+    try{ Assets.cards[id]=`<img src="${cropCardSquare(img,idx,cols)}" alt="">`; }
+    catch(e){ Assets.canvasOK=false; Assets.cards[id]=cssCardCrop(url(sheet),img,idx,cols); }
   }
   // Ilustracje kart wrogów (3 kwadraty: Marionetka | Cień | Demon)
   if(imgs.enemyCards){
@@ -863,7 +870,15 @@ const CARDS={
   kabel:{name:'Chłosta Kablem',cost:1,type:'attack',v:[6,9],w:[2,3],desc:u=>`Zadaje ${pd(V('kabel',u))} obrażeń. Nakłada <b>Podatność</b> (+50% obr.) na ${CARDS.kabel.w[u?1:0]} tury.`,
     async play(u){ await hitEnemy(V('kabel',u)); if(S.enemy.hp>0){ S.enemy.vuln+=CARDS.kabel.w[u?1:0]; floatText(enemyEl,'PODATNY! 🎯','curse'); renderStatus(); } }},
   butelka:{name:'Rozbita Butelka',cost:0,type:'attack',exhaust:true,v:[5,8],desc:u=>`Zadaje ${pd(V('butelka',u))} obrażeń. <b>Wyczerpanie</b>.`,
-    async play(u){ await hitEnemy(V('butelka',u)); }}
+    async play(u){ await hitEnemy(V('butelka',u)); }},
+  aspik:{name:'As Pik',cost:1,type:'attack',v:[5,7],desc:u=>`Zadaje ${pd(V('aspik',u))} obrażeń <b>2 razy</b>.`,
+    async play(u){ await hitEnemy(V('aspik',u)); await sleep(120); await hitEnemy(V('aspik',u)); }},
+  dzwon:{name:'Dzwon Zagłady',cost:2,type:'attack',v:[12,16],desc:u=>`Zadaje ${pd(V('dzwon',u))} obrażeń. Jeśli wróg ma ≤50% HP, <b>Ogłusza</b> go.`,
+    async play(u){ await hitEnemy(V('dzwon',u)); const e=S.enemy; if(e.hp>0&&e.hp<=e.maxHp/2){ e.stun=1; floatText(enemyEl,'DZWON BIJE! 💫','info'); renderStatus(); } }},
+  bieg:{name:'Bieg do Wzgórz',cost:1,type:'skill',v:[5,8],desc:u=>`Daje <b>${V('bieg',u)}</b> Pancerza. Dobierz <b>2</b> karty.`,
+    async play(u){ gainArmor(V('bieg',u)); await drawCards(2); }},
+  mistrz:{name:'Mistrz Marionetek',cost:2,type:'skill',rare:true,exhaust:true,v:[0,8],desc:u=>`${u?`Zadaje ${pd(8)} obrażeń. `:''}<b>Ogłusza</b> wroga i nakłada <b>Podatność</b> na 2 tury. <b>Wyczerpanie</b>.`,
+    async play(u){ if(u) await hitEnemy(8); const e=S.enemy; if(e.hp>0){ e.stun=1; e.vuln+=2; floatText(enemyEl,'POCIĄGAM ZA SZNURKI!','curse'); renderStatus(); } }}
 };
 const V=(id,u)=>CARDS[id].v[u?1:0];
 const ENEMIES=[
@@ -978,7 +993,7 @@ async function revealEnemyCard(){
 /* ---------- KARTY ---------- */
 function artHTML(id){ return Assets.cards[id]?`<div class="art img">${Assets.cards[id]}</div>`:`<div class="art">${ART[id]}</div>`; }
 function cardHTML(id,up=false){ const d=CARDS[id];
-  return `<div class="cost">${d.cost}</div><div class="cname">${d.name}${up?'<i class="plus">+</i>':''}</div>${artHTML(id)}<div class="cdesc"><span>${d.desc(up)}</span></div><div class="ctype">${d.rare?'★ RZADKA · ':''}${d.exhaust?'JEDNORAZOWA · ':''}${d.type==='attack'?'ATAK':'UMIEJĘTNOŚĆ'}</div>`; }
+  return `<div class="cost">${d.cost}</div><div class="cname${d.name.length>15?' long':''}">${d.name}${up?'<i class="plus">+</i>':''}</div>${artHTML(id)}<div class="cdesc"><span>${d.desc(up)}</span></div><div class="ctype">${d.rare?'★ RZADKA · ':''}${d.exhaust?'JEDNORAZOWA · ':''}${d.type==='attack'?'ATAK':'UMIEJĘTNOŚĆ'}</div>`; }
 function cardClass(id,up=false){ const d=CARDS[id]; return 'card '+d.type+(d.rare?' rare':'')+(d.exhaust?' exhaust':'')+(up?' upgraded':''); }
 function createCardEl(c){ const el=document.createElement('div'); el.className=cardClass(c.id,c.up); el.dataset.uid=c.uid; el.innerHTML=cardHTML(c.id,c.up); return el; }
 function cardSize(){ const W=handEl.clientWidth,H=handEl.clientHeight; let cw=Math.max(76,Math.min(140,W*.31)); cw=Math.min(cw,(H-56)/1.45/1.12); return {W,H,cw,ch:cw*1.45}; }
@@ -1258,7 +1273,7 @@ function showStart(){
   <button class="btn big" data-act="start">GRAJ GŁOŚNO 🤘</button>${note}</div>`);
 }
 function rewardOptions(){
-  const pool=[['statyw',1],['slizg',1],['kabel',1],['wall',1],['butelka',.8],['gig',.55]],out=[];
+  const pool=[['statyw',1],['slizg',1],['kabel',1],['wall',1],['butelka',.8],['gig',.55],['aspik',1],['dzwon',.9],['bieg',1],['mistrz',.5]],out=[];
   while(out.length<3){ const avail=pool.filter(p=>!out.includes(p[0])),tot=avail.reduce((s,p)=>s+p[1],0); let r=Math.random()*tot; for(const p of avail){ r-=p[1]; if(r<=0){ out.push(p[0]); break; } } }
   return out;
 }
