@@ -401,6 +401,24 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 #energy{position:relative}
 .en-ic{position:absolute;top:-10px;left:50%;transform:translateX(-50%);line-height:0}
 .en-ic .hud-ic{width:22px;height:22px}
+/* ================= REKORDY ================= */
+.records{width:min(92%,340px);padding:7px 8px 6px;border-radius:12px;background:rgba(0,0,0,.62);border:1px solid rgba(245,183,0,.45);box-shadow:0 4px 14px rgba(0,0,0,.6);text-align:center}
+.rec-title{font-size:10px;letter-spacing:3px;color:var(--gold);margin-bottom:4px}
+.rec-row{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.rec-row div{border-right:1px solid #333}.rec-row div:last-child{border:0}
+.rec-row b{display:block;font-family:var(--metal);font-size:20px;line-height:1.1;color:#fff}
+.rec-row small{display:block;font-size:7.5px;letter-spacing:1px;color:#b9a27a;line-height:1.15}
+.rec-reset{margin-top:5px;background:none;font-size:10px;color:#888;text-decoration:underline;padding:2px 6px}
+.rec-reset.confirm{color:#ffb3b3;text-decoration:none}
+.rec-reset span{text-decoration:underline;font-weight:700;padding:0 3px}
+.rec-reset span[data-r=yes]{color:#ff5a5a}
+.menu-btns{gap:10px}
+.mbtn.main{padding:14px 10px}
+.new-record{width:100%;padding:7px 8px;border-radius:10px;font-family:var(--metal);font-size:22px;letter-spacing:1px;color:#ffe066;text-shadow:0 0 10px rgba(255,190,0,.9),0 2px 0 #000;background:linear-gradient(90deg,rgba(245,183,0,.05),rgba(245,183,0,.22),rgba(245,183,0,.05));border:1px solid var(--gold);animation:recPulse 1s ease-in-out infinite alternate}
+.new-record small{display:block;font-family:var(--ui);font-size:11px;letter-spacing:1px;color:#fff3c4;text-shadow:none}
+@keyframes recPulse{from{transform:scale(1);box-shadow:0 0 6px rgba(245,183,0,.4)}to{transform:scale(1.04);box-shadow:0 0 22px rgba(245,183,0,.85)}}
+.old-record{font-size:12px;color:#c9a97a;letter-spacing:.5px}
+.old-record b{color:#fff}
 </style>
 </head>
 <body>
@@ -529,6 +547,16 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
       <div class="menu-btns">
         <button class="mbtn main" data-menu="start">ROZPOCZNIJ TRASĘ</button>
         <button class="mbtn" data-menu="rules">ZASADY I KARTY</button>
+        <div class="records" id="records">
+          <div class="rec-title">🏆 REKORDY TRASY 🏆</div>
+          <div class="rec-row">
+            <div><b id="recTours">0</b><small>UKOŃCZONE<br>TRASY</small></div>
+            <div><b id="recStage">–</b><small>REKORDOWY<br>ETAP</small></div>
+            <div><b id="recGigs">0</b><small>ZAGRANE<br>GIG-I</small></div>
+            <div><b id="recDmg">–</b><small>OBRAŻENIA<br>W TRASIE</small></div>
+          </div>
+          <button class="rec-reset" id="recReset">Resetuj statystyki</button>
+        </div>
         <div class="menu-note" id="menuNote"></div>
       </div>
     </div>
@@ -927,7 +955,7 @@ async function loadAssets(onProgress){
 /* v = [wartość zwykła, wartość ulepszona (+)] */
 const CARDS={
   gig:{name:'GIG – Gitara Elektryczna',cost:2,type:'attack',rare:true,v:[22,28],desc:u=>`Zadaje ${pd(V('gig',u)+gigBonus())} obrażeń falą dźwiękową. Odzyskaj <b>2</b> Decybele.`,
-    async play(u){ await gigBlast(); await hitEnemy(V('gig',u)+gigBonus(),{silent:true}); gainEnergy(2); }},
+    async play(u){ statGig(); await gigBlast(); await hitEnemy(V('gig',u)+gigBonus(),{silent:true}); gainEnergy(2); }},
   slizg:{name:'Ślizg na Białych Butach',cost:1,type:'skill',v:[8,11],desc:u=>`Daje <b>${V('slizg',u)}</b> Pancerza. Dobierz <b>1</b> kartę.`,
     async play(u){ gainArmor(V('slizg',u)); await drawCards(1); }},
   statyw:{name:'Cios Statywem',cost:1,type:'attack',v:[9,12],desc:u=>`Zadaje ${pd(V('statyw',u))} obrażeń.`,
@@ -1218,7 +1246,7 @@ async function playCard(uid){
 }
 async function useGig(){
   if(S.busy||S.over||S.gig<S.gigMax) return;
-  S.busy=true; S.gig=0; S.selected=null; layoutHand(); renderStatus();
+  S.busy=true; S.gig=0; S.selected=null; layoutHand(); renderStatus(); statGig();
   await gigBlast(); await hitEnemy(22+gigBonus(),{silent:true}); gainEnergy(2);
   S.busy=false; renderStatus(); layoutHand(); await checkEnemyDead();
   scheduleAutoEnd();
@@ -1273,7 +1301,7 @@ async function checkEnemyDead(){
 
 /* ---------- ETAPY TRASY ---------- */
 async function startWave(i){
-  S.wave=i; const def=ENEMIES[i];
+  S.wave=i; const def=ENEMIES[i]; statStage(i+1);
   S.enemy={def,hp:def.hp,maxHp:def.hp,block:0,str:0,vuln:0,stun:0,turn:0,intent:def.pattern[0]};
   setBackground(def);
   $('waveLabel').innerHTML=`ETAP ${i+1}/3<small>${def.loc}</small>`;
@@ -1290,6 +1318,34 @@ async function startWave(i){
 /* ---------- NAKŁADKI ---------- */
 function showOverlay(html,cls=''){ overlayEl.className=cls; overlayEl.style.backgroundImage=''; overlayEl.innerHTML=html; void overlayEl.offsetWidth; overlayEl.classList.add('show'); }
 function hideOverlay(){ overlayEl.className=''; overlayEl.style.backgroundImage=''; }
+/* ================= REKORDY (localStorage) ================= */
+const STATS_KEY='metal_deck_stats';
+const STATS_DEFAULT={toursWon:0,maxStage:0,totalGigsPlayed:0,bestDamage:0};
+const Stats={
+  load(){ try{ return Object.assign({},STATS_DEFAULT,JSON.parse(localStorage.getItem(STATS_KEY)||'{}')); }catch(e){ return {...STATS_DEFAULT}; } },
+  save(d){ try{ localStorage.setItem(STATS_KEY,JSON.stringify(d)); }catch(e){} },
+  update(fn){ const d=this.load(); fn(d); this.save(d); return d; },
+  reset(){ try{ localStorage.removeItem(STATS_KEY); }catch(e){} }
+};
+// zapis na bieżąco: zagrany GIG (karta lub solo) i osiągnięty etap
+function statGig(){ Stats.update(d=>d.totalGigsPlayed++); }
+function statStage(n){ Stats.update(d=>{ if(n>d.maxStage) d.maxStage=n; }); }
+// na ekranie końcowym: porównanie z rekordami sprzed tej trasy
+function finishTourStats(won){
+  const before=S.recordsBefore||STATS_DEFAULT, stage=S.wave+1;
+  const newStage=stage>before.maxStage, newDmg=S.dealt>before.bestDamage;
+  const d=Stats.update(x=>{ if(won) x.toursWon++; if(stage>x.maxStage) x.maxStage=stage; if(S.dealt>x.bestDamage) x.bestDamage=S.dealt; });
+  const lines=[]; if(newStage) lines.push(`Najwyższy etap: ${stage}`); if(newDmg) lines.push(`Obrażenia w trasie: ${S.dealt}`);
+  const banner=(newStage||newDmg)?`<div class="new-record">🏆 NOWY REKORD ŻYCIOWY! 🏆<small>${lines.join(' · ')}</small></div>`:
+    `<div class="old-record">Rekordy: etap <b>${d.maxStage}</b> · obrażenia <b>${d.bestDamage}</b></div>`;
+  return banner;
+}
+function renderMenuRecords(){
+  const d=Stats.load();
+  $('recTours').textContent=d.toursWon; $('recStage').textContent=d.maxStage||'–'; $('recGigs').textContent=d.totalGigsPlayed; $('recDmg').textContent=d.bestDamage||'–';
+  $('recReset').classList.remove('confirm'); $('recReset').innerHTML='Resetuj statystyki';
+}
+
 /* ================= BACKSTAGE / WZMACNIACZ ================= */
 const bsEl=$('backstage');
 const restAmount=()=>Math.min(Math.round(S.maxHp*.3),S.maxHp-S.hp);
@@ -1355,7 +1411,7 @@ function applyHudIcons(){
   document.querySelectorAll('#rules li').forEach(li=>li.innerHTML=withIcons(li.innerHTML));
 }
 function showMenu(){
-  applyHudIcons();
+  applyHudIcons(); renderMenuRecords();
   hideOverlay();
   const miss=Object.keys(IMAGE_FILES).filter(k=>!Assets.loaded[k]).map(k=>IMAGE_FILES[k]);
   $('menuNote').textContent=miss.length?`Brak w ./assets/: ${miss.join(', ')} – używam grafik zastępczych.`:(!Assets.canvasOK?'Plik otwarty lokalnie – używam zapasowego filtra. Na GitHub Pages zadziała w pełni.':'');
@@ -1377,6 +1433,13 @@ menuEl.addEventListener('click',e=>{
   if(a==='start') startTour();
   else if(a==='rules'){ buildGallery(); $('rules').classList.remove('hidden'); $('rules').scrollTop=0; audio.init(); audio.play('select'); }
   else if(a==='close') $('rules').classList.add('hidden');
+});
+$('recReset').addEventListener('click',e=>{
+  e.stopPropagation(); const b=$('recReset');
+  if(!b.classList.contains('confirm')){ b.classList.add('confirm'); b.innerHTML='Na pewno? <span data-r="yes">TAK, usuń</span> · <span data-r="no">NIE</span>'; return; }
+  const r=e.target.dataset.r;
+  if(r==='yes'){ Stats.reset(); renderMenuRecords(); floatText($('records'),'WYZEROWANO','info'); }
+  else if(r==='no') renderMenuRecords();
 });
 $('rules').addEventListener('click',e=>{ if(e.target.id==='rules') $('rules').classList.add('hidden'); });
 function setMuteIcons(m){ $('muteBtn').textContent=$('menuMute').textContent=m?'🔇':'🔊'; }
@@ -1403,10 +1466,11 @@ function showReward(){
   <button class="btn ghost" data-act="skip">Pomiń (+6 maks. HP)</button></div>`);
 }
 function showVictory(){
-  S.over=true; audio.play('win'); setTimeout(()=>audio.play('gig'),900);
+  S.over=true; const rec=finishTourStats(true); audio.play('win'); setTimeout(()=>audio.play('gig'),900);
   showOverlay(`<div class="victory-box end-box">
     <div class="vic-title"><div class="vic-top">TRASA PODBITA!</div><h1 class="logo">LEGENDA<br><span>METALU</span></h1></div>
     <div class="vic-panel end-panel">
+      ${rec}
       <p class="sub">Piekło zagłuszone – tłum szaleje!</p>
       <div class="vic-stats">
         <div><b>${S.turns}</b><small>TURY</small></div><div><b>${S.dealt}</b><small>OBRAŻENIA</small></div>
@@ -1420,10 +1484,12 @@ function showVictory(){
 }
 function gameOver(){
   S.over=true; heroEl.classList.add('dying'); audio.play('lose');
+  const rec=finishTourStats(false);
   setTimeout(()=>{
     showOverlay(`<div class="end-box">
       <div class="vic-title"><div class="vic-top def">KONCERT PRZERWANY</div><h1 class="logo def">KONIEC<br><span>TRASY</span></h1></div>
       <div class="end-panel">
+        ${rec}
         <p class="sub">Pokonał cię: ${S.enemy.def.name}</p>
         <div class="vic-stats">
           <div><b>${S.wave+1}/3</b><small>ETAP</small></div><div><b>${S.turns}</b><small>TURY</small></div><div><b>${S.dealt}</b><small>OBRAŻENIA</small></div>
@@ -1435,7 +1501,7 @@ function gameOver(){
     if(Assets.defeat) overlayEl.style.backgroundImage=`url('${Assets.defeat}')`;
   },1100);
 }
-function newGame(){ bsEl.classList.add('hidden'); newState(); grantRelic(); setHeroSprite(); hideOverlay(); startWave(0); }
+function newGame(){ bsEl.classList.add('hidden'); newState(); S.recordsBefore=Stats.load(); grantRelic(); setHeroSprite(); hideOverlay(); startWave(0); }
 overlayEl.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]'); if(!t) return;
   const a=t.dataset.act;
