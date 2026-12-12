@@ -211,8 +211,8 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 #scene.boss #bgTint{background:linear-gradient(rgba(120,0,0,.3),rgba(60,0,0,.25) 50%,rgba(0,0,0,.65))}
 .fighter.sprite{aspect-ratio:auto;width:auto}
 #hero.sprite{height:62%;bottom:17%;left:1%}
-#enemy.sprite{height:60%;bottom:18%;right:1%}
-#enemy.sprite.big{height:66%}
+#enemy.sprite{height:55%;bottom:18%;right:1%}
+#enemy.sprite.big{height:58%}
 .sp-wrap{height:100%;display:flex;align-items:flex-end}
 .sp-wrap img{height:100%;width:auto;max-width:min(54vw,260px);object-fit:contain;object-position:bottom;display:block;filter:drop-shadow(0 6px 6px rgba(0,0,0,.7))}
 .sp-wrap img.chroma{filter:url(#chroma) drop-shadow(0 6px 6px rgba(0,0,0,.7))}
@@ -235,6 +235,26 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 #loadBar{width:220px;height:8px;margin:14px auto 0;border:1px solid #555;border-radius:4px;overflow:hidden}
 #loadBar div{height:100%;width:0;background:linear-gradient(90deg,#8a0614,#ff3b3b);transition:width .2s}
 .asset-note{font-size:11px;color:#888;margin-top:12px;font-family:Arial,sans-serif;line-height:1.4}
+/* ---------- KARTA INTENCJI WROGA ---------- */
+.icard{position:absolute;right:3%;top:calc(env(safe-area-inset-top) + 56px);z-index:11;width:128px;display:flex;flex-direction:column;border-radius:8px;border:2px solid #777;background:linear-gradient(160deg,#2b1418,#0f090b);box-shadow:0 4px 12px rgba(0,0,0,.8);padding:3px 6px 5px;animation:intentBob 1.6s ease-in-out infinite;transition:opacity .2s;pointer-events:none}
+.icard::after{content:'';position:absolute;bottom:-8px;right:38%;border:7px solid transparent;border-top-color:inherit;border-bottom:0}
+.ic-tag{font-size:7.5px;letter-spacing:1.5px;color:#aaa;text-align:center;margin-bottom:1px}
+.ic-head{display:flex;align-items:center;justify-content:center;gap:6px;line-height:1}
+.ic-ico{font-size:18px}.ic-val{font-family:var(--metal);font-size:22px;text-shadow:0 2px 0 #000}
+.ic-name{font-weight:700;font-size:10.5px;text-transform:uppercase;text-align:center;line-height:1.05;margin-top:1px;color:#fff}
+.ic-desc{font-size:9px;text-align:center;color:#ccc;font-family:Arial,sans-serif;line-height:1.1;margin-top:1px}
+.icard.atk,.eplay.atk{border-color:var(--red)}.icard.atk .ic-val,.eplay.atk .ic-val{color:#ff5a5a}.icard.atk{box-shadow:0 0 12px rgba(208,20,44,.55)}
+.icard.def,.eplay.def{border-color:var(--blue)}.icard.def .ic-val,.eplay.def .ic-val{color:#8fd0ff}
+.icard.curse,.eplay.curse{border-color:#a24bff}.icard.curse .ic-val,.eplay.curse .ic-val{color:#d6a8ff}
+.icard.buff,.eplay.buff{border-color:#ff8a00}.icard.buff .ic-val,.eplay.buff .ic-val{color:#ffbe6b}
+.icard.stun,.eplay.stun{border-color:#ffe14a;filter:grayscale(.4)}.icard.stun .ic-val{color:#ffe98a}
+.eplay{position:absolute;z-index:95;width:210px;display:flex;flex-direction:column;border-radius:14px;border:3px solid #777;background:linear-gradient(160deg,#3a161b,#0f090b);padding:8px 12px 12px;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.9)}
+.eplay .ic-tag{font-size:10px;margin-bottom:4px;color:#ddd}
+.eplay .ic-ico{font-size:40px}.eplay .ic-val{font-size:48px}
+.eplay .ic-name{font-size:20px;margin-top:4px;font-family:var(--metal);letter-spacing:1px;text-transform:none}
+.eplay .ic-desc{font-size:13px;margin-top:4px}
+.eplay.flare{animation:eflare .9s ease-out}
+@keyframes eflare{0%{box-shadow:0 0 0 0 rgba(255,220,150,.9),0 10px 30px #000}40%{box-shadow:0 0 50px 18px rgba(255,170,60,.75),0 10px 30px #000}100%{box-shadow:0 0 18px 4px rgba(255,120,40,.35),0 10px 30px #000}}
 </style>
 </head>
 <body>
@@ -470,6 +490,7 @@ const RIFFS=[
   'e e e e E e e e e e G e e b e e e e e e E e e e A A b b A G E .'
 ].map(r=>{ const a=r.split(' '); while(a.length<32) a.push('.'); return a.slice(0,32); });
 
+AudioManager.prototype.s_whoosh=function(t){ const c=this.ctx,n=this.noise(t,.5),f=c.createBiquadFilter(); f.type='bandpass'; f.Q.value=2; f.frequency.setValueAtTime(400,t); f.frequency.exponentialRampToValueAtTime(3500,t+.3); n.connect(f); f.connect(this.env(t,.35,.4)); this.guitar([82.41,123.47],t+.28,.5,{vol:.18,cut:1500}); };
 const audio=new AudioManager();
 
 /* =====================================================================
@@ -660,11 +681,11 @@ const CARDS={
 };
 const ENEMIES=[
   {name:'Opętana Marionetka',hp:66,frame:0,svg:'marionette',loc:'Cmentarz w deszczu',weather:'rain',bg:0,
-   pattern:[{type:'attack',value:9},{type:'attack',value:6,times:2},{type:'curse'},{type:'attack',value:12}]},
+   pattern:[{type:'attack',value:10,name:'Sznurki Marionetki'},{type:'attack',value:6,times:2,name:'Taniec na Sznurkach'},{type:'curse',name:'Klątwa Lalkarza'},{type:'attack',value:12,name:'Drewniany Cios'}]},
   {name:'Cień z Ognistymi Oczami',hp:105,frame:1,svg:'shadow',loc:'Teatr Marionetek',weather:'mist',bg:1,
-   pattern:[{type:'attack',value:12},{type:'block',value:12},{type:'attack',value:7,times:2},{type:'buff',value:2},{type:'curse'},{type:'attack',value:15}]},
+   pattern:[{type:'attack',value:14,name:'Ogniste Spojrzenie'},{type:'block',value:12,name:'Płaszcz Mroku'},{type:'attack',value:7,times:2,name:'Szpony Cienia'},{type:'buff',value:2,name:'Zew Ciemności'},{type:'curse',name:'Szept z Otchłani'},{type:'attack',value:16,name:'Pożoga Mroku'}]},
   {name:'Piekielny Demon',hp:175,frame:2,svg:'demon',loc:'Teatr Marionetek · FINAŁ',weather:'embers',bg:1,big:true,boss:true,
-   pattern:[{type:'buff',value:3},{type:'attack',value:14},{type:'attack',value:8,times:2},{type:'block',value:16},{type:'attack',value:22}]}
+   pattern:[{type:'buff',value:4,name:'Piekielny Ryk'},{type:'attack',value:14,name:'Kopyto Szatana'},{type:'attack',value:8,times:2,name:'Łańcuchy Potępienia'},{type:'block',value:16,name:'Pancerz z Lawy'},{type:'attack',value:22,name:'Ogień Piekielny'}]}
 ];
 
 /* =====================================================================
@@ -723,7 +744,7 @@ function renderStatus(){
   $('gigSub').textContent=ready?'SOLO GOTOWE! DOTKNIJ':`${S.gig}/${S.gigMax} ATAKÓW`;
   $('endBtn').disabled=S.busy;
   const canPlay=S.hand.some(c=>CARDS[c.id].cost<=S.energy);
-  $('endBtn').classList.toggle('nudge',!S.busy&&!canPlay&&!ready);
+  $('endBtn').classList.toggle('nudge',false); void canPlay;
   $('drawCount').textContent=S.draw.length; $('discardCount').textContent=S.discard.length;
 }
 function setArmor(el,bar,v){
@@ -731,15 +752,39 @@ function setArmor(el,bar,v){
   else { el.classList.remove('on'); el.dataset.v=0; }
   bar.classList.toggle('blocked',v>0);
 }
+function intentInfo(){
+  const e=S.enemy,it=e.intent;
+  if(e.stun) return {ic:'💫',cls:'stun',name:'Ogłuszony',val:'—',desc:'Traci najbliższą turę'};
+  if(it.type==='attack'){ const v=calcEnemyDmg(it.value),t=it.times||1;
+    return {ic:'⚔️',cls:'atk',name:it.name,val:t>1?`${v}×${t}`:`${v}`,desc:t>1?`Zadaje ${v} obr. ${t} razy`:`Zadaje ${v} obrażeń`}; }
+  if(it.type==='block') return {ic:'🛡️',cls:'def',name:it.name,val:`+${it.value}`,desc:`Zyskuje ${it.value} Pancerza`};
+  if(it.type==='curse') return {ic:'☠️',cls:'curse',name:it.name,val:'2',desc:'Osłabienie: −25% Twoich obr.'};
+  return {ic:'🔥',cls:'buff',name:it.name,val:`+${it.value}`,desc:`+${it.value} Siły do ataków`};
+}
+function intentCardHTML(i){ return `<div class="ic-head"><span class="ic-ico">${i.ic}</span><span class="ic-val">${i.val}</span></div><div class="ic-name">${i.name}</div><div class="ic-desc">${i.desc}</div>`; }
 function renderIntent(){
-  const e=S.enemy,it=e.intent,el=$('intent'); let ic,txt,cls,lbl;
-  if(e.stun){ ic='💫'; txt='Ogłuszony'; cls='stun'; lbl='TRACI TURĘ'; }
-  else if(it.type==='attack'){ const v=calcEnemyDmg(it.value); ic='⚔️'; txt=it.times>1?`${v}×${it.times}`:v; cls='atk'; lbl='ATAK'; }
-  else if(it.type==='block'){ ic='🛡️'; txt=it.value; cls='def'; lbl='OBRONA'; }
-  else if(it.type==='curse'){ ic='☠️'; txt='Klątwa'; cls='curse'; lbl='OSŁABIA CIĘ'; }
-  else { ic='🔥'; txt='+'+it.value; cls='buff'; lbl='WZMOCNIENIE'; }
-  el.className='intent '+cls; el.innerHTML=`<span class="ic">${ic}</span><span>${txt}<span class="lbl">${lbl}</span></span>`;
-  el.style.display=e.hp>0?'flex':'none';
+  const el=$('intent'),i=intentInfo();
+  el.className='icard '+i.cls; el.innerHTML=`<div class="ic-tag">NASTĘPNY RUCH</div>`+intentCardHTML(i);
+  el.style.display=S.enemy.hp>0?'flex':'none';
+}
+/* Zagranie karty wroga: karta wysuwa się na środek sceny z błyskiem (1.2 s) */
+async function revealEnemyCard(){
+  const i=intentInfo(),src=$('intent'),g=gameEl.getBoundingClientRect(),sc=sceneEl.getBoundingClientRect(),r=src.getBoundingClientRect();
+  const big=document.createElement('div'); big.className='eplay '+i.cls;
+  big.innerHTML=`<div class="ic-tag">${S.enemy.def.name.toUpperCase()} ZAGRYWA</div>`+intentCardHTML(i);
+  gameEl.appendChild(big);
+  const bw=big.offsetWidth,bh=big.offsetHeight;
+  const cx=sc.left-g.left+sc.width/2-bw/2, cy=sc.top-g.top+sc.height*.42-bh/2;
+  big.style.left=cx+'px'; big.style.top=cy+'px';
+  const fromX=r.left-g.left+r.width/2-(cx+bw/2), fromY=r.top-g.top+r.height/2-(cy+bh/2);
+  src.style.opacity='.25'; audio.play('whoosh');
+  big.animate([{transform:`translate(${fromX}px,${fromY}px) scale(.55) rotate(6deg)`,opacity:.6},{transform:'translate(0,0) scale(1.12) rotate(-2deg)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.9,.3,1.3)',fill:'forwards'});
+  setTimeout(()=>{ big.classList.add('flare'); flash(i.cls==='atk'?'radial-gradient(circle,rgba(255,80,40,.55),transparent 65%)':i.cls==='curse'?'radial-gradient(circle,rgba(160,60,255,.55),transparent 65%)':'radial-gradient(circle,rgba(255,240,200,.45),transparent 65%)'); },300);
+  await sleep(1200);
+  const tx=i.cls==='atk'?(heroEl.getBoundingClientRect().left-g.left+60-(cx+bw/2)):0;
+  big.animate([{transform:'scale(1)',opacity:1},{transform:`translate(${tx}px,20px) scale(.4) rotate(-20deg)`,opacity:0}],{duration:260,easing:'ease-in',fill:'forwards'});
+  setTimeout(()=>big.remove(),280); src.style.opacity='';
+  await sleep(140);
 }
 
 /* ---------- KARTY ---------- */
@@ -861,18 +906,29 @@ async function playCard(uid){
   if(d.type==='attack'&&c.id!=='gig'&&S.gig<S.gigMax){ S.gig++; if(S.gig===S.gigMax){ floatText($('gigBtn'),'GIG NAŁADOWANY!','info'); audio.play('select'); } }
   S.busy=false; renderStatus(); layoutHand();
   await checkEnemyDead();
+  scheduleAutoEnd();
 }
 async function useGig(){
   if(S.busy||S.over||S.gig<S.gigMax) return;
   S.busy=true; S.gig=0; S.selected=null; layoutHand(); renderStatus();
   await gigBlast(); await hitEnemy(22,{silent:true}); gainEnergy(2);
   S.busy=false; renderStatus(); layoutHand(); await checkEnemyDead();
+  scheduleAutoEnd();
+}
+/* Auto-koniec tury: 0 Decybeli, brak kart za 0 i brak gotowego GIG-a → po 0.8 s tura wroga */
+function noMovesLeft(){ return !S.over&&S.enemy&&S.enemy.hp>0&&S.energy<=0&&!S.hand.some(c=>CARDS[c.id].cost===0)&&S.gig<S.gigMax; }
+let autoEndTimer=null;
+function scheduleAutoEnd(){
+  clearTimeout(autoEndTimer);
+  if(!noMovesLeft()) return;
+  autoEndTimer=setTimeout(()=>{ if(!S.busy&&!drag&&noMovesLeft()){ floatText($('endBtn'),'AUTO KONIEC TURY','info'); endTurn(); } else if(noMovesLeft()) scheduleAutoEnd(); },800);
 }
 async function startPlayerTurn(){
   S.turns++; S.armor=0; S.energy=S.maxEnergy; S.busy=true; renderStatus();
   await drawCards(5); S.busy=false; renderStatus(); layoutHand();
 }
 async function endTurn(){
+  clearTimeout(autoEndTimer);
   if(S.busy||S.over) return;
   S.busy=true; S.selected=null; renderStatus();
   [...S.hand].forEach((c,i)=>{ const el=cardEls.get(c.uid); cardEls.delete(c.uid); setTimeout(()=>sendToDiscard(c,el),i*50); });
@@ -884,7 +940,8 @@ async function endTurn(){
   renderStatus(); await startPlayerTurn();
 }
 async function enemyTurn(){
-  const e=S.enemy,it=e.intent; e.block=0; renderStatus(); await sleep(250);
+  const e=S.enemy,it=e.intent; e.block=0; renderStatus(); await sleep(200);
+  await revealEnemyCard();
   if(e.stun){ e.stun=0; floatText(enemyEl,'OGŁUSZONY 💫','info'); anim(enemyEl,'hit'); }
   else if(it.type==='attack'){
     for(let k=0;k<(it.times||1);k++){ anim(enemyEl,'lunge-l'); await sleep(170); hitPlayer(calcEnemyDmg(it.value)); await sleep(330); if(S.hp<=0) break; }
