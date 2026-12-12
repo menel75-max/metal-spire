@@ -1,0 +1,46 @@
+# Plan: dźwięki, głosy i muzyka z ElevenLabs
+
+Zasady (od właściciela projektu):
+- ZAWSZE generuj tylko jeden wariant (generations_count = 1).
+- Pliki pobierz do `assets/` (mp3 128 kbps, przytnij ciszę na początku), podepnij w `index.html`
+  przez `AUDIO_FILES` + istniejący AudioManager. Brak pliku = gra działa jak dotąd (synth fallback).
+- Po dodaniu: test Playwright (brak błędów, play() wywołane), commit i push na `main`.
+
+## 1. SFX walki (`assets/sfx/…`)
+| plik | kiedy | prompt |
+|---|---|---|
+| draw.mp3 | dobranie karty | quick card swipe, paper slide, crisp, 0.3s |
+| shuffle.mp3 | tasowanie talii | deck of cards riffle shuffle, short, 0.8s |
+| card-zero.mp3 | karta 0 kosztu | short distorted guitar pick scrape, 0.4s |
+| bleed.mp3 | krwawienie | wet slash, blood drip, dark, 0.6s |
+| poison.mp3 | trucizna | bubbling toxic hiss, sickly, 0.7s |
+| curse.mp3 | klątwa w talii | dark whisper with low reversed cymbal, 1s |
+| armor-break.mp3 | zbicie pancerza | metal shield shattering, heavy, 0.8s |
+| heal.mp3 | leczenie | warm reverb guitar harmonic swell, 1s |
+| buff.mp3 | wzmocnienie wroga | demonic growl with amp feedback rising, 1s |
+| relic.mp3 | zdobycie relikwii | power chord stab with cymbal crash, 1s |
+| card-pick.mp3 | wybór nagrody | heavy riff hit, single chord, 0.8s |
+| stage-clear.mp3 | wygrana walka | short metal guitar victory lick, 2s |
+
+## 2. Głosy bossów i tłumu (`assets/vox/…`)
+- boss-1-spawn / boss-1-death … boss-5-spawn / boss-5-death (10 plików):
+  Marionetka – creepy wooden creak + giggle; Cień – hissing shadow whisper; Demon – deep demonic roar;
+  Kolos – steam hiss + iron groan; Bestia – werewolf howl / dying howl.
+- crowd-cheer.mp3 (combo), crowd-roar.mp3 (dobicie bossa), crowd-boo.mp3 (porażka),
+  crowd-chant.mp3 (tłum skanduje „more!”), crowd-whistle.mp3.
+
+## 3. Lektor – zapowiadacz stadionowy (`assets/vox/…`, TTS, głos z creative_list_voices)
+- ann-stage-1..5: „ETAP PIERWSZY… OPĘTANA MARIONETKA!” itd. (nazwy wrogów z ENEMIES)
+- ann-bis: „BIS! BIS! BIS!”
+- ann-backstage: „BACKSTAGE!”
+- ann-record: „NOWY REKORD ŻYCIOWY!”
+- ann-victory: „TRASA ZAKOŃCZONA! JESTEŚ LEGENDĄ!”
+- ann-defeat: „KONCERT PRZERWANY!”
+- hero-gig-1..3: okrzyki bohatera przy GIG („YEAAAH!”, „GŁOŚNIEJ!”, „ROCK AND ROLL!”)
+
+## 4. Własna muzyka (`assets/bgm-*.mp3`, model muzyczny ElevenLabs, instrumentalnie)
+- bgm-menu.mp3 – mroczny, wolny heavy metal intro, ~60 s, zapętlalny
+- bgm-backstage.mp3 – spokojny bluesowy riff na przesterowanej gitarze, ~45 s, pętla
+- bgm-bis.mp3 – szybki thrash, ~60 s, pętla
+- jingle-victory.mp3 – krótki triumfalny riff, ~6 s
+- jingle-defeat.mp3 – opadający, smutny riff z feedbackiem, ~5 s
