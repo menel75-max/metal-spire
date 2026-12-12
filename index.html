@@ -422,6 +422,13 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 @keyframes recPulse{from{transform:scale(1);box-shadow:0 0 6px rgba(245,183,0,.4)}to{transform:scale(1.04);box-shadow:0 0 22px rgba(245,183,0,.85)}}
 .old-record{font-size:12px;color:#c9a97a;letter-spacing:.5px}
 .old-record b{color:#fff}
+/* ================= PODGLĄD KARTY ================= */
+#cardPreview{position:absolute;left:50%;z-index:60;display:flex;flex-direction:column-reverse;align-items:center;gap:6px;pointer-events:none;opacity:0;transform:translate(-50%,16px) scale(.85);transition:opacity .16s,transform .2s cubic-bezier(.2,.9,.3,1.3)}
+#cardPreview.show{opacity:1;transform:translate(-50%,0) scale(1)}
+#cardPreview .pv-card{width:min(52vw,200px);height:auto;aspect-ratio:1/1.45;font-size:min(6.4vw,24px);box-shadow:0 0 0 .12em #fff,0 0 1.6em .4em rgba(255,200,80,.6),0 14px 30px rgba(0,0,0,.9)}
+#cardPreview .pv-card .cdesc{font-size:.66em}
+.pv-hint{font-size:11px;letter-spacing:.3px;color:#ffe9b0;background:rgba(0,0,0,.8);border:1px solid #6a5a3a;border-radius:10px;padding:4px 10px;text-align:center;max-width:250px}
+.pv-hint.bad{color:#ffb3b3;border-color:#7a2a2a}
 </style>
 </head>
 <body>
@@ -515,6 +522,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
   </div>
 
   <div id="flash"></div>
+  <div id="cardPreview"></div>
   <div id="relicTip"></div>
   <div id="banner"></div>
 
@@ -1184,6 +1192,25 @@ function layoutHand(){
     el.classList.toggle('unplayable',CARDS[c.id].cost>S.energy);
     el.querySelector('.cdesc span').innerHTML=CARDS[c.id].desc(c.up);
   });
+  updatePreview();
+}
+/* Podgląd karty: po dotknięciu duża, czytelna karta nad ręką (nie zasłania jej palec) */
+let previewUid=null;
+function updatePreview(){
+  const pv=$('cardPreview'); if(!pv) return;
+  const c=S&&S.selected&&S.hand.find(x=>x.uid===S.selected);
+  if(!c||S.busy||S.over||(typeof drag!=='undefined'&&drag&&drag.moved)){ pv.classList.remove('show'); previewUid=null; return; }
+  const d=CARDS[c.id],ok=d.cost<=S.energy;
+  if(previewUid!==c.uid){
+    previewUid=c.uid;
+    pv.innerHTML=`<div class="${cardClass(c.id,c.up)} static pv-card">${cardHTML(c.id,c.up)}</div>`+
+      `<div class="pv-hint ${ok?'':'bad'}">${ok?'👆 Dotknij ponownie lub przeciągnij w górę, by zagrać':'🔇 Za mało Decybeli'}</div>`;
+    const g=gameEl.getBoundingClientRect(),h=handEl.getBoundingClientRect();
+    const el=cardEls.get(c.uid),ch=cardSize().ch,top=h.top+(el&&el._y!=null?el._y:0)-ch*.1;
+    pv.style.bottom=Math.max(8,g.bottom-top+4)+'px';
+    pv.classList.remove('show'); void pv.offsetWidth;
+  } else pv.querySelector('.pv-hint').className='pv-hint '+(ok?'':'bad');
+  pv.classList.add('show');
 }
 async function drawCards(n){
   for(let k=0;k<n;k++){
@@ -1567,7 +1594,7 @@ handEl.addEventListener('pointerdown',e=>{
 handEl.addEventListener('pointermove',e=>{
   if(!drag) return;
   const dx=e.clientX-drag.sx, dy=e.clientY-drag.sy; drag.dy=dy;
-  if(!drag.moved&&Math.hypot(dx,dy)>9){ drag.moved=true; S.selected=drag.uid; layoutHand(); drag.el.classList.add('dragging'); }
+  if(!drag.moved&&Math.hypot(dx,dy)>16){ drag.moved=true; S.selected=drag.uid; layoutHand(); drag.el.classList.add('dragging'); }
   if(drag.moved){
     const el=drag.el; el.style.transition='none';
     el.style.transform=`translate(${el._x+dx}px,${el._y+dy}px) rotate(${dx*.05}deg) scale(1.12)`;
