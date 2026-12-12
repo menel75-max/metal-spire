@@ -892,6 +892,8 @@ const AUDIO_FILES = {
   bleed:'sfx/bleed.mp3', poison:'sfx/poison.mp3', curse:'sfx/curse.mp3',
   armorBreak:'sfx/armor-break.mp3', heal:'sfx/heal.mp3', buff:'sfx/buff.mp3',
   relic:'sfx/relic.mp3', cardPick:'sfx/card-pick.mp3', stageClear:'sfx/stage-clear.mp3',
+  gigSolo:'sfx/gig-solo.mp3',      // solo GIG na planszy (przycisk i karta GIG)
+  startGig:'sfx/start-gig.mp3',     // START w menu głównym – efektowne wejście na scenę
   // --- bossowie (indeks = etap 1..5) ---
   boss1Spawn:'vox/boss-1-spawn.mp3', boss1Death:'vox/boss-1-death.mp3',
   boss2Spawn:'vox/boss-2-spawn.mp3', boss2Death:'vox/boss-2-death.mp3',
@@ -912,10 +914,10 @@ const AUDIO_FILES = {
 // długie pliki: przy starcie sprawdzamy tylko nagłówek (bez pobierania całości)
 const AUDIO_LIGHT_PROBE=new Set(['bgm','bgm1','bgm2','bgm3','bgm4','bgm5','bgmMenu','bgmBackstage','bgmBis']);
 // gdy pliku brak – synteza zastępcza (stary dźwięk); klucze spoza listy i bez s_<klucz> po prostu milczą
-const AUDIO_SYNTH_FALLBACK={stageClear:'win',jingleVictory:'win',jingleDefeat:'lose',heal:'shield',buff:'roar',
+const AUDIO_SYNTH_FALLBACK={gigSolo:'gig',startGig:'gig',stageClear:'win',jingleVictory:'win',jingleDefeat:'lose',heal:'shield',buff:'roar',
   armorBreak:'shield',cardPick:'attack',relic:'select',shuffle:'whoosh'};
 // głośność plików (domyślnie .85)
-const AUDIO_VOL={gig:1,draw:.5,shuffle:.6,cardZero:.7,crowdCheer:.6,crowdWhistle:.6,crowdChant:.8,crowdRoar:.8,crowdBoo:.8,heroGig1:.9,heroGig2:.9,heroGig3:.9,heroGig4:.9,heroGig5:.9,heroGig6:.9};
+const AUDIO_VOL={gig:1,gigSolo:1,startGig:1,draw:.5,shuffle:.6,cardZero:.7,crowdCheer:.6,crowdWhistle:.6,crowdChant:.8,crowdRoar:.8,crowdBoo:.8,heroGig1:.9,heroGig2:.9,heroGig3:.9,heroGig4:.9,heroGig5:.9,heroGig6:.9};
 
 /* =====================================================================
    🎵 AUDIO MANAGER – MP3 z ./assets/, a gdy pliku brak: synteza Web Audio
@@ -999,9 +1001,12 @@ class AudioManager {
     this.bgmKey=key;
     if(key==='synth'||key==='none'){ if(this.bgmEl){ this.bgmEl.pause(); this.bgmEl=null; } if(key==='synth') this.startSynthBGM(); else this.stopSynthBGM(); return; }
     this.stopSynthBGM();
-    const el=this.player; el.src=ASSET_DIR+AUDIO_FILES[key]; el.muted=this.muted; el.currentTime=0; this.bgmEl=el;
+    const el=this.player; clearInterval(this.fadeT); el.volume=.45; el.src=ASSET_DIR+AUDIO_FILES[key]; el.muted=this.muted; el.currentTime=0; this.bgmEl=el;
     const p=el.play(); if(p) p.catch(()=>{ if(this.bgmKey!==key) return; this.bgmEl=null; this.bgmKey=noSynth?'none':'synth'; if(!noSynth) this.startSynthBGM(); });
   }
+  // podkład wchodzi cicho i narasta (np. pod dźwiękiem START)
+  fadeInBgm(ms){ const el=this.bgmEl; if(!el) return; clearInterval(this.fadeT); const t0=performance.now(); el.volume=.06;
+    this.fadeT=setInterval(()=>{ const k=Math.min(1,(performance.now()-t0)/ms); try{ el.volume=.06+(.45-.06)*k; }catch(e){} if(k>=1) clearInterval(this.fadeT); },100); }
   // zatrzymuje podkład i gra dżingiel (koniec trasy / porażka); kolejna scena wznowi muzykę
   jingle(name){ if(this.bgmEl){ this.bgmEl.pause(); this.bgmEl=null; } this.stopSynthBGM(); this.bgmKey=null; this.play(name); }
   stopSynthBGM(){ if(this.seqTimer){ clearInterval(this.seqTimer); this.seqTimer=null; } }
@@ -2029,7 +2034,7 @@ async function flyCard(el,target,spin){
   await sleep(360); el.remove();
 }
 async function gigBlast(){
-  audio.play('gig'); setTimeout(()=>audio.playAny('heroGig',6),350); anim(heroEl,'shred'); fxAt(heroEl,'aura','',900); crowdHype(2); buzz([30,40,30,40,90]); flash('radial-gradient(circle,#fff3b0,#f5b700 40%,transparent 75%)');
+  audio.play('gigSolo'); setTimeout(()=>audio.playAny('heroGig',6),700); anim(heroEl,'shred'); fxAt(heroEl,'aura','',900); crowdHype(2); buzz([30,40,30,40,90]); flash('radial-gradient(circle,#fff3b0,#f5b700 40%,transparent 75%)');
   const s=sceneEl.getBoundingClientRect(),h=heroEl.getBoundingClientRect(),e=enemyEl.getBoundingClientRect();
   const x0=h.left+h.width*.7-s.left, y0=h.top+h.height*.45-s.top, dx=e.left+e.width/2-s.left-x0, dy=e.top+e.height*.45-s.top-y0;
   for(let i=0;i<4;i++){ const r=document.createElement('div'); r.className='ring'; r.style.left=x0+'px'; r.style.top=y0+'px'; r.style.setProperty('--dx',dx+'px'); r.style.setProperty('--dy',dy+'px'); sceneEl.appendChild(r); setTimeout(()=>r.remove(),600); await sleep(90); }
@@ -2212,7 +2217,8 @@ function stageDef(i){
 function stageLabel(i){ return i<TOUR_LEN?`ETAP ${i+1}/${TOUR_LEN}`:`BIS · ETAP ${i+1}`; }
 async function startWave(i){
   S.wave=i; const def=stageDef(i); statStage(i+1); const ei=ENEMIES.findIndex(e=>e.name===def.name); audio.playStageBgm(ei,!!def.endless);
-  audio.say(def.endless?'annBis':'annStage'+(i+1),250); setTimeout(()=>audio.play('boss'+(ei+1)+'Spawn'),def.endless?1500:2100);
+  const intro=Math.max(0,(audio.introUntil||0)-performance.now()); // po START z menu: najpierw wybrzmiewa wejście
+  audio.say(def.endless?'annBis':'annStage'+(i+1),250+intro); setTimeout(()=>audio.play('boss'+(ei+1)+'Spawn'),(def.endless?1500:2100)+intro);
   S.enemy={def,hp:def.hp,maxHp:def.hp,block:0,str:def.bisStr||0,vuln:0,stun:0,turn:0,ptr:0,eturn:0,order:null,intent:def.pattern[0]};
   setBackground(def);
   $('waveLabel').innerHTML=`${stageLabel(i)}<small>${def.loc}</small>`;
@@ -2334,7 +2340,8 @@ function showMenu(){
 async function startTour(){
   if(menuEl.classList.contains('fade')) return;
   enterFullscreen();
-  audio.init(); audio.startBGM(); audio.play('gig');
+  audio.init(); audio.introUntil=performance.now()+(audio.has('startGig')?3800:0);
+  audio.startBGM(); audio.fadeInBgm(3000); audio.play('startGig');
   menuEl.classList.add('fade');
   newGame();
   await sleep(800); menuEl.classList.add('hidden'); MenuFx.stop();
