@@ -607,7 +607,8 @@ const IMAGE_FILES = {
   cards3:'cards-3.webp',      // [As Pik | Dzwon Zagłady | Bieg do Wzgórz | Mistrz Marionetek]
   bsIcons:'backstage-icons.webp', // [Odpoczynek | Wzmacniacz] na zielonym tle
   relics:'relics.webp',       // [High-Topy | Kurtka | Wzmacniacz] na zielonym tle
-  hud:'hud-icons.webp'        // [Zdrowie | Pancerz | Energia] na zielonym tle
+  hud:'hud-icons.webp',       // [Zdrowie | Pancerz | Energia] na zielonym tle
+  enemyCards2:'enemy-cards-2.webp' // [Żelazny Kolos (etap 4) | Bestia Pełni Księżyca (etap 5)]
 };
 const AUDIO_FILES = {
   bgm:'bgm.mp3',            // zapętlona muzyka w tle
@@ -829,7 +830,7 @@ ART.butelka=`<svg viewBox="0 0 80 50"><path d="M30 46 L34 22 L32 10 L38 4 L44 10
 /* =====================================================================
    🖼️ ŁADOWANIE I PRZETWARZANIE OBRAZÓW (ukryty <canvas>)
    ===================================================================== */
-const Assets={ hud:[null,null,null], relics:[null,null,null], bsIcons:[null,null], bg:[null,null,null], menuBg:null, backstage:null, hero:null, enemies:[null,null,null], cards:{}, enemyCards:[null,null,null], loaded:{}, canvasOK:true };
+const Assets={ hud:[null,null,null], relics:[null,null,null], bsIcons:[null,null], bg:[null,null,null], menuBg:null, backstage:null, hero:null, enemies:[null,null,null], cards:{}, enemyCards:[null,null,null,null,null], loaded:{}, canvasOK:true };
 function loadImage(src){ return new Promise(res=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>res(null); i.src=src; }); }
 function makeCanvas(w,h){ const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w)); c.height=Math.max(1,Math.round(h)); return c; }
 
@@ -914,6 +915,13 @@ async function loadAssets(onProgress){
     const img=imgs[sheet]; if(!img) continue;
     try{ Assets.cards[id]=`<img src="${cropCardSquare(img,idx,cols)}" alt="">`; }
     catch(e){ Assets.canvasOK=false; Assets.cards[id]=cssCardCrop(url(sheet),img,idx,cols); }
+  }
+  // Ilustracje kart wrogów, arkusz 2: indeks 3 = Żelazny Kolos, 4 = Bestia Pełni Księżyca
+  if(imgs.enemyCards2){
+    for(let i=0;i<2;i++){
+      try{ Assets.enemyCards[3+i]=`<img src="${cropCardSquare(imgs.enemyCards2,i,2)}" alt="">`; }
+      catch(e){ Assets.canvasOK=false; Assets.enemyCards[3+i]=cssCardCrop(url('enemyCards2'),imgs.enemyCards2,i,2); }
+    }
   }
   // Ilustracje kart wrogów (3 kwadraty: Marionetka | Cień | Demon)
   if(imgs.enemyCards){
@@ -1096,7 +1104,7 @@ function intentInfo(){
   if(it.type==='curse') return {ic:'☠️',cls:'curse',name:it.name,val:'2',desc:'Osłabienie: −25% Twoich obr.'};
   return {ic:'🔥',cls:'buff',name:it.name,val:`+${it.value}`,desc:`+${it.value} Siły do ataków`};
 }
-function intentArt(){ const a=S.enemy&&Assets.enemyCards[S.enemy.def.frame]; return a?`<div class="ic-art">${a}</div>`:''; }
+function intentArt(){ const d=S.enemy&&S.enemy.def,a=d&&Assets.enemyCards[d.cardArt??d.frame]; return a?`<div class="ic-art">${a}</div>`:''; }
 function intentCardHTML(i){ return intentArt()+`<div class="ic-body"><div class="ic-head"><span class="ic-ico">${withIcons(i.ic)}</span><span class="ic-val">${i.val}</span></div><div class="ic-name">${i.name}</div><div class="ic-desc">${i.desc}</div></div>`; }
 function renderIntent(){
   const el=$('intent'),i=intentInfo();
