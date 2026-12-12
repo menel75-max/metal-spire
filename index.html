@@ -388,6 +388,19 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .relic-gain small{display:block;font-size:10px;letter-spacing:2px;color:var(--gold)}
 .relic-gain b{display:block;font-size:15px;color:#fff}
 .relic-gain span{font-size:12px;color:#ccc;font-family:Arial,sans-serif}
+/* ================= IKONY STATYSTYK ================= */
+.hud-ic{width:20px;height:20px;object-fit:contain;vertical-align:middle;display:inline-block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+.hp-ic{flex:0 0 auto;display:flex;align-items:center;font-size:15px}
+.float .hud-ic{width:.95em;height:.95em;vertical-align:-.12em}
+.ic-ico .hud-ic{width:1em;height:1em}
+.rules .hud-ic,.bs-hp .hud-ic{width:1.25em;height:1.25em;vertical-align:-.3em}
+.armor.img{width:auto;height:22px;flex:0 0 auto;display:none;align-items:center;gap:2px;padding:0 5px 0 1px;border-radius:11px;background:rgba(0,0,0,.65);border:1px solid #6a8fb0}
+.armor.img.on{display:flex}
+.armor.img .hud-ic{width:20px;height:20px}
+.armor.img span{position:static;display:inline;font-size:13px;padding:0;color:#bfe3ff}
+#energy{position:relative}
+.en-ic{position:absolute;top:-10px;left:50%;transform:translateX(-50%);line-height:0}
+.en-ic .hud-ic{width:22px;height:22px}
 </style>
 </head>
 <body>
@@ -458,18 +471,18 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
     <div class="intent" id="intent"></div>
     <div class="unit-ui" id="heroUI">
       <div class="uname">🤘 Metalowiec</div>
-      <div class="hpwrap"><div class="armor" id="heroArmor"></div><div class="hpbar" id="heroBar"><div class="hpfill" id="heroHpFill"></div><span id="heroHpTxt"></span></div></div>
+      <div class="hpwrap"><span class="hp-ic"></span><div class="armor" id="heroArmor"></div><div class="hpbar" id="heroBar"><div class="hpfill" id="heroHpFill"></div><span id="heroHpTxt"></span></div></div>
       <div class="statuses" id="heroStatus"></div>
     </div>
     <div class="unit-ui right" id="enemyUI">
       <div class="uname" id="enemyName"></div>
-      <div class="hpwrap"><div class="armor" id="enemyArmor"></div><div class="hpbar" id="enemyBar"><div class="hpfill" id="enemyHpFill"></div><span id="enemyHpTxt"></span></div></div>
+      <div class="hpwrap"><span class="hp-ic"></span><div class="armor" id="enemyArmor"></div><div class="hpbar" id="enemyBar"><div class="hpfill" id="enemyHpFill"></div><span id="enemyHpTxt"></span></div></div>
       <div class="statuses" id="enemyStatus"></div>
     </div>
   </div>
 
   <div id="controls">
-    <div id="energy"><div class="en-num"><span id="enCur">3</span>/<span id="enMax">3</span></div><div class="en-lbl">DECYBELE</div></div>
+    <div id="energy"><span class="en-ic"></span><div class="en-num"><span id="enCur">3</span>/<span id="enMax">3</span></div><div class="en-lbl">DECYBELE</div></div>
     <button id="gigBtn"><div class="gig-fill" id="gigFill"></div><span class="gig-lbl">GIG</span><span class="gig-sub" id="gigSub">0/4 ATAKÓW</span></button>
     <button id="endBtn">KONIEC<br>TURY</button>
   </div>
@@ -565,7 +578,8 @@ const IMAGE_FILES = {
   defeat:'defeat-bg.webp',    // tło ekranu Porażki
   cards3:'cards-3.webp',      // [As Pik | Dzwon Zagłady | Bieg do Wzgórz | Mistrz Marionetek]
   bsIcons:'backstage-icons.webp', // [Odpoczynek | Wzmacniacz] na zielonym tle
-  relics:'relics.webp'        // [High-Topy | Kurtka | Wzmacniacz] na zielonym tle
+  relics:'relics.webp',       // [High-Topy | Kurtka | Wzmacniacz] na zielonym tle
+  hud:'hud-icons.webp'        // [Zdrowie | Pancerz | Energia] na zielonym tle
 };
 const AUDIO_FILES = {
   bgm:'bgm.mp3',            // zapętlona muzyka w tle
@@ -787,7 +801,7 @@ ART.butelka=`<svg viewBox="0 0 80 50"><path d="M30 46 L34 22 L32 10 L38 4 L44 10
 /* =====================================================================
    🖼️ ŁADOWANIE I PRZETWARZANIE OBRAZÓW (ukryty <canvas>)
    ===================================================================== */
-const Assets={ relics:[null,null,null], bsIcons:[null,null], bg:[null,null,null], menuBg:null, backstage:null, hero:null, enemies:[null,null,null], cards:{}, enemyCards:[null,null,null], loaded:{}, canvasOK:true };
+const Assets={ hud:[null,null,null], relics:[null,null,null], bsIcons:[null,null], bg:[null,null,null], menuBg:null, backstage:null, hero:null, enemies:[null,null,null], cards:{}, enemyCards:[null,null,null], loaded:{}, canvasOK:true };
 function loadImage(src){ return new Promise(res=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>res(null); i.src=src; }); }
 function makeCanvas(w,h){ const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w)); c.height=Math.max(1,Math.round(h)); return c; }
 
@@ -880,6 +894,14 @@ async function loadAssets(onProgress){
       catch(e){ Assets.canvasOK=false; Assets.enemyCards[i]=cssCardCrop(url('enemyCards'),imgs.enemyCards,i); }
     }
   }
+  // Ikony statystyk HUD: 3 równe części, bez zielonego tła
+  if(imgs.hud){
+    const W=imgs.hud.naturalWidth,H=imgs.hud.naturalHeight;
+    for(let i=0;i<3;i++){
+      try{ Assets.hud[i]=trimCanvas(processGreenScreen(imgs.hud,i*W/3,0,W/3,H),2).toDataURL('image/png'); }
+      catch(e){ Assets.canvasOK=false; }
+    }
+  }
   // Relikty: 3 równe części w poziomie, bez zielonego tła
   if(imgs.relics){
     const W=imgs.relics.naturalWidth,H=imgs.relics.naturalHeight;
@@ -937,6 +959,10 @@ const RELICS={
 };
 const hasRelic=id=>S&&S.relics&&S.relics.includes(id);
 const gigBonus=()=>hasRelic('amp')?8:0;
+/* Ikony statystyk: 0 = Zdrowie, 1 = Pancerz, 2 = Energia (zapas: emoji) */
+const HUD_EMOJI=['❤️','🛡️','⚡'];
+function hud(i,cls=''){ const src=Assets.hud[i]; return src?`<img class="hud-ic ${cls}" src="${src}" alt="">`:HUD_EMOJI[i]; }
+function withIcons(t){ return String(t).replace(/❤️/g,hud(0)).replace(/🛡️?/g,hud(1)).replace(/⚡/g,hud(2)); }
 function relicIcon(id){ const r=RELICS[id],src=Assets.relics[r.frame]; return src?`<img src="${src}" alt="${r.name}">`:`<span class="relic-emoji">${r.emoji}</span>`; }
 function grantRelic(){
   const left=Object.keys(RELICS).filter(id=>!S.relics.includes(id)); if(!left.length) return null;
@@ -1029,7 +1055,7 @@ function renderStatus(){
   $('drawCount').textContent=S.draw.length; $('discardCount').textContent=S.discard.length;
 }
 function setArmor(el,bar,v){
-  if(v>0){ if(!el.classList.contains('on')||el.dataset.v!=v){ el.innerHTML=SHIELD_ICON+`<span>${v}</span>`; el.dataset.v=v; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); } }
+  if(v>0){ if(!el.classList.contains('on')||el.dataset.v!=v){ el.innerHTML=(Assets.hud[1]?hud(1,'armor-ic'):SHIELD_ICON)+`<span>${v}</span>`; el.classList.toggle('img',!!Assets.hud[1]); el.dataset.v=v; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); } }
   else { el.classList.remove('on'); el.dataset.v=0; }
   bar.classList.toggle('blocked',v>0);
 }
@@ -1043,7 +1069,7 @@ function intentInfo(){
   return {ic:'🔥',cls:'buff',name:it.name,val:`+${it.value}`,desc:`+${it.value} Siły do ataków`};
 }
 function intentArt(){ const a=S.enemy&&Assets.enemyCards[S.enemy.def.frame]; return a?`<div class="ic-art">${a}</div>`:''; }
-function intentCardHTML(i){ return intentArt()+`<div class="ic-body"><div class="ic-head"><span class="ic-ico">${i.ic}</span><span class="ic-val">${i.val}</span></div><div class="ic-name">${i.name}</div><div class="ic-desc">${i.desc}</div></div>`; }
+function intentCardHTML(i){ return intentArt()+`<div class="ic-body"><div class="ic-head"><span class="ic-ico">${withIcons(i.ic)}</span><span class="ic-val">${i.val}</span></div><div class="ic-name">${i.name}</div><div class="ic-desc">${i.desc}</div></div>`; }
 function renderIntent(){
   const el=$('intent'),i=intentInfo();
   el.className='icard '+i.cls+(intentArt()?' has-art':''); el.innerHTML=`<div class="ic-tag">NASTĘPNY RUCH</div>`+intentCardHTML(i);
@@ -1123,7 +1149,7 @@ function discardRandom(){
 /* ---------- EFEKTY ---------- */
 function floatText(target,text,cls){
   const g=gameEl.getBoundingClientRect(),r=target.getBoundingClientRect(),d=document.createElement('div');
-  d.className='float '+cls; d.textContent=text;
+  d.className='float '+cls; d.innerHTML=withIcons(text);
   let x=r.left-g.left+r.width/2+(Math.random()*30-15); x=Math.max(60,Math.min(g.width-60,x));
   d.style.left=x+'px'; d.style.top=(r.top-g.top+r.height*.3)+'px';
   gameEl.appendChild(d); setTimeout(()=>d.remove(),1200);
@@ -1270,7 +1296,7 @@ const restAmount=()=>Math.min(Math.round(S.maxHp*.3),S.maxHp-S.hp);
 function showBackstage(){
   [['bsIcoRest',0,'Odpoczynek'],['bsIcoAmp',1,'Wzmacniacz']].forEach(([id,i,alt])=>{ if(Assets.bsIcons[i]) $(id).innerHTML=`<img src="${Assets.bsIcons[i]}" alt="${alt}">`; });
   if(Assets.backstage) $('bsBg').style.backgroundImage=`url('${Assets.backstage}')`;
-  $('bsHp').textContent=`❤️ ${S.hp}/${S.maxHp} HP · Talia: ${S.deck.length} kart`;
+  $('bsHp').innerHTML=withIcons(`❤️ ${S.hp}/${S.maxHp} HP · Talia: ${S.deck.length} kart`);
   $('bsRestTxt').textContent=restAmount()>0?`Ulecz 30% HP (+${restAmount()}) przed kolejnym koncertem`:'HP pełne – lepiej podkręć kartę';
   $('bsChoices').classList.remove('hidden'); $('bsUpgrade').classList.add('hidden');
   bsEl.classList.remove('hidden');
@@ -1285,7 +1311,7 @@ function showUpgradeGrid(){
 bsEl.addEventListener('click',async e=>{
   const t=e.target.closest('[data-bs]'); if(!t||bsEl.dataset.lock) return;
   const a=t.dataset.bs;
-  if(a==='rest'){ const h=restAmount(); S.hp+=h; renderStatus(); audio.play('shield'); bsEl.dataset.lock=1; $('bsHp').textContent=`❤️ ${S.hp}/${S.maxHp} HP  (+${h})`; await sleep(900); delete bsEl.dataset.lock; leaveBackstage(); }
+  if(a==='rest'){ const h=restAmount(); S.hp+=h; renderStatus(); audio.play('shield'); bsEl.dataset.lock=1; $('bsHp').innerHTML=withIcons(`❤️ ${S.hp}/${S.maxHp} HP  (+${h})`); await sleep(900); delete bsEl.dataset.lock; leaveBackstage(); }
   else if(a==='amp'){ audio.play('select'); showUpgradeGrid(); }
   else if(a==='back'){ $('bsChoices').classList.remove('hidden'); $('bsUpgrade').classList.add('hidden'); }
   else if(a==='up'){
@@ -1321,7 +1347,15 @@ const MenuFx={
 function buildGallery(){
   $('cardGallery').innerHTML=Object.keys(CARDS).map(id=>`<div class="${cardClass(id)} static">${cardHTML(id)}</div>`).join('');
 }
+let hudApplied=false;
+function applyHudIcons(){
+  if(hudApplied) return; hudApplied=true;
+  document.querySelectorAll('.hp-ic').forEach(e=>e.innerHTML=hud(0));
+  document.querySelector('.en-ic').innerHTML=hud(2,'en');
+  document.querySelectorAll('#rules li').forEach(li=>li.innerHTML=withIcons(li.innerHTML));
+}
 function showMenu(){
+  applyHudIcons();
   hideOverlay();
   const miss=Object.keys(IMAGE_FILES).filter(k=>!Assets.loaded[k]).map(k=>IMAGE_FILES[k]);
   $('menuNote').textContent=miss.length?`Brak w ./assets/: ${miss.join(', ')} – używam grafik zastępczych.`:(!Assets.canvasOK?'Plik otwarty lokalnie – używam zapasowego filtra. Na GitHub Pages zadziała w pełni.':'');
