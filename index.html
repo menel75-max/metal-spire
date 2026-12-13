@@ -256,9 +256,14 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .art.img{padding:0;background:#000}
 .art.img img,.art.img .sp-css{width:100%;height:100%;object-fit:cover;display:block;background-repeat:no-repeat}
 .tmp-art>img,.tmp-art>.sp-css{filter:var(--tmpf,none)}
-.art.img{position:relative}
-/* kółko z miniaturą grupy – ten sam rozmiar co kółko kosztu (1.85em przy font-size 1.15em) */
-.arch-badge{position:absolute;right:.25em;bottom:.25em;width:2.13em;height:2.13em;border-radius:50%;overflow:hidden;border:.14em solid #000;box-shadow:0 0 0 .08em rgba(255,255,255,.35),0 0 .45em rgba(0,0,0,.8);z-index:1;background:#000}
+.art.img{position:relative;overflow:visible;min-height:0} /* kółko grupy wystaje pod grafikę – rogi przycina sam obrazek */
+.art.img>img,.art.img>.sp-css,.tmp-art.fire-glow::after{border-radius:inherit}
+/* kółko z miniaturą grupy: w większości pod grafiką, na ciemnym polu (zachodzi lekko na grafikę, żeby nie zabierać miejsca opisowi);
+   ten sam rozmiar co kółko kosztu (1.85em przy font-size 1.15em) */
+.arch-badge{position:absolute;right:.15em;top:calc(100% - 1.06em);width:2.13em;height:2.13em;border-radius:50%;overflow:hidden;border:.14em solid #000;box-shadow:0 0 0 .08em rgba(255,255,255,.35),0 0 .45em rgba(0,0,0,.8);z-index:1;background:#000}
+/* tekst opisu opływa kółko grupy zamiast chować się pod nim (wymiary w em opisu, który ma font-size .72em) */
+.art.has-badge+.cdesc{align-items:flex-start}
+.art.has-badge+.cdesc>span::before{content:"";float:right;width:3.5em;height:1.1em;margin-left:.15em}
 .art.img .arch-badge img,.art.img .arch-badge .sp-css{width:100%;height:100%;object-fit:cover;filter:none}
 .tmp-art.fire-glow{position:relative;box-shadow:0 0 .55em rgba(255,110,20,.75)}
 .tmp-art.fire-glow::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 100%,rgba(255,120,0,.45),transparent 65%);mix-blend-mode:screen}
@@ -1905,10 +1910,11 @@ const TEMP_ART={
 /* Grafika karty. Własna ilustracja karty (TEMP_ART albo Assets.cards[id]) ma pierwszeństwo przed wspólną grafiką grupy;
    Każda karta z grupy ma w prawym dolnym rogu kółko z miniaturą głównej grafiki grupy, żeby było widać, skąd jest. */
 function archBadge(a){ return a&&Assets.arch[a]?`<div class="arch-badge" title="${ARCH_INFO[a]||''}">${Assets.arch[a]}</div>`:''; }
+const hb=a=>a&&Assets.arch[a]?' has-badge':'';
 function artHTML(id){ const d=CARDS[id], a=d.arch, t=TEMP_ART[id], ta=t&&t.src();
-  if(ta) return `<div class="art img tmp-art${t.glow?' fire-glow':''}"${t.f?` style="--tmpf:${t.f}"`:''}>${ta}${archBadge(a)}</div>`;
-  if(Assets.cards[id]) return `<div class="art img">${Assets.cards[id]}${archBadge(a)}</div>`;
-  if(a&&Assets.arch[a]) return `<div class="art img">${Assets.arch[a]}${archBadge(a)}</div>`; // do czasu własnej grafiki karty
+  if(ta) return `<div class="art img tmp-art${t.glow?' fire-glow':''}${hb(a)}"${t.f?` style="--tmpf:${t.f}"`:''}>${ta}${archBadge(a)}</div>`;
+  if(Assets.cards[id]) return `<div class="art img${hb(a)}">${Assets.cards[id]}${archBadge(a)}</div>`;
+  if(a&&Assets.arch[a]) return `<div class="art img has-badge">${Assets.arch[a]}${archBadge(a)}</div>`; // do czasu własnej grafiki karty
   return `<div class="art">${ART[id]}</div>`; }
 function cardHTML(id,up=false){ const d=CARDS[id];
   return `<div class="cost">${costOf(id,up)}</div><div class="cname${d.name.length>15?' long':''}">${d.name}${up?'<i class="plus">+</i>':''}</div>${artHTML(id)}<div class="cdesc"><span>${d.desc(up)}</span></div><div class="ctype">${d.arch?ARCH_INFO[d.arch]+' · ':''}${d.rare?'★ RZADKA · ':''}${d.exhaust?'JEDNORAZOWA · ':''}${d.type==='attack'?'ATAK':d.type==='curse'?'KLĄTWA':'UMIEJĘTNOŚĆ'}</div>`; }
