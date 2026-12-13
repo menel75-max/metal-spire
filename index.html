@@ -174,7 +174,18 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .card.unplayable{filter:grayscale(.7) brightness(.6)}
 .card.unplayable .cost{background:#444;color:#999}
 .cost{position:absolute;top:.25em;left:.25em;width:1.85em;height:1.85em;border-radius:50%;display:grid;place-items:center;font-family:var(--metal);font-size:1.15em;background:radial-gradient(circle at 35% 30%,#ff7a4a,#b3101f);border:.12em solid #000;box-shadow:0 0 .4em #f40;z-index:2}
-.cname{font-weight:700;font-size:.78em;line-height:1.05;text-align:center;padding:.45em .35em .2em 1.95em;min-height:2.6em;display:flex;align-items:center;justify-content:center;text-transform:uppercase;letter-spacing:.02em}
+/* Tytuł: odstępy liczone w em karty (kółka kosztu i grupy też), a sam tekst zmniejsza się z szerokością karty (cqw),
+   żeby długie słowa nie wchodziły pod kółka na wąskich kartach w ręce na telefonie */
+.card{container-type:inline-size}
+.cname{font-weight:700;font-size:1em;line-height:1.05;text-align:center;padding:.35em .3em .15em 2.75em;min-height:2.05em;display:flex;align-items:center;justify-content:center;text-transform:uppercase;letter-spacing:.02em}
+.cname>.ct{font-size:min(.78em,7.4cqw)}
+.cname.long>.ct{font-size:min(.68em,6.6cqw)}
+.cname.xlong>.ct{font-size:min(.64em,6cqw)} /* jedno bardzo długie słowo, np. OTWIERAJĄCY */
+.cname.xxlong>.ct{font-size:min(.6em,5.5cqw)} /* np. PIROTECHNIKA, ROZSZARPANIE */
+/* kółko grupy: ten sam rozmiar i obwódka co kółko kosztu, prawy górny róg; jednolity kolor grupy + biały symbol */
+.arch-mark{position:absolute;top:.25em;right:.25em;width:1.85em;height:1.85em;font-size:1.15em;border-radius:50%;display:grid;place-items:center;background:var(--ac);border:.12em solid #000;box-shadow:0 0 .35em var(--ac);z-index:2}
+.arch-mark svg{width:62%;height:62%;fill:#fff;filter:drop-shadow(0 .03em .05em rgba(0,0,0,.45))}
+.card[class*="arch-"] .cname{padding-right:2.75em}
 .art{flex:0 0 36%;margin:0 .35em;border-radius:.35em;background:radial-gradient(circle at 50% 40%,#333,#0b0b0d);border:.08em solid #000;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .art svg{width:92%;height:92%}
 .cdesc{flex:1;font-size:.72em;min-height:0;line-height:1.15;text-align:center;padding:.35em .35em 0;color:#ddd;display:flex;align-items:center;justify-content:center;font-family:Arial,sans-serif}
@@ -391,7 +402,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .logo.def span{color:#b3101f;text-shadow:0 0 20px #600,0 4px 0 #000}
 #overlay.defeat .end-panel{border-color:rgba(200,40,40,.4)}
 #overlay.defeat .end-panel .sub{color:#ffb3b3}
-.cname.long{font-size:.68em;padding-left:2.3em}
 /* ================= RELIKTY ================= */
 #relicBar{display:flex;gap:5px;margin-top:6px;min-height:0}
 .relic{width:36px;height:36px;padding:1px;border-radius:7px;background:rgba(0,0,0,.65);border:2px solid var(--gold);box-shadow:0 0 8px rgba(245,183,0,.45),inset 0 0 6px rgba(0,0,0,.8);display:grid;place-items:center;animation:pop .4s}
@@ -1467,8 +1477,8 @@ Object.assign(CARDS,{
     desc:u=>`Zadaje ${pd(V('petla',u))} obr. +${CARDS.petla.w[u?1:0]}, jeśli wróg jest Osłabiony lub Podatny.`,
     async play(u){ await hitEnemy(V('petla',u)+(enemyDebuffed()?CARDS.petla.w[u?1:0]:0)); }},
   struny:{name:'Rozszarpanie Strun',arch:'chains',cost:0,type:'attack',v:[6,9],
-    desc:u=>`Zadaje ${pd(V('struny',u))} obr. Wtasowuje do talii <b>Złamaną Strunę</b>.`,
-    async play(u){ await hitEnemy(V('struny',u)); addCurseCards('zlamana',1,true); floatText($('drawPile'),'+ Złamana Struna','curse'); }},
+    desc:u=>`Zadaje ${pd(V('struny',u))} obr. Wtasowuje do talii <b>Rozstrojoną Gitarę</b>.`,
+    async play(u){ await hitEnemy(V('struny',u)); addCurseCards('zlamana',1,true); floatText($('drawPile'),'+ Rozstrojona Gitara','curse'); }},
   // --- Żelazna Barierka ---
   rzad:{name:'Pierwszy Rząd pod Sceną',arch:'barr',cost:1,type:'skill',v:[9,12],w:[14,18],
     desc:u=>`Daje <b>${V('rzad',u)}</b> Pancerza, a jeśli nie masz Pancerza – <b>${CARDS.rzad.w[u?1:0]}</b>.`,
@@ -1502,8 +1512,8 @@ CARDS.splatany={name:'Splątany Kabel',cost:1,type:'curse',temp:true,v:[0,0],des
 CARDS.sadza={name:'Sadza',cost:1,type:'curse',temp:true,v:[0,0],desc:()=>`<b>Status.</b> Nic nie robi. Zagraj, by ją wyrzucić.`,async play(){}};
 ART.splatany=`<svg viewBox="0 0 80 50"><text x="40" y="38" font-size="34" text-anchor="middle">🔌</text></svg>`;
 ART.sadza=`<svg viewBox="0 0 80 50"><text x="40" y="38" font-size="34" text-anchor="middle">💨</text></svg>`;
-CARDS.zlamana={name:'Złamana Struna',cost:1,type:'curse',temp:true,v:[0,0],desc:()=>`<b>Status.</b> Nic nie robi. Zagraj, by ją wyrzucić.`,async play(){}};
-ART.zlamana=`<svg viewBox="0 0 80 50"><text x="40" y="38" font-size="34" text-anchor="middle">🪕</text></svg>`;
+CARDS.zlamana={name:'Rozstrojona Gitara',cost:1,type:'curse',temp:true,v:[0,0],desc:()=>`<b>Status.</b> Nic nie robi. Zagraj, by ją wyrzucić.`,async play(){}};
+ART.zlamana=`<svg viewBox="0 0 80 50"><text x="40" y="38" font-size="34" text-anchor="middle">🎸</text></svg>`; // dawniej „Złamana Struna” – za podobna do „Zerwanej Struny”
 /* =================== ARCHETYPY 3 (ostatnie 22 karty) =================== */
 Object.assign(ARCH_INFO,{pick:'KOSTKA PRZEZNACZENIA',pyro:'PIROTECHNIKA',plat:'ZŁOTA PŁYTA',horn:'RÓG WIKINGA'});
 /* Okno wyboru karty: zwraca wybraną kartę albo null */
@@ -1518,7 +1528,7 @@ function pickCard(list,title,canSkip=true){
     pk.classList.remove('hidden');
   });
 }
-const SHRED_IDS=['sprzezenie','stopa','na11','blyskawica'];
+const SHRED_IDS=['sprzezenie','stopa','na11','blyskawica','riff','divebomb'];
 const deckCurses=()=>[...S.draw,...S.discard,...S.hand].filter(c=>CARDS[c.id].type==='curse').length;
 function drawFromTop(){ if(!S.draw.length&&S.discard.length){ S.draw=shuffle(S.discard); S.discard=[]; } return S.draw.pop(); }
 Object.assign(CARDS,{
@@ -1597,6 +1607,73 @@ Object.assign(CARDS,{
   piesn:{name:'Pieśń Zagłady',arch:'horn',cost:2,type:'skill',v:[2,3],
     desc:u=>`Wróg traci HP równe <b>${V('piesn',u)}×</b> jego Zatrucia (teraz: <b>${S&&S.enemy?(S.enemy.poison||0)*V('piesn',u):0}</b>), potem Zatrucie spada o połowę.`,
     async play(u){ const e=S.enemy,p=e.poison||0; if(!p){ floatText(enemyEl,'BRAK ZATRUCIA','info'); return; } const d=p*V('piesn',u); e.hp=Math.max(0,e.hp-d); S.dealt+=d; floatText(enemyEl,'☠ -'+d,'dmg big'); anim(enemyEl,'hit'); shake(d>=15); e.poison=Math.floor(p/2); renderStatus(); }}
+});
+/* =================== DOPEŁNIENIE GRUP DO 6 KART (18 kart) =================== */
+Object.assign(CARDS,{
+  // --- Shredder ---
+  riff:{name:'Riff Otwierający',arch:'shred',cost:0,type:'attack',v:[3,5],
+    desc:u=>`Zadaje ${pd(V('riff',u))} obr. Dobierz <b>1</b> kartę.`,
+    async play(u){ await hitEnemy(V('riff',u)); await drawCards(1); }},
+  divebomb:{name:'Dive Bomb',arch:'shred',cost:2,type:'attack',v:[10,13],
+    desc:u=>`Zadaje ${pd(V('divebomb',u))} obr. Jeśli zagrałeś już GIG w tej turze – <b>2 razy</b>.`,
+    async play(u){ await hitEnemy(V('divebomb',u)); if(S.gigPlayed&&S.enemy.hp>0){ await sleep(80); await hitEnemy(V('divebomb',u),{silent:true}); } }},
+  // --- Moshpit ---
+  lokcie:{name:'Łokcie w Ruch',arch:'mosh',cost:0,type:'attack',v:[4,6],
+    desc:u=>`Zadaje ${pd(V('lokcie',u))} obr. Tracisz <b>1</b> HP. Dobierz <b>1</b> kartę.`,
+    async play(u){ await hitEnemy(V('lokcie',u)); S.hp=Math.max(1,S.hp-1); floatText(heroEl,'-1 HP','dmg'); renderStatus(); await drawCards(1); }},
+  circlepit:{name:'Circle Pit',arch:'mosh',cost:2,type:'attack',v:[6,8],
+    desc:u=>`Zadaje ${pd(V('circlepit',u))} obr. <b>3 razy</b>. Tracisz <b>3</b> HP.`,
+    async play(u){ for(let k=0;k<3&&S.enemy.hp>0;k++){ await hitEnemy(V('circlepit',u),{silent:k>0}); await sleep(60); } S.hp=Math.max(1,S.hp-3); floatText(heroEl,'-3 HP','dmg'); renderStatus(); }},
+  // --- Ściana Wzmacniaczy ---
+  kolumna:{name:'Kolumna Basowa',arch:'def',cost:1,type:'skill',v:[8,11],
+    desc:u=>`Daje <b>${V('kolumna',u)}</b> Pancerza. Jeśli miałeś już Pancerz, dobierz <b>1</b> kartę.`,
+    async play(u){ const had=S.armor>0; gainArmor(V('kolumna',u)); if(had) await drawCards(1); }},
+  niskie:{name:'Niskie Tony',arch:'def',cost:1,type:'attack',v:[7,10],
+    desc:u=>`Zadaje ${pd(V('niskie',u))} obr. i daje tyle Pancerza, ile zadała.`,
+    async play(u){ const d=await hitEnemy(V('niskie',u)); if(d) gainArmor(d); }},
+  // --- Czarny Rytuał ---
+  swieca:{name:'Czarna Świeca',arch:'ritual',cost:1,type:'skill',v:[4,6],
+    desc:u=>`Nakłada <b>${V('swieca',u)}</b> Zatrucia i <b>Osłabia</b> wroga na 1 turę.`,
+    async play(u){ const e=S.enemy; e.poison=(e.poison||0)+V('swieca',u); e.weak=(e.weak||0)+1; floatText(enemyEl,'🕯️ ZATRUCIE +'+V('swieca',u),'curse'); renderStatus(); }},
+  ofiara:{name:'Krwawa Ofiara',arch:'ritual',cost:1,type:'skill',exhaust:true,v:[2,3],
+    desc:u=>`Tracisz <b>5</b> HP. Siła <b>+${V('ofiara',u)}</b>. <b>Wyczerpanie</b>.`,
+    async play(u){ S.hp=Math.max(1,S.hp-5); floatText(heroEl,'-5 HP','dmg'); anim(heroEl,'hit'); S.pStr=(S.pStr||0)+V('ofiara',u); renderStatus(); layoutHand(); }},
+  // --- Grzmot Perkusji ---
+  crash:{name:'Talerze Crash',arch:'drums',cost:1,type:'attack',v:[8,11],
+    desc:u=>`Zadaje ${pd(V('crash',u))} obr. i <b>Osłabia</b> wroga na 1 turę.`,
+    async play(u){ S.enemy.weak=(S.enemy.weak||0)+1; renderStatus(); await hitEnemy(V('crash',u)); }},
+  tempo:{name:'Tempo 200 BPM',arch:'drums',cost:0,type:'skill',exhaust:true,v:[2,3],
+    desc:u=>`Dobierz <b>${V('tempo',u)}</b> karty. <b>Wyczerpanie</b>.`,
+    async play(u){ await drawCards(V('tempo',u)); }},
+  // --- Łańcuchy ---
+  kajdany:{name:'Kajdany',arch:'chains',cost:1,type:'skill',v:[2,3],
+    desc:u=>`Nakłada <b>${V('kajdany',u)}</b> tury <b>Podatności</b> na wroga. Dobierz <b>1</b> kartę.`,
+    async play(u){ S.enemy.vuln+=V('kajdany',u); floatText(enemyEl,'⛓️ PODATNY','curse'); renderStatus(); layoutHand(); await drawCards(1); }},
+  bicz:{name:'Bicz z Łańcucha',arch:'chains',cost:1,type:'attack',v:[4,5],
+    desc:u=>`Zadaje ${pd(V('bicz',u))} obr. <b>2 razy</b> – <b>3 razy</b>, jeśli wróg jest Osłabiony lub Podatny.`,
+    async play(u){ const n=enemyDebuffed()?3:2; for(let k=0;k<n&&S.enemy.hp>0;k++){ await hitEnemy(V('bicz',u),{silent:k>0}); await sleep(60); } }},
+  // --- Żelazna Barierka ---
+  barykada:{name:'Barykada',arch:'barr',cost:1,type:'skill',v:[6,9],
+    desc:u=>`Daje <b>${V('barykada',u)}</b> Pancerza i <b>Osłabia</b> wroga na 1 turę.`,
+    async play(u){ gainArmor(V('barykada',u)); S.enemy.weak=(S.enemy.weak||0)+1; floatText(enemyEl,'OSŁABIONY 😵','curse'); renderStatus(); }},
+  szturm:{name:'Szturm Barierką',arch:'barr',cost:1,type:'attack',v:[7,9],w:[5,7],
+    desc:u=>`Zadaje ${pd(V('szturm',u))} obr. +${CARDS.szturm.w[u?1:0]}, jeśli masz Pancerz.`,
+    async play(u){ await hitEnemy(V('szturm',u)+(S.armor>0?CARDS.szturm.w[u?1:0]:0)); }},
+  // --- Księga Cieni ---
+  msza:{name:'Czarna Msza',arch:'grim',cost:2,type:'attack',v:[8,11],w:[4,6],
+    desc:u=>`Zadaje ${pd(V('msza',u))} obr. i nakłada <b>${CARDS.msza.w[u?1:0]}</b> Zatrucia.`,
+    async play(u){ await hitEnemy(V('msza',u)); if(S.enemy.hp>0){ S.enemy.poison=(S.enemy.poison||0)+CARDS.msza.w[u?1:0]; floatText(enemyEl,'📖 ZATRUCIE +'+CARDS.msza.w[u?1:0],'curse'); renderStatus(); } }},
+  strona:{name:'Przeklęta Strona',arch:'grim',cost:1,type:'skill',exhaust:true,v:[2,3],
+    desc:u=>`<b>Osłabia</b> wroga na <b>${V('strona',u)}</b> tury. Dobierz <b>2</b> karty. <b>Wyczerpanie</b>.`,
+    async play(u){ S.enemy.weak=(S.enemy.weak||0)+V('strona',u); floatText(enemyEl,'OSŁABIONY 😵','curse'); renderStatus(); await drawCards(2); }},
+  // --- Złota Płyta ---
+  mikrofon:{name:'Złoty Mikrofon',arch:'plat',cost:1,type:'skill',v:[5,7],
+    desc:u=>`Daje <b>${V('mikrofon',u)}</b> Pancerza. Zyskujesz <b>+1</b> Decybel.`,
+    async play(u){ gainArmor(V('mikrofon',u)); gainEnergy(1); }},
+  // --- Róg Wikinga ---
+  miod:{name:'Miód Pitny',arch:'horn',cost:1,type:'skill',exhaust:true,v:[8,11],
+    desc:u=>`Leczy <b>${V('miod',u)}</b> HP. <b>Wyczerpanie</b>.`,
+    async play(u){ const h=Math.min(V('miod',u),S.maxHp-S.hp); S.hp+=h; floatText(heroEl,'+'+h+' HP','heal'); renderStatus(); }}
 });
 /* Karty-klątwy: wróg wtasowuje je do Twojej talii na czas walki. Można je wyrzucić, płacąc ich koszt. */
 CARDS.nuta={name:'Fałszywa Nuta',cost:1,type:'curse',temp:true,v:[3,3],desc:()=>`<b>Klątwa.</b> Na koniec tury w ręce: tracisz <b>3</b> HP. Zagraj, by ją wyrzucić.`,
@@ -1898,11 +1975,27 @@ const TEMP_ART={
   odsluch:{src:()=>Assets.arch.plat,       f:''},                                                        // opancerzona płyta
   glosniki:{src:()=>Assets.arch.def,       f:'sepia(.35) saturate(1.8) hue-rotate(-12deg) brightness(1.1)', glow:true} // ściana wzmacniaczy w ogniu
 };
+/* Kółko grupy (prawy górny róg karty, jak koszt w lewym): jednolity kolor grupy + biały symbol */
+const ARCH_BADGE={
+  shred: {c:'#8b2fe0',i:'<path d="M13.5 2 5 13.5h5.5L9 22l9.5-12.5H13z"/>'},                                    // błyskawica
+  mosh:  {c:'#d7263d',i:'<path d="M12 1.5l2.3 6.1 6.4-2.3-3.6 5.7 5.4 3.6-6.6.6.5 6.6L12 16.9l-4.4 4.9.5-6.6-6.6-.6 5.4-3.6-3.6-5.7 6.4 2.3z"/>'}, // uderzenie
+  def:   {c:'#2a4fd0',i:'<path d="M5 2h14a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm7 2.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4z" fill-rule="evenodd"/>'}, // głośnik
+  ritual:{c:'#129e4a',i:'<path d="M5 3h14v3a7 7 0 0 1-5.5 6.8V18H17v3H7v-3h3.5v-5.2A7 7 0 0 1 5 6z"/>'},          // kielich
+  drums: {c:'#c2187a',i:'<path d="M2.6 2.2 9.4 8l-1 1.1L1.6 3.3zM21.4 2.2l1 1.1L15.6 9l-1-1.1zM4 11c0-1.7 3.6-3 8-3s8 1.3 8 3v7c0 1.7-3.6 3-8 3s-8-1.3-8-3zm8 1.6c3.3 0 6-.7 6-1.6s-2.7-1.6-6-1.6-6 .7-6 1.6 2.7 1.6 6 1.6z" fill-rule="evenodd"/>'}, // bęben z pałkami
+  chains:{c:'#5d6670',i:'<path d="M8.6 3.2a4.5 4.5 0 0 1 6.4 0l1.4 1.4-2.1 2.1-1.4-1.4a1.5 1.5 0 0 0-2.1 0L5.6 10.5a1.5 1.5 0 0 0 0 2.1l1.4 1.4-2.1 2.1-1.4-1.4a4.5 4.5 0 0 1 0-6.4zm6.8 17.6a4.5 4.5 0 0 1-6.4 0l-1.4-1.4 2.1-2.1 1.4 1.4a1.5 1.5 0 0 0 2.1 0l5.2-5.2a1.5 1.5 0 0 0 0-2.1l-1.4-1.4 2.1-2.1 1.4 1.4a4.5 4.5 0 0 1 0 6.4zM8.5 13.4l4.9-4.9 2.1 2.1-4.9 4.9z"/>'}, // łańcuch
+  barr:  {c:'#8b5a2b',i:'<path d="M2 5h20v3h-1v10h1v3h-5v-3h1V8h-3v10h1v3H8v-3h1V8H6v10h1v3H2v-3h1V8H2z"/>'},     // barierka
+  grim:  {c:'#0b8b8b',i:'<path d="M4 3.5C4 2.7 4.7 2 5.5 2H20v17H6.2a1 1 0 0 0 0 2H20v1.5H6a2 2 0 0 1-2-2zm8 3.2-1 3h-3l2.5 1.9-1 3L12 12.7l2.5 1.9-1-3L16 9.7h-3z" fill-rule="evenodd"/>'}, // księga z pentagramem
+  pick:  {c:'#b08400',i:'<path d="M12 2c5 0 9 1.6 9 4.6C21 12 15.5 19 12.9 21.4a1.3 1.3 0 0 1-1.8 0C8.5 19 3 12 3 6.6 3 3.6 7 2 12 2z"/>'}, // kostka gitarowa
+  pyro:  {c:'#f0650e',i:'<path d="M12 1.5c.6 3.4 5.5 6.2 5.5 11.4A5.5 5.5 0 0 1 12 22.5a5.5 5.5 0 0 1-5.5-5.6c0-2.6 1.4-4.5 2.6-5.6.2 1.8.9 3 2.1 3.6-.6-3.7.3-7.5.8-13.4z"/>'}, // płomień
+  plat:  {c:'#149ed6',i:'<path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 6.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm0 2.3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z" fill-rule="evenodd"/>'}, // płyta
+  horn:  {c:'#6f8f12',i:'<path d="M12.2 3.2 21 6.4c-1.4 6.6-6.8 12.6-16.6 15.4 6-4.6 8.4-10.2 7.8-18.6z"/><path d="M12.4 2.4c.4-.9 1.1-1.1 2-.8l6.4 2.3c.9.3 1.2.9 1 1.8l-.3 1-9.5-3.4z"/><path d="M11.3 12.6l5 2.3-.9 1.4-4.6-2.2z" fill="#6f8f12"/>'} // róg do picia
+};
+function archBadge(id){ const b=ARCH_BADGE[CARDS[id].arch]; return b?`<div class="arch-mark" style="--ac:${b.c}" title="${ARCH_INFO[CARDS[id].arch]||''}"><svg viewBox="0 0 24 24">${b.i}</svg></div>`:''; }
 function artHTML(id){ const t=TEMP_ART[id], ta=t&&t.src();
   if(ta) return `<div class="art img tmp-art${t.glow?' fire-glow':''}"${t.f?` style="--tmpf:${t.f}"`:''}>${ta}</div>`;
   const a=CARDS[id].arch; if(a&&Assets.arch[a]) return `<div class="art img">${Assets.arch[a]}</div>`; return Assets.cards[id]?`<div class="art img">${Assets.cards[id]}</div>`:`<div class="art">${ART[id]}</div>`; }
 function cardHTML(id,up=false){ const d=CARDS[id];
-  return `<div class="cost">${costOf(id,up)}</div><div class="cname${d.name.length>15?' long':''}">${d.name}${up?'<i class="plus">+</i>':''}</div>${artHTML(id)}<div class="cdesc"><span>${d.desc(up)}</span></div><div class="ctype">${d.arch?ARCH_INFO[d.arch]+' · ':''}${d.rare?'★ RZADKA · ':''}${d.exhaust?'JEDNORAZOWA · ':''}${d.type==='attack'?'ATAK':d.type==='curse'?'KLĄTWA':'UMIEJĘTNOŚĆ'}</div>`; }
+  return `<div class="cost">${costOf(id,up)}</div>${archBadge(id)}<div class="cname${d.name.length>12?' long':''}${(w=>w>=12?' xlong xxlong':w>=10?' xlong':'')(Math.max(...d.name.split(/[\s(–-]+/).map(w=>w.length)))}"><span class="ct">${d.name}${up?'<i class="plus">+</i>':''}</span></div>${artHTML(id)}<div class="cdesc"><span>${d.desc(up)}</span></div><div class="ctype">${d.arch?ARCH_INFO[d.arch]+' · ':''}${d.rare?'★ RZADKA · ':''}${d.exhaust?'JEDNORAZOWA · ':''}${d.type==='attack'?'ATAK':d.type==='curse'?'KLĄTWA':'UMIEJĘTNOŚĆ'}</div>`; }
 function cardClass(id,up=false){ const d=CARDS[id]; return 'card '+d.type+(d.arch?' arch-'+d.arch:'')+(d.rare?' rare':'')+(d.exhaust?' exhaust':'')+(up?' upgraded':''); }
 function createCardEl(c){ const el=document.createElement('div'); el.className=cardClass(c.id,isUp(c)); el.dataset.uid=c.uid; el.dataset.cid=c.id; el.innerHTML=cardHTML(c.id,isUp(c)); return el; }
 function cardSize(){ const W=handEl.clientWidth,H=handEl.clientHeight; let cw=Math.max(76,Math.min(140,W*.31)); cw=Math.min(cw,(H-56)/1.45/1.12); return {W,H,cw,ch:cw*1.45}; }
@@ -2414,7 +2507,9 @@ function rewardOptions(){
     ['solowka',1],['blast',.8],['rytm',.6],['fala',.8],['lancuch',.9],['growl',.9],['petla',.8],['struny',.9],
     ['rzad',1],['katana',.6],['ochroniarz',.8],['zbroja',.4],['klepsydra',.7],['pentagram',.7],['wyssanie',.8],['zakazany',.6],
     ['kostka',.6],['tapping',1],['harmonia',.8],['oddech',.6],['przester',.5],['bisKarta',.6],['piro',.8],['piesc',.9],['niszczyciel',.4],['gniew',.6],['ostatniBis',.8],['headbutt',.8],
-    ['platyna',.8],['sluchawki',.9],['scena',.6],['glosniki',.8],['odsluch',.7],['walhalla',.5],['jad',.9],['runa',.8],['krew',.7],['piesn',.6]],out=[];
+    ['platyna',.8],['sluchawki',.9],['scena',.6],['glosniki',.8],['odsluch',.7],['walhalla',.5],['jad',.9],['runa',.8],['krew',.7],['piesn',.6],
+    ['riff',1],['divebomb',.8],['lokcie',1],['circlepit',.8],['kolumna',.9],['niskie',.9],['swieca',.9],['ofiara',.6],['crash',.9],['tempo',.7],
+    ['kajdany',.9],['bicz',.9],['barykada',.9],['szturm',.9],['msza',.8],['strona',.7],['mikrofon',.8],['miod',.7]],out=[];
   while(out.length<3){ const avail=pool.filter(p=>!out.includes(p[0])),tot=avail.reduce((s,p)=>s+p[1],0); let r=Math.random()*tot; for(const p of avail){ r-=p[1]; if(r<=0){ out.push(p[0]); break; } } }
   return out;
 }
