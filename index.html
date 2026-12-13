@@ -255,6 +255,9 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .art{flex:0 0 40%}
 .art.img{padding:0;background:#000}
 .art.img img,.art.img .sp-css{width:100%;height:100%;object-fit:cover;display:block;background-repeat:no-repeat}
+.tmp-art img,.tmp-art .sp-css{filter:var(--tmpf,none)}
+.tmp-art.fire-glow{position:relative;box-shadow:0 0 .55em rgba(255,110,20,.75)}
+.tmp-art.fire-glow::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 100%,rgba(255,120,0,.45),transparent 65%);mix-blend-mode:screen}
 .card.exhaust .ctype{color:#ff9a6b}
 .chip.vuln{border-color:#ff5a5a;color:#ff9b9b}.chip.stun{border-color:#ffe14a;color:#ffe98a}
 .intent.stun{border-color:#ffe14a;color:#ffe98a}
@@ -1883,7 +1886,21 @@ async function revealEnemyCard(idx=1,total=1){
 }
 
 /* ---------- KARTY ---------- */
-function artHTML(id){ const a=CARDS[id].arch; if(a&&Assets.arch[a]) return `<div class="art img">${Assets.arch[a]}</div>`; return Assets.cards[id]?`<div class="art img">${Assets.cards[id]}</div>`:`<div class="art">${ART[id]}</div>`; }
+/* TYMCZASOWE ilustracje 8 kart – grafiki z istniejących arkuszy + filtr CSS, do czasu dedykowanego arkusza.
+   Po wgraniu nowego arkusza wystarczy usunąć wpis (albo całą tablicę). */
+const TEMP_ART={
+  krew:   {src:()=>Assets.arch.ritual,     f:'hue-rotate(-90deg) saturate(1.8)'},                        // kielich → krew
+  jad:    {src:()=>Assets.arch.grim,       f:'hue-rotate(-12deg) saturate(2.2) contrast(1.12) brightness(1.05)'}, // księga → jad
+  runa:   {src:()=>Assets.arch.horn,       f:''},                                                        // róg z runami
+  piesn:  {src:()=>Assets.cards.dzwon,     f:'saturate(1.2) contrast(1.1) brightness(.92)'},             // dzwon zagłady
+  nuta:   {src:()=>Assets.enemyArt.curse,  f:'hue-rotate(25deg) saturate(1.6)'},                         // splątane kable/struny
+  struna: {src:()=>Assets.arch.shred,      f:'hue-rotate(70deg) saturate(1.6)'},                         // gitara z iskrami → czerwień (110deg dawało żółć/zieleń)
+  odsluch:{src:()=>Assets.arch.plat,       f:''},                                                        // opancerzona płyta
+  glosniki:{src:()=>Assets.arch.def,       f:'sepia(.35) saturate(1.8) hue-rotate(-12deg) brightness(1.1)', glow:true} // ściana wzmacniaczy w ogniu
+};
+function artHTML(id){ const t=TEMP_ART[id], ta=t&&t.src();
+  if(ta) return `<div class="art img tmp-art${t.glow?' fire-glow':''}"${t.f?` style="--tmpf:${t.f}"`:''}>${ta}</div>`;
+  const a=CARDS[id].arch; if(a&&Assets.arch[a]) return `<div class="art img">${Assets.arch[a]}</div>`; return Assets.cards[id]?`<div class="art img">${Assets.cards[id]}</div>`:`<div class="art">${ART[id]}</div>`; }
 function cardHTML(id,up=false){ const d=CARDS[id];
   return `<div class="cost">${costOf(id,up)}</div><div class="cname${d.name.length>15?' long':''}">${d.name}${up?'<i class="plus">+</i>':''}</div>${artHTML(id)}<div class="cdesc"><span>${d.desc(up)}</span></div><div class="ctype">${d.arch?ARCH_INFO[d.arch]+' · ':''}${d.rare?'★ RZADKA · ':''}${d.exhaust?'JEDNORAZOWA · ':''}${d.type==='attack'?'ATAK':d.type==='curse'?'KLĄTWA':'UMIEJĘTNOŚĆ'}</div>`; }
 function cardClass(id,up=false){ const d=CARDS[id]; return 'card '+d.type+(d.arch?' arch-'+d.arch:'')+(d.rare?' rare':'')+(d.exhaust?' exhaust':'')+(up?' upgraded':''); }
