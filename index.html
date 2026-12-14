@@ -745,6 +745,17 @@ html:fullscreen,html:-webkit-full-screen{background:#000}
 .shop-grid.deck .card.static{width:88px;height:128px;font-size:10.5px}
 .ov-box .gold{color:#ffd34d}
 .bs-opt.trash{border-color:#6a6a6a}
+
+/* ---------- HYPE ---------- */
+#hype{position:absolute;left:84px;right:10px;top:-9px;height:14px;border:2px solid #000;border-radius:8px;background:#1a1a1f;overflow:hidden;z-index:12;box-shadow:0 2px 6px rgba(0,0,0,.7)}
+#hype.hidden{display:none}
+#hype .hy-pos{position:absolute;left:50%;top:0;bottom:0;width:0;background:linear-gradient(90deg,#ff8a00,#ffd34d);transition:width .35s}
+#hype .hy-neg{position:absolute;right:50%;top:0;bottom:0;width:0;background:linear-gradient(270deg,#3fa9f5,#1d4f8a);transition:width .35s}
+#hype .hy-t{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.55)}
+#hype .t3{left:65%}#hype .t6{left:80%}#hype .t9{left:95%}
+#hype::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff}
+#hypeTxt{position:absolute;left:50%;top:0;transform:translateX(-50%);padding:0 6px;border-radius:5px;background:rgba(0,0,0,.72);font:700 9px/10px var(--ui);letter-spacing:1.5px;color:#fff;white-space:nowrap;z-index:2}
+#hype.lv1{box-shadow:0 0 8px rgba(255,140,0,.6)}#hype.lv2{box-shadow:0 0 12px rgba(255,140,0,.85)}#hype.lv3{box-shadow:0 0 16px #ffd34d;animation:gigPulse .8s infinite alternate}
 /* bohater w skali grupy wrogów */
 #scene.multi2 #hero.sprite{height:47%;bottom:16%}
 #scene.multi3 #hero.sprite{height:42%;bottom:15%}
@@ -831,6 +842,7 @@ html:fullscreen,html:-webkit-full-screen{background:#000}
   </div>
 
   <div id="controls">
+    <div id="hype" class="hidden"><div class="hy-neg"></div><div class="hy-pos"></div><i class="hy-t t3"></i><i class="hy-t t6"></i><i class="hy-t t9"></i><span id="hypeTxt"></span></div>
     <div id="energy"><span class="en-ic"></span><div class="en-num"><span id="enCur">3</span>/<span id="enMax">3</span></div><div class="en-lbl">DECYBELE</div></div>
     <button id="gigBtn"><div class="gig-fill" id="gigFill"></div><span class="gig-lbl">GIG</span><span class="gig-sub" id="gigSub">0/4 ATAKÓW</span></button>
     <button id="endBtn">KONIEC<br>TURY</button>
@@ -1668,8 +1680,8 @@ Object.assign(CARDS,{
       if(c&&S.hand.length<10){ const k=makeCard(c.id,isUp(c)); S.exhaustOnce[k.uid]=true; S.hand.push(k); syncHand(); floatText(heroEl,'📋 KOPIA: '+CARDS[c.id].name,'info'); } }},
   // --- Żelazna Pięść i Pirotechnika ---
   piro:{name:'Pirotechnika Sceniczna',arch:'pyro',cost:2,type:'attack',v:[18,24],
-    desc:u=>`Zadaje ${pd(V('piro',u))} obr. <b>wszystkim wrogom</b> i <b>4</b> obr. Tobie.`,
-    async play(u){ await hitAll(V('piro',u)); S.hp=Math.max(1,S.hp-4); floatText(heroEl,'🎆 -4 HP','dmg'); anim(heroEl,'hit'); renderStatus(); }},
+    desc:u=>`Zadaje ${pd(V('piro',u))} obr. <b>wszystkim wrogom</b>${isTrasa()?' i <b>2</b> Podpalenia':''} oraz <b>4</b> obr. Tobie.`,
+    async play(u){ await hitAll(V('piro',u)); if(isTrasa()) await burnAll(2); S.hp=Math.max(1,S.hp-4); floatText(heroEl,'🎆 -4 HP','dmg'); anim(heroEl,'hit'); renderStatus(); }},
   piesc:{name:'Żelazna Pięść',arch:'pyro',cost:1,type:'attack',v:[11,15],
     desc:u=>`Zadaje ${pd(V('piesc',u))} obr. <b>Ignoruje Pancerz</b> wroga.`,
     async play(u){ await hitEnemy(V('piesc',u),{pierce:true}); }},
@@ -1797,8 +1809,8 @@ const V=(id,u)=>CARDS[id].v[u?1:0];
 const costOf=(id,u)=>{ const d=CARDS[id]; return (u&&d.costUp!=null)?d.costUp:d.cost; };
 const isUp=c=>!!(c.up||(S&&S.tempUp&&S.tempUp[c.uid]));
 const cCost=c=>{ const d=CARDS[c.id]; let k=costOf(c.id,isUp(c)); if(d.dynCost) k=d.dynCost(k);
-  if(S&&S.freeTurn&&S.freeTurn[c.uid]) k=0; if(S&&S.costMod&&S.costMod[c.uid]) k+=S.costMod[c.uid]; if(S&&S.wet&&d.type!=='curse') k+=1; return Math.max(0,k); };
-const atkExtra=id=>CARDS[id]&&CARDS[id].type==='attack'?((S&&S.atkBonus)||0)+((S&&S.pStr)||0):0;
+  if(S&&S.freeTurn&&S.freeTurn[c.uid]) k=0; if(S&&S.costMod&&S.costMod[c.uid]) k+=S.costMod[c.uid]; if(S&&S.wet&&d.type!=='curse') k+=1; if(S&&S.bisFree&&d.type!=='curse'&&!cCost.raw) k=0; return Math.max(0,k); };
+const atkExtra=id=>CARDS[id]&&CARDS[id].type==='attack'?((S&&S.atkBonus)||0)+((S&&S.pStr)||0)+(S&&S.hype>=3&&S.mode==='trasa'?1:0):0;
 
 /* =====================================================================
    💀 RELIKTY – ekwipunek Metalowca (pasek na górze sceny)
@@ -1902,8 +1914,10 @@ const PASSIVES={
 };
 const foePassive=k=>S&&S.foes.some(f=>f.hp>0&&!f.dead&&f.def.passive===k);
 /* Czy kartę da się teraz zagrać (Decybele + blokady bossów) */
-function canPlayNow(c){ if(cCost(c)>S.energy) return false; const t=CARDS[c.id].type;
-  if(t!=='curse'&&cCost(c)===0&&(foePassive('zeroBan')||foePassive('cisza'))) return false;
+const rawCost=c=>{ cCost.raw=true; try{ return cCost(c); } finally{ cCost.raw=false; } };
+function canPlayNow(c){ if(cCost(c)>S.energy) return false; const d=CARDS[c.id],t=d.type;
+  if(t!=='curse'&&rawCost(c)===0&&(foePassive('zeroBan')||foePassive('cisza'))) return false;
+  if(d.solo&&!soloReady(d)) return false;
   if(foePassive('bpm')&&(S.playedTurn||0)>=4) return false; return true; }
 
 
@@ -1965,7 +1979,7 @@ function renderPlates(){
     pl.querySelector('.fp-fill').style.width=Math.max(0,f.hp/f.maxHp*100)+'%';
     pl.querySelector('.fp-txt').textContent=(f.block?'🛡'+f.block+' · ':'')+f.hp+'/'+f.maxHp;
     pl.querySelector('.fp-bar').classList.toggle('blocked',f.block>0);
-    pl.querySelector('.fp-st').innerHTML=(f.stun?'<span>💫</span>':'')+(f.vuln?`<span>🎯${f.vuln}</span>`:'')+(f.weak?`<span>😵${f.weak}</span>`:'')+(f.poison?`<span>🪰${f.poison}</span>`:'')+(f.str?`<span>💪${f.str}</span>`:'');
+    pl.querySelector('.fp-st').innerHTML=(f.stun?'<span>💫</span>':'')+(f.vuln?`<span>🎯${f.vuln}</span>`:'')+(f.weak?`<span>😵${f.weak}</span>`:'')+(f.poison?`<span>🪰${f.poison}</span>`:'')+(f.burn?`<span>🔥${f.burn}</span>`:'')+(f.str?`<span>💪${f.str}</span>`:'');
     f.el.classList.toggle('elow',f.hp>0&&f.hp<=f.maxHp*.25); }); }
 const calcPlayerDmg=v=>{ const e=S.enemy; return Math.floor(v*(S.weak>0?.75:1)*(e&&e.vuln>0?1.5:1)); };
 const calcEnemyDmg=(v,e=S.enemy)=>Math.max(0,Math.floor((v+e.str)*(e.weak>0?.75:1)*(S.vulnP>0?1.5:1)));
@@ -2063,15 +2077,15 @@ function renderStatus(){
   const low=S.hp>0&&S.hp<=S.maxHp*.3; heroEl.classList.toggle('lowhp',low); gameEl.classList.toggle('danger',low&&!S.over); $('crowd').classList.toggle('tense',low);
   $('heroHpFill').style.width=(S.hp/S.maxHp*100)+'%'; $('heroHpTxt').textContent=`${S.hp}/${S.maxHp}`;
   setArmor($('heroArmor'),$('heroBar'),S.armor);
-  $('heroStatus').innerHTML=(S.vulnP?`<span class="chip vuln">🎯 Podatność ${S.vulnP}</span>`:'')+(S.bleed?`<span class="chip vuln">🩸 Krwawienie ${S.bleed}</span>`:'')+((S.atkBonus||0)+(S.pStr||0)?`<span class="chip str">💪 Ataki +${(S.atkBonus||0)+(S.pStr||0)}</span>`:'')+(S.keepArmor?`<span class="chip spikes">🏰 Pancerz zostaje</span>`:'')+(S.plating?`<span class="chip spikes">🧥 Katana +${S.plating}</span>`:'')+(S.weak?`<span class="chip weak">😵 Osłabienie ${S.weak}</span>`:'')+(S.spikes?`<span class="chip spikes">📌 Ćwieki ${S.spikes}</span>`:'')+(S.gigDouble?`<span class="chip str">🔊 GIG ×2</span>`:'')+(S.wet?`<span class="chip vuln">💧 Przemoczone</span>`:'')+(S.stageMod?`<button class="chip mod passive" data-mod="${S.stageMod}">${STAGE_MODS[S.stageMod].ic} ${STAGE_MODS[S.stageMod].name}</button>`:'');
+  $('heroStatus').innerHTML=(S.vulnP?`<span class="chip vuln">🎯 Podatność ${S.vulnP}</span>`:'')+(S.bleed?`<span class="chip vuln">🩸 Krwawienie ${S.bleed}</span>`:'')+((S.atkBonus||0)+(S.pStr||0)?`<span class="chip str">💪 Ataki +${(S.atkBonus||0)+(S.pStr||0)}</span>`:'')+(S.keepArmor?`<span class="chip spikes">🏰 Pancerz zostaje</span>`:'')+(S.plating?`<span class="chip spikes">🧥 Katana +${S.plating}</span>`:'')+(S.weak?`<span class="chip weak">😵 Osłabienie ${S.weak}</span>`:'')+(S.spikes?`<span class="chip spikes">📌 Ćwieki ${S.spikes}</span>`:'')+(S.gigDouble?`<span class="chip str">🔊 GIG ×2</span>`:'')+(S.wet?`<span class="chip vuln">💧 Przemoczone</span>`:'')+(S.riffs||[]).map(r=>`<span class="chip str">🎸 ${CARDS[r.card.id].name} ${r.left}</span>`).join('')+(S.bisFree?`<span class="chip str">🔥 BIS: 1. karta 0 dB</span>`:'')+(S.stageMod?`<button class="chip mod passive" data-mod="${S.stageMod}">${STAGE_MODS[S.stageMod].ic} ${STAGE_MODS[S.stageMod].name}</button>`:'');
   const e=S.enemy;
   if(e){
     $('enemyHpFill').style.width=(e.hp/e.maxHp*100)+'%'; $('enemyHpTxt').textContent=`${e.hp}/${e.maxHp}`;
     setArmor($('enemyArmor'),$('enemyBar'),e.block);
-    $('enemyStatus').innerHTML=(e.def.passive?`<button class="chip passive" data-passive="${e.def.passive}">${PASSIVES[e.def.passive].ic} ${PASSIVES[e.def.passive].name}</button>`:'')+`<span class="chip een">🔊 ${enemyEnergy(e)} dB</span>`+(e.stun?`<span class="chip stun">💫 Ogłuszony</span>`:'')+(e.vuln?`<span class="chip vuln">🎯 Podatność ${e.vuln}</span>`:'')+(e.str?`<span class="chip str">💪 Siła ${e.str}</span>`:'')+(e.poison?`<span class="chip poison">🪰 Zatrucie ${e.poison}</span>`:'')+(e.weak?`<span class="chip weak">😵 Osłabienie ${e.weak}</span>`:'')+(e.doubleNext?`<span class="chip vuln">🌕 Atak ×2</span>`:'');
+    $('enemyStatus').innerHTML=(e.def.passive?`<button class="chip passive" data-passive="${e.def.passive}">${PASSIVES[e.def.passive].ic} ${PASSIVES[e.def.passive].name}</button>`:'')+`<span class="chip een">🔊 ${enemyEnergy(e)} dB</span>`+(e.stun?`<span class="chip stun">💫 Ogłuszony</span>`:'')+(e.vuln?`<span class="chip vuln">🎯 Podatność ${e.vuln}</span>`:'')+(e.str?`<span class="chip str">💪 Siła ${e.str}</span>`:'')+(e.poison?`<span class="chip poison">🪰 Zatrucie ${e.poison}</span>`:'')+(e.burn?`<span class="chip vuln">🔥 Podpalenie ${e.burn}</span>`:'')+(e.weak?`<span class="chip weak">😵 Osłabienie ${e.weak}</span>`:'')+(e.doubleNext?`<span class="chip vuln">🌕 Atak ×2</span>`:'');
     renderIntent();
   }
-  renderPlates();
+  renderPlates(); renderHype();
   $('enCur').textContent=S.energy; $('enMax').textContent=S.maxEnergy;
   energyEl.classList.toggle('empty',S.energy<=0);
   $('gigFill').style.width=(S.gig/S.gigMax*100)+'%';
@@ -2146,6 +2160,12 @@ async function revealEnemyCard(idx=1,total=1){
    Po wgraniu nowego arkusza wystarczy usunąć wpis (albo całą tablicę). */
 const TEMP_ART={
   nuta:   {src:()=>Assets.enemyArt.curse,  f:'hue-rotate(25deg) saturate(1.6)'},                         // splątane kable/struny
+  riffGalop:{src:()=>Assets.cards.riff,      f:'hue-rotate(-40deg) saturate(1.3)'},
+  riffPalm: {src:()=>Assets.cards.kolumna,   f:'hue-rotate(30deg)'},
+  riffPiekielny:{src:()=>Assets.cards.piro,  f:'saturate(1.4) contrast(1.1)'},
+  soloOgniste:{src:()=>Assets.cards.oddech,  f:'hue-rotate(-60deg) saturate(1.5)'},
+  soloSzalenca:{src:()=>Assets.cards.tapping,f:'hue-rotate(40deg) saturate(1.3)'},
+  soloBis:  {src:()=>Assets.cards.bisKarta,  f:'hue-rotate(-30deg) saturate(1.4) brightness(1.08)'},
   bloto:  {src:()=>Assets.arch.barr,       f:'sepia(1) saturate(1.6) hue-rotate(-15deg) brightness(.75)'},     // błoto
   struna: {src:()=>Assets.arch.shred,      f:'hue-rotate(70deg) saturate(1.6)'},                         // gitara z iskrami → czerwień (110deg dawało żółć/zieleń)
 };
@@ -2170,7 +2190,7 @@ function artHTML(id){ const t=TEMP_ART[id], ta=t&&t.src();
   if(Assets.cards[id]) return `<div class="art img">${Assets.cards[id]}</div>`;
   const a=CARDS[id].arch; return a&&Assets.arch[a]?`<div class="art img">${Assets.arch[a]}</div>`:`<div class="art">${ART[id]}</div>`; }
 function cardHTML(id,up=false){ const d=CARDS[id];
-  return `<div class="cost">${costOf(id,up)}</div>${archBadge(id)}<div class="cname${d.name.length>12?' long':''}${(w=>w>=12?' xlong xxlong':w>=10?' xlong':'')(Math.max(...d.name.split(/[\s(–-]+/).map(w=>w.length)))}"><span class="ct">${d.name}${up?'<i class="plus">+</i>':''}</span></div>${artHTML(id)}<div class="cdesc"><span>${d.desc(up)}</span></div><div class="ctype">${d.arch?ARCH_INFO[d.arch]+' · ':''}${d.rare?'★ RZADKA · ':''}${d.exhaust?'JEDNORAZOWA · ':''}${d.type==='attack'?'ATAK':d.type==='curse'?'KLĄTWA':'UMIEJĘTNOŚĆ'}</div>`; }
+  return `<div class="cost">${costOf(id,up)}</div>${archBadge(id)}<div class="cname${d.name.length>12?' long':''}${(w=>w>=12?' xlong xxlong':w>=10?' xlong':'')(Math.max(...d.name.split(/[\s(–-]+/).map(w=>w.length)))}"><span class="ct">${d.name}${up?'<i class="plus">+</i>':''}</span></div>${artHTML(id)}<div class="cdesc"><span>${d.desc(up)}</span></div><div class="ctype">${d.arch?ARCH_INFO[d.arch]+' · ':''}${d.rare?'★ RZADKA · ':''}${d.exhaust?'JEDNORAZOWA · ':''}${d.riff?'RIFF (PĘTLA)':d.solo?'SOLO · '+(d.type==='attack'?'ATAK':'UMIEJĘTNOŚĆ'):d.type==='attack'?'ATAK':d.type==='curse'?'KLĄTWA':'UMIEJĘTNOŚĆ'}</div>`; }
 function cardClass(id,up=false){ const d=CARDS[id]; return 'card '+d.type+(d.arch?' arch-'+d.arch:'')+(d.rare?' rare':'')+(d.exhaust?' exhaust':'')+(up?' upgraded':''); }
 function createCardEl(c){ const el=document.createElement('div'); el.className=cardClass(c.id,isUp(c)); el.dataset.uid=c.uid; el.dataset.cid=c.id; el.innerHTML=cardHTML(c.id,isUp(c)); return el; }
 function cardSize(){ const W=handEl.clientWidth,H=handEl.clientHeight; let cw=Math.max(76,Math.min(140,W*.31)); cw=Math.min(cw,(H-56)/1.45/1.12); return {W,H,cw,ch:cw*1.45}; }
@@ -2350,6 +2370,51 @@ async function gigBlast(){
 
 
 
+
+/* ================= HYPE PUBLICZNOŚCI (−10…+10, tylko nowa trasa) ================= */
+const HYPE_LV=[{at:9,name:'BIS',desc:'pierwsza karta w turze za 0 dB'},{at:6,name:'MOSHPIT',desc:'+1 karta na start tury'},{at:3,name:'ROZGRZEWKA',desc:'Ataki +1 obr.'}];
+const hypeOn=()=>isTrasa();
+const hypeLv=()=>hypeOn()?(S.hype>=9?3:S.hype>=6?2:S.hype>=3?1:0):0;
+function addHype(n,why){ if(!hypeOn()||!n) return; const before=hypeLv(); S.hype=Math.max(-10,Math.min(10,(S.hype||0)+n)); const after=hypeLv();
+  if(after>before){ const L=HYPE_LV[3-after]; floatText($('hype'),`🔥 ${L.name}! ${L.desc}`,'info'); crowdHype(after); audio.play(after>=3?'crowdChant':'crowdCheer'); }
+  else if(after<before) floatText($('hype'),'Tłum stygnie…','curse');
+  if(n<0&&S.hype<=-5&&S.hype-n>-5) audio.play('crowdBoo');
+  renderHype(); }
+function renderHype(){ const el=$('hype'); if(!el) return; el.classList.toggle('hidden',!hypeOn()); if(!hypeOn()) return;
+  const h=S.hype||0; el.querySelector('.hy-pos').style.width=Math.max(0,h)*5+'%'; el.querySelector('.hy-neg').style.width=Math.max(0,-h)*5+'%';
+  const L=HYPE_LV.find(x=>h>=x.at); el.className='lv'+hypeLv()+(h<0?' cold':'');
+  $('hypeTxt').textContent=`HYPE ${h>0?'+':''}${h}${L?' · '+L.name:h<=-5?' · BUCZENIE':''}`; }
+
+/* ================= RIFF (pętla) i SOLO (warunek) ================= */
+const RIFF_MAX=2;
+function addRiff(c){ S.riffs=S.riffs||[]; if(S.riffs.length>=RIFF_MAX){ const old=S.riffs.shift(); S.discard.push(old.card); floatText(heroEl,'🎸 '+CARDS[old.card.id].name+' wybrzmiewa','info'); }
+  S.riffs.push({card:c,left:CARDS[c.id].riff}); floatText(heroEl,'🎸 RIFF NA STOLE: '+CARDS[c.id].name,'info'); renderStatus(); }
+async function tickRiffs(){ for(const r of [...S.riffs]){ const d=CARDS[r.card.id]; S.playing=r.card; await d.tick(isUp(r.card)); S.playing=null; r.left--;
+    if(r.left<=0){ S.riffs.splice(S.riffs.indexOf(r),1); S.discard.push(r.card); flashPile('discardPile'); }
+    renderStatus(); await sleep(250); if(!anyAlive()) break; } }
+function soloReady(d){ const need=foePassive('cisza')?Math.max(3,d.soloNeed||0):0;
+  if(need&&(S.playedTurn||0)<need) return false; return d.soloReady(); }
+async function burnAll(n){ await forEachFoe(async e=>{ e.burn=(e.burn||0)+n; floatText(enemyEl,'🔥 PODPALENIE +'+n,'curse'); }); renderStatus(); }
+Object.assign(CARDS,{
+  riffGalop:{name:'Galopujący Riff',cost:1,type:'skill',v:[4,6],riff:3,
+    desc:u=>`<b>Riff (3 tury):</b> na start każdej Twojej tury zadaje ${pd(V('riffGalop',u))} obr. losowemu wrogowi.`,
+    async play(u){}, async tick(u){ await hitRandom(V('riffGalop',u),{noHype:true}); }},
+  riffPalm:{name:'Palm Mute',cost:1,type:'skill',v:[4,6],riff:3,
+    desc:u=>`<b>Riff (3 tury):</b> na start każdej Twojej tury dostajesz <b>${V('riffPalm',u)}</b> Pancerza.`,
+    async play(u){}, async tick(u){ gainArmor(V('riffPalm',u)); }},
+  riffPiekielny:{name:'Piekielny Riff',cost:2,type:'skill',v:[2,3],riff:3,
+    desc:u=>`<b>Riff (3 tury):</b> na start każdej Twojej tury nakłada <b>${V('riffPiekielny',u)}</b> Podpalenia wszystkim wrogom.`,
+    async play(u){}, async tick(u){ await burnAll(V('riffPiekielny',u)); }},
+  soloOgniste:{name:'Ogniste Solo',cost:2,type:'attack',v:[24,32],solo:true,soloTxt:'najpierw zagraj 2 Ataki w tej turze',soloReady:()=>(S.atkTurn||0)>=2,
+    desc:u=>`<b>Solo:</b> wymaga 2 Ataków zagranych wcześniej w tej turze (teraz: <b>${S?S.atkTurn||0:0}</b>). Zadaje ${pd(V('soloOgniste',u))} obr. i <b>4</b> Podpalenia.`,
+    async play(u){ await hitEnemy(V('soloOgniste',u)); if(S.enemy&&S.enemy.hp>0){ S.enemy.burn=(S.enemy.burn||0)+4; floatText(enemyEl,'🔥 PODPALENIE +4','curse'); renderStatus(); } }},
+  soloSzalenca:{name:'Solo Szaleńca',cost:1,type:'attack',v:[3,4],w:[7,7],solo:true,soloTxt:'najpierw zagraj 3 karty w tej turze',soloNeed:3,soloReady:()=>(S.playedTurn||0)>=3,
+    desc:u=>`<b>Solo:</b> wymaga 3 kart zagranych wcześniej w tej turze (teraz: <b>${S?S.playedTurn||0:0}</b>). Zadaje ${pd(7)} obr. <b>${V('soloSzalenca',u)} razy</b> losowym wrogom.`,
+    async play(u){ for(let k=0;k<V('soloSzalenca',u)&&anyAlive();k++){ await hitRandom(7,{silent:k>0}); await sleep(50); } }},
+  soloBis:{name:'Solo na Bis',cost:2,type:'skill',v:[18,24],solo:true,soloTxt:'najpierw zagraj 2 Umiejętności w tej turze',soloReady:()=>(S.skillTurn||0)>=2,
+    desc:u=>`<b>Solo:</b> wymaga 2 Umiejętności zagranych wcześniej w tej turze (teraz: <b>${S?S.skillTurn||0:0}</b>). Daje <b>${V('soloBis',u)}</b> Pancerza i <b>+3</b> Hype.`,
+    async play(u){ gainArmor(V('soloBis',u)); addHype(3); }}
+});
 /* ---------- WALKA ---------- */
 function descFor(c){ S._db=((S.cardBonus&&S.cardBonus[c.uid])||0)+atkExtra(c.id); const h=CARDS[c.id].desc(isUp(c)); S._db=0; return h; }
 async function hitEnemy(base,opt={}){
@@ -2362,7 +2427,7 @@ async function hitEnemy(base,opt={}){
   if(ab) floatText(enemyEl,'🛡-'+ab,'block');
   if(dmg>0){ floatText(enemyEl,'-'+dmg,'dmg'+(dmg>=15?' big':'')); anim(enemyEl,'hit'); enemyHitFX(); }
   else floatText(enemyEl,'ZABLOKOWANE','info');
-  if(dmg>=15){ shake(true); hitstop(70); buzz(35); crowdHype(1); } else if(dmg>=8) shake(false);
+  if(dmg>=15){ shake(true); hitstop(70); buzz(35); crowdHype(1); if(!opt.noHype) addHype(1); } else if(dmg>=8) shake(false);
   renderStatus(); await sleep(140); return dmg;
 }
 function gainArmor(v){ S.armor+=v; audio.play('shield'); heroGuardFX(); buzz(15); floatText(heroEl,'+'+v+' 🛡','block'); renderStatus(); }
@@ -2371,6 +2436,7 @@ function hitPlayer(dmg){
   S.hitsTaken=(S.hitsTaken||0)+1;
   const ab=Math.min(S.armor,dmg); S.armor-=ab; dmg-=ab; S.hp=Math.max(0,S.hp-dmg); if(ab&&!S.armor&&dmg>0) audio.play('armorBreak');
   if(ab){ floatText(heroEl,dmg?'🛡-'+ab:'UNIK!','block'); if(!dmg) audio.play('shield'); }
+  if(dmg>=6) addHype(-1);
   if(dmg>0){ floatText(heroEl,'-'+dmg,'dmg'+(dmg>=15?' big':'')); heroHurtFX(dmg>=12); buzz(dmg>=12?[60,30,80]:40); audio.play('hurt'); flash('radial-gradient(circle,transparent 45%,rgba(200,0,0,.65))'); shake(dmg>=10); }
   renderStatus();
 }
@@ -2379,16 +2445,21 @@ async function playCard(uid){
   const idx=S.hand.findIndex(c=>c.uid===uid); if(idx<0) return;
   const c=S.hand[idx],d=CARDS[c.id],el=cardEls.get(uid);
   if(cCost(c)>S.energy){ anim(energyEl,'nope'); floatText(energyEl,'Za mało decybeli!','info'); S.selected=null; layoutHand(); return; }
-  if(d.type!=='curse'&&cCost(c)===0&&(foePassive('zeroBan')||foePassive('cisza'))){ anim(el,'nope'); floatText(energyEl,foePassive('cisza')?'🔇 STREFA CISZY: karty za 0 dB zablokowane':'🔪 RZEŹNIA: karty za 0 dB zablokowane','curse'); S.selected=null; layoutHand(); return; }
+  if(d.solo&&!soloReady(d)){ anim(el,'nope'); floatText(energyEl,'🎸 SOLO: '+d.soloTxt,'info'); S.selected=null; layoutHand(); return; }
+  if(d.type!=='curse'&&rawCost(c)===0&&(foePassive('zeroBan')||foePassive('cisza'))){ anim(el,'nope'); floatText(energyEl,foePassive('cisza')?'🔇 STREFA CISZY: karty za 0 dB zablokowane':'🔪 RZEŹNIA: karty za 0 dB zablokowane','curse'); S.selected=null; layoutHand(); return; }
   if(foePassive('bpm')&&(S.playedTurn||0)>=4){ floatText(energyEl,'🥁 240 BPM: limit 4 kart na turę','curse'); S.selected=null; layoutHand(); return; }
   S.busy=true; S.selected=null; S.played++; $('hint').style.opacity=0;
   if(cCost(c)===0&&d.type!=='curse') audio.play('cardZero');
-  S.hand.splice(idx,1); cardEls.delete(uid); S.energy-=cCost(c); renderStatus(); layoutHand();
+  S.hand.splice(idx,1); cardEls.delete(uid); S.energy-=cCost(c); if(S.bisFree&&d.type!=='curse'){ S.bisFree=false; floatText(energyEl,'🔥 BIS: karta za 0 dB','info'); } renderStatus(); layoutHand();
   await flyCard(el,d.type==='attack'?enemyEl:heroEl,d.type==='attack');
   S.curBonus=(S.cardBonus&&S.cardBonus[c.uid])||0; S.playing=c;
   await d.play(isUp(c));
   S.curBonus=0; S.playing=null; S.playedTurn=(S.playedTurn||0)+1; showCombo(S.playedTurn);
+  if(d.type==='attack') S.atkTurn=(S.atkTurn||0)+1; else if(d.type!=='curse') S.skillTurn=(S.skillTurn||0)+1;
+  if(d.type==='curse') addHype(-1); else if(S.playedTurn>=3) addHype(1);
+  if(d.riff) addRiff(c);
   if(d.type==='curse'){ S.exhaust.push(c); }
+  else if(d.riff){ /* Riff leży na stole, do odrzutu trafi po wybrzmieniu */ }
   else if(d.exhaust||(S.exhaustOnce&&S.exhaustOnce[c.uid])){ S.exhaust.push(c); floatText(heroEl,'WYCZERPANA','info'); }
   else { S.discard.push(c); flashPile('discardPile'); }
   if(d.type==='attack'&&S.enemy.def.passive==='thorns'&&S.enemy.hp>0){ floatText(enemyEl,'🔥 PIEKIELNA SKÓRA','curse'); hitPlayer(2); if(S.hp<=0){ S.busy=false; return gameOver(); } }
@@ -2402,7 +2473,7 @@ async function useGig(){
   if(S.busy||S.over||S.gig<S.gigMax) return;
   if(foePassive('cisza')&&(S.playedTurn||0)<3){ floatText($('gigBtn'),'🔇 STREFA CISZY: najpierw zagraj 3 karty','curse'); return; }
   S.busy=true; S.gig=0; S.selected=null; layoutHand(); renderStatus(); statGig();
-  await gigBlast(); await hitAll(gigDmg(22+gigBonus()),{silent:true}); S.gigPlayed=true; gainEnergy(2);
+  await gigBlast(); await hitAll(gigDmg(22+gigBonus()),{silent:true}); S.gigPlayed=true; gainEnergy(2); addHype(3);
   S.busy=false; renderStatus(); layoutHand(); await checkEnemyDead();
   scheduleAutoEnd();
 }
@@ -2424,7 +2495,10 @@ async function startPlayerTurn(){
   S.pbUid=null; S.wet=foePassive('wet')&&S.bturn%2===0; if(S.wet) setTimeout(()=>floatText(heroEl,'💧 PRZEMOCZONE: karty +1 dB','curse'),300);
   if(aliveFoes().some(f=>f.def.passive==='drain')&&S.bturn%2===0){ S.energy--; setTimeout(()=>{ floatText(energyEl,'🌑 −1 dB','curse'); anim(energyEl,'nope'); drainTrail(); },200); }
   renderStatus();
-  await drawCards(5+(first&&hasRelic('hightops')?1:0)); S.busy=false; renderStatus(); layoutHand();
+  S.atkTurn=0; S.skillTurn=0; S.bisFree=hypeLv()>=3;
+  if(S.riffs&&S.riffs.length){ await tickRiffs(); if(!anyAlive()){ S.busy=false; return checkEnemyDead(); } await checkEnemyDead(); }
+  if(hypeLv()>=2) setTimeout(()=>floatText(heroEl,'🔥 MOSHPIT: +1 karta','info'),200);
+  await drawCards(5+(first&&hasRelic('hightops')?1:0)+(hypeLv()>=2?1:0)); S.busy=false; renderStatus(); layoutHand();
 }
 async function endTurn(){
   clearTimeout(autoEndTimer);
@@ -2494,7 +2568,9 @@ async function enemyTurn(){
   retarget(); renderStatus();
 }
 async function foeTurn(e){
-  e.block=0; e.eturn=(e.eturn||0)+1; e.doubleNow=!!e.doubleNext; e.doubleNext=false; renderStatus(); await sleep(200);
+  e.block=0;
+  if(e.burn>0){ const b=e.burn; e.hp=Math.max(0,e.hp-b); S.dealt+=b; floatText(enemyEl,'🔥 -'+b,'dmg'); anim(enemyEl,'hit'); { const p=ePoint(.5,.6); for(let i=0;i<6;i++) pt('ember',p.x+(Math.random()-.5)*50,p.y,1200,{'--dx':(Math.random()-.5)*40+'px'}); }
+    e.burn=Math.floor(b/2); renderStatus(); await sleep(400); if(e.hp<=0) return; } e.eturn=(e.eturn||0)+1; e.doubleNow=!!e.doubleNext; e.doubleNext=false; renderStatus(); await sleep(200);
   if(e.poison>0){ e.hp=Math.max(0,e.hp-e.poison); S.dealt+=e.poison; floatText(enemyEl,'🪰 -'+e.poison,'dmg'); anim(enemyEl,'hit'); e.poison--; renderStatus(); await sleep(450); if(e.hp<=0) return; }
   // pasywki na początku tury wroga
   if(e.def.passive==='plates'){ rivetGlints(); e.block+=5; floatText(enemyEl,'⚙️ STALOWE PŁYTY +5 🛡','block'); audio.play('shield'); await sleep(400); }
@@ -2521,6 +2597,7 @@ async function checkEnemyDead(){
   const fresh=S.foes.filter(f=>f.hp<=0&&!f.dead); if(!fresh.length) return;
   if(anyAlive()){ // pada część grupy – walka trwa dalej
     const pb=S.busy; S.busy=true;
+    addHype(2);
     for(const f of fresh){ f.dead=true; f.vuln=0; f.stun=0; f.poison=0; useFoe(f); enemyDeathFX(); f.el.classList.add('dying','dead'); f.el.classList.remove('target'); floatText(f.el,'POKONANY!','info'); }
     audio.play('roar'); crowdHype(2); shake(false); buzz([50,30,80]); await sleep(900);
     fresh.forEach(f=>{ f.el.style.visibility='hidden'; }); retarget(); S.busy=pb; renderStatus(); return;
@@ -2661,6 +2738,7 @@ async function startWave(i){
   setHeroBeat([110,140,120,150,130][def.frame??def.bgm??0]||120); Weather.setMode(def.weather); const fr=def.frame??def.bgm??0; audio.setTrack(Math.min(2,fr===4?2:fr%3));
   cardEls.forEach(el=>el.remove()); cardEls.clear();
   S.hand=[]; S.discard=[]; S.exhaust=[]; S.bturn=0; S.cardBonus={}; S.spikes=0; S.gigDouble=false; S.gigPlayed=false; S.tempUp={}; S.plating=0; S.energyDebt=0; S.atkBonus=0; S.pStr=0; S.hitsTaken=0; S.costMod={}; S.exhaustOnce={}; S.freeTurn={}; S.keepArmor=false; S.forceEnd=false; S.vulnP=0; S.bleed=0; S.draw=shuffle(S.deck.map(c=>c)); S.gig=0; S.weak=0; S.armor=0; S.busy=true; S.wet=false; S.pbUid=null;
+  S.hype=0; S.riffs=[]; S.bisFree=false; renderHype();
   S.stageMod=def.mod||null; if(def.mod==='sciana') S.atkBonus=2; if(def.mod==='wilgoc') addCurseCards('zlamana',1,true);
   if(hasRelic('fuzz')) S.atkBonus=(S.atkBonus||0)+1; if(hasRelic('smok')) S.gig=Math.ceil(S.gigMax/2);
   renderStatus();
@@ -2851,7 +2929,8 @@ function rewardOptions(n=3){
     ['kostka',.6],['tapping',1],['harmonia',.8],['oddech',.6],['przester',.5],['bisKarta',.6],['piro',.8],['piesc',.9],['niszczyciel',.4],['gniew',.6],['ostatniBis',.8],['headbutt',.8],
     ['platyna',.8],['sluchawki',.9],['scena',.6],['glosniki',.8],['odsluch',.7],['walhalla',.5],['jad',.9],['runa',.8],['krew',.7],['piesn',.6],
     ['riff',1],['divebomb',.8],['lokcie',1],['circlepit',.8],['kolumna',.9],['niskie',.9],['swieca',.9],['ofiara',.6],['crash',.9],['tempo',.7],
-    ['kajdany',.9],['bicz',.9],['barykada',.9],['szturm',.9],['msza',.8],['strona',.7],['mikrofon',.8],['miod',.7]],out=[];
+    ['kajdany',.9],['bicz',.9],['barykada',.9],['szturm',.9],['msza',.8],['strona',.7],['mikrofon',.8],['miod',.7],
+    ...(isTrasa()?[['riffGalop',1],['riffPalm',1],['riffPiekielny',.7],['soloOgniste',.8],['soloSzalenca',.8],['soloBis',.6]]:[])],out=[];
   while(out.length<n){ const avail=pool.filter(p=>!out.includes(p[0])),tot=avail.reduce((s,p)=>s+p[1],0); let r=Math.random()*tot; for(const p of avail){ r-=p[1]; if(r<=0){ out.push(p[0]); break; } } }
   return out;
 }
