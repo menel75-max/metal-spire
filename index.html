@@ -698,6 +698,30 @@ html:fullscreen,html:-webkit-full-screen{background:#000}
 #scene:not(.multi) .fp-bar,#scene:not(.multi) .fp-st{display:none}
 #scene:not(.multi) .fpi{font-size:15px}#scene:not(.multi) .fpi img{width:28px;height:28px}
 .chip.mod{border-color:#3fa9f5;color:#aee0ff}
+
+/* ---------- MAPA TRASY ---------- */
+#overlay.tourmap{padding:0;background:#0b0b0d}
+.tm-wrap{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 10px)}
+.tm-head{text-align:center;font-family:var(--metal);color:#fff;line-height:1.05;text-shadow:0 2px 0 #000}
+.tm-head b{display:block;font-size:24px;letter-spacing:2px}.tm-head span{font-family:var(--ui);font-size:13px;letter-spacing:4px;color:#ffb38a;text-transform:uppercase}
+.tm-map{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:6px 0}
+.tm-img{position:relative;flex:none;background:var(--map) center/100% 100% no-repeat;border-radius:8px}
+.tm-stage{position:absolute;left:var(--sl);right:var(--sr);height:var(--sh);transform:translateY(-50%);border-radius:6px;display:grid;place-items:center;transition:.3s}
+.tm-stage.done{background:rgba(0,0,0,.55)}
+.tm-stage.cur{box-shadow:0 0 0 3px #f5b700,0 0 22px 6px rgba(255,170,0,.6);animation:tmPulse 1.2s ease-in-out infinite alternate}
+@keyframes tmPulse{to{box-shadow:0 0 0 3px #ffd34d,0 0 34px 10px rgba(255,190,40,.8)}}
+.tm-stamp{font-family:var(--metal);font-size:20px;color:#ff3b3b;border:3px solid #ff3b3b;padding:2px 10px;border-radius:6px;transform:rotate(-12deg);text-shadow:0 0 6px #000;background:rgba(0,0,0,.35)}
+.tm-pin{font-size:34px;filter:drop-shadow(0 3px 4px #000);animation:tgtBob .6s ease-in-out infinite alternate}
+.tm-panel{background:rgba(15,12,14,.94);border:2px solid #3a2a2a;border-radius:12px;padding:8px 10px 10px;font-family:var(--ui)}
+.tm-mod{font-size:12px;color:#aee0ff;margin-bottom:4px;text-align:center}
+.tm-stats{font-size:12px;color:#bbb;text-align:center;margin-bottom:6px;display:flex;justify-content:center;align-items:center;gap:4px}
+.tm-stats img{height:14px}
+.tm-q{text-align:center;font-family:var(--metal);font-size:20px;color:#fff;margin-bottom:6px}
+.tm-nodes{display:flex;gap:8px}
+.tm-node{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:10px;border:2px solid #555;background:linear-gradient(#2a1f22,#140e10);color:#fff;font-family:var(--ui);box-shadow:0 4px 0 #000}
+.tm-node:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+.tm-node .tm-ic{font-size:30px;line-height:1}.tm-node b{font-size:16px;letter-spacing:1px}.tm-node small{font-size:11px;color:#bbb;text-align:center;line-height:1.2}
+.tm-node.elite{border-color:#a24bff}.tm-node.rest{border-color:#3fa9f5}.tm-node.boss{border-color:#f5b700}.tm-node.fight{border-color:#d0142c}
 /* bohater w skali grupy wrogów */
 #scene.multi2 #hero.sprite{height:47%;bottom:16%}
 #scene.multi3 #hero.sprite{height:42%;bottom:15%}
@@ -2480,7 +2504,8 @@ async function checkEnemyDead(){
   [...S.hand].forEach(c=>{ const el=cardEls.get(c.uid); if(el) el.remove(); cardEls.delete(c.uid); });
   S.hand=[];
   if(S.wave!==deadWave||S.over) return;
-  if(S.wave===tourLen()-1&&!S.endless) showVictory(); else showReward();
+  if(isTrasa()&&!S.endless){ const F=S.curFight; if(F.last&&F.si===TRASA.length-1) showVictory(); else showReward(); }
+  else if(S.wave===tourLen()-1&&!S.endless) showVictory(); else showReward();
 }
 
 
@@ -2543,17 +2568,26 @@ const TRASA=[
 ];
 const STAGE_MODS={wilgoc:{name:'Wilgoć',ic:'💧',desc:'Na start każdej walki w talii ląduje Rozstrojona Gitara.'},sciana:{name:'Ściana Dźwięku',ic:'🔊',desc:'Wszystkie Twoje Ataki zadają +2 obr.'}};
 const TRASA_FIGHTS=TRASA.flatMap((st,si)=>st.fights.map((f,fi)=>({...f,si,fi,last:fi===st.fights.length-1})));
+/* Trasa z wyborem: w każdym etapie walka otwierająca → wybór 1 z 2 węzłów → walka kończąca etap */
+const ACT_ELITES={1:['weteran','krolowa','rzeznik'],2:['techniczny','banshee','ogar']};
+const MAP_POS={1:[.21,.43,.65,.87],2:[.20,.425,.65,.87]};
+const NODE_INFO={fight:{ic:'⚔️',name:'Koncert',desc:'Zwykła walka – nagroda: karta do talii.'},
+  elite:{ic:'💀',name:'Elita',desc:'Trudniejsza walka z weteranem sceny – nagroda: karta i +12 HP.'},
+  rest:{ic:'🛋️',name:'Backstage',desc:'Odpoczynek albo ulepszenie karty.'},
+  boss:{ic:'👑',name:'Boss',desc:'Gwiazda wieczoru.'},final:{ic:'🎸',name:'Finał etapu',desc:'Walka kończąca etap.'}};
+function stageChoices(si){ const st=TRASA[si]; return [{type:'rest'},st.no%2?{type:'elite'}:{type:'fight'}]; }
 const ACT_ROMAN=['','I','II'];
 const isTrasa=()=>S&&S.mode==='trasa';
 const tourLen=()=>isTrasa()?TRASA_FIGHTS.length:TOUR_LEN;
 function foeDef(id,st){ const d=FOES[id]; return {...d,id,svg:'shadow',bgUrl:'assets/bg-'+st.bg+'.webp',bg:st.tint,weather:st.weather,bgm:st.bgm,ann:st.ann,energy:d.energy||1}; }
-function trasaDef(i){
-  const F=TRASA_FIGHTS[i],st=TRASA[F.si]; let ids;
+function trasaDef(F){
+  const st=TRASA[F.si]; let ids;
   if(F.boss) ids=[F.boss,...shuffle(st.pool.filter(x=>x!==F.boss)).slice(0,F.adds||0)];
+  else if(F.node==='elite'){ const e=shuffle(ACT_ELITES[st.act].filter(x=>!st.pool.includes(x)||st.fights.some(f=>f.elite)))[0]||ACT_ELITES[st.act][0]; ids=[e,...shuffle(st.pool.filter(x=>x!==e)).slice(0,1)]; }
   else ids=shuffle([...st.pool]).slice(0,F.n);
   const defs=ids.map(id=>foeDef(id,st)); const lead=defs[0];
   return {...lead,adds:defs.slice(1),mod:st.mod,stage:st,fight:F,final:!!(F.last&&st.act===2&&st.no===4),
-    loc:`${st.name}${F.boss?' · BOSS':F.elite?' · ELITA':''}`};
+    loc:`${st.name}${F.boss?' · BOSS':(F.elite||F.node==='elite')?' · ELITA':''}`};
 }
 
 /* ---------- ETAPY TRASY ---------- */
@@ -2564,8 +2598,8 @@ function testAdds(i){ const n=1+(i%2===0?1:0),out=[];
     out.push({...b,name:b.name+' (pomocnik)',hp:Math.round(b.hp*.3),energy:1,boss:false,big:false,final:false,passive:null}); }
   return out; }
 function stageDef(i){
-  if(isTrasa()){ if(i<TRASA_FIGHTS.length) return trasaDef(i);
-    const lvl=i-TRASA_FIGHTS.length+1,k=TRASA_FIGHTS.length-1-(Math.random()*8|0),d=trasaDef(k),up=x=>({...x,hp:Math.round(x.hp*(1+.15*lvl)),bisStr:lvl,final:false});
+  if(isTrasa()){ if(!S.endless) return trasaDef(S.curFight);
+    S.bisLvl=(S.bisLvl||0)+1; const lvl=S.bisLvl,d=trasaDef(TRASA_FIGHTS[TRASA_FIGHTS.length-1-(Math.random()*8|0)]),up=x=>({...x,hp:Math.round(x.hp*(1+.15*lvl)),bisStr:lvl,final:false});
     return {...up(d),adds:d.adds.map(up),endless:true,final:false,loc:'BIS · '+d.stage.name}; }
   if(i<TOUR_LEN) return TEST_GROUP?{...ENEMIES[i],adds:testAdds(i)}:ENEMIES[i];
   // BIS: losowy przeciwnik z tłem swojego etapu, coraz silniejszy
@@ -2573,12 +2607,12 @@ function stageDef(i){
   const base=ENEMIES[k],lvl=i-TOUR_LEN+1;
   return {...base,hp:Math.round(base.hp*(1+.18*lvl)),bisStr:lvl,bisBonus:lvl>=3?1:0,loc:'BIS · '+base.loc.replace(' · FINAŁ',''),final:false,endless:true};
 }
-function stageLabel(i){ if(isTrasa()){ if(i>=TRASA_FIGHTS.length) return `BIS · ${i+1}`; const F=TRASA_FIGHTS[i],st=TRASA[F.si]; return `AKT ${ACT_ROMAN[st.act]} · ETAP ${st.no}/4`; }
+function stageLabel(i){ if(isTrasa()){ if(S.endless) return `BIS · ${S.bisLvl||1}`; const st=TRASA[S.si]; return `AKT ${ACT_ROMAN[st.act]} · ETAP ${st.no}/4`; }
   return i<TOUR_LEN?`ETAP ${i+1}/${TOUR_LEN}`:`BIS · ETAP ${i+1}`; }
 async function startWave(i){
   S.wave=i; const def=stageDef(i); statStage(i+1); const ei=def.bgm??ENEMIES.findIndex(e=>e.name===def.name); audio.playStageBgm(ei,!!def.endless);
   const intro=Math.max(0,(audio.introUntil||0)-performance.now()); // po START z menu: najpierw wybrzmiewa wejście
-  const firstOfStage=!def.fight||def.fight.fi===0;
+  const firstOfStage=!def.fight||(def.fight.fi===0&&!def.fight.node);
   // nagrania lektora dotyczą starej trasy (nazwy dawnych bossów) – w nowej trasie na razie tylko tłum
   if(def.img&&!def.endless){ if(firstOfStage) setTimeout(()=>audio.play('crowdCheer'),400+intro); }
   else if(firstOfStage||def.endless) audio.say(def.endless?'annBis':'annStage'+(i+1),250+intro);
@@ -2599,7 +2633,7 @@ async function startWave(i){
   S.stageMod=def.mod||null; if(def.mod==='sciana') S.atkBonus=2; if(def.mod==='wilgoc') addCurseCards('zlamana',1,true);
   renderStatus();
   const st=def.stage, bTitle=st?(def.final&&def.boss?'FINAŁ':`AKT ${ACT_ROMAN[st.act]} · ETAP ${st.no}`):(def.final?'FINAŁ':def.endless?'BIS '+(i+1):'ETAP '+(i+1));
-  const bSub=st?(def.boss?def.name:def.fight.elite?'ELITA · '+st.name:`${st.name} · walka ${def.fight.fi+1}/${st.fights.length}`):def.name;
+  const F=def.fight||{}, bSub=st?(def.boss?def.name:(F.elite||F.node==='elite')?'ELITA · '+st.name:F.node==='fight'?st.name+' · dodatkowy koncert':`${st.name} · ${F.last?'finał etapu':'koncert otwierający'}`):def.name;
   const b=$('banner'); b.innerHTML=`<h2>${bTitle}</h2><p>${bSub}</p>`; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
   await sleep(1300); await startPlayerTurn();
 }
@@ -2646,7 +2680,7 @@ function showBackstage(){
   $('bsChoices').classList.remove('hidden'); $('bsUpgrade').classList.add('hidden');
   bsEl.classList.remove('hidden'); audio.playBackstageBgm(); audio.say('annBackstage',200);
 }
-function leaveBackstage(){ if(bsEl.classList.contains('hidden')) return; bsEl.classList.add('hidden'); startWave(S.wave+1); }
+function leaveBackstage(){ if(bsEl.classList.contains('hidden')) return; bsEl.classList.add('hidden'); if(isTrasa()&&!S.endless){ audio.playStageBgm(TRASA[S.si].bgm,false); return routeNext(); } startWave(S.wave+1); }
 function showUpgradeGrid(){
   const groups={}; S.deck.forEach(c=>{ if(!c.up){ (groups[c.id]=groups[c.id]||[]).push(c); } });
   const list=Object.values(groups);
@@ -2777,7 +2811,7 @@ function rewardOptions(){
   return out;
 }
 function showReward(){
-  const heal=Math.min(5,S.maxHp-S.hp); S.hp+=heal; renderStatus(); audio.play('stageClear');
+  const heal=Math.min(isTrasa()&&S.curFight&&S.curFight.node==='elite'&&!S.endless?12:5,S.maxHp-S.hp); S.hp+=heal; renderStatus(); audio.play('stageClear');
   const rel=grantRelic(); if(rel) setTimeout(()=>audio.play('relic'),700);
   const relHTML=rel?`<div class="relic-gain"><div class="relic big">${relicIcon(rel)}</div><div><small>NOWY RELIKT!</small><b>${RELICS[rel].name}</b><span>${RELICS[rel].desc}</span></div></div>`:'';
   showOverlay(`<div class="ov-box"><h2>KONCERT ZAGRANY!</h2>${relHTML}<p class="sub">+${heal} HP · wybierz 1 z 3 kart do talii</p>
@@ -2812,7 +2846,7 @@ function gameOver(){
         ${rec}
         <p class="sub">Pokonał cię: ${S.enemy.def.name}</p>
         <div class="vic-stats">
-          <div><b>${S.wave<tourLen()?(S.wave+1)+'/'+tourLen():'BIS '+(S.wave+1)}</b><small>${isTrasa()?'WALKA':'ETAP'}</small></div><div><b>${S.turns}</b><small>TURY</small></div><div><b>${S.dealt}</b><small>OBRAŻENIA</small></div>
+          <div><b>${isTrasa()?(S.endless?'BIS '+(S.bisLvl||1):ACT_ROMAN[TRASA[S.si].act]+'·'+TRASA[S.si].no):S.wave<tourLen()?(S.wave+1)+'/'+tourLen():'BIS '+(S.wave+1)}</b><small>${isTrasa()?'ETAP':'ETAP'}</small></div><div><b>${S.turns}</b><small>TURY</small></div><div><b>${S.dealt}</b><small>OBRAŻENIA</small></div>
           <div><b>${S.played}</b><small>KARTY</small></div><div><b>${S.deck.length}</b><small>TALIA</small></div><div><b>${S.enemy.hp}</b><small>HP WROGA</small></div>
         </div>
         <button class="btn big" data-act="restart">JESZCZE RAZ</button>
@@ -2822,8 +2856,42 @@ function gameOver(){
   },1100);
 }
 let gameMode='trasa';
-function afterReward(){ const F=isTrasa()&&!S.endless&&TRASA_FIGHTS[S.wave]; if(F&&!F.last) return startWave(S.wave+1); showBackstage(); }
-function newGame(mode=gameMode){ gameMode=mode; bsEl.classList.add('hidden'); newState(); S.mode=mode; S.recordsBefore=Stats.load(); grantRelic(); setHeroSprite(); hideOverlay(); startWave(0); }
+function afterReward(){ if(isTrasa()&&!S.endless) return routeNext(); showBackstage(); }
+/* ---------- TRASA: przebieg (krok 0: koncert otwierający, 1: wybór węzła, 2: walka kończąca etap) ---------- */
+function playFight(F){ hideOverlay(); S.curFight=F; S.started=true; startWave(S.wave+1); }
+function routeNext(){
+  if(S.step===0){ S.step=1; return showTourMap(); }
+  if(S.step===1){ S.step=2; return showTourMap(); }
+  S.si++; S.step=0; S.choice=null; showTourMap();
+}
+function chooseNode(k){ const n=stageChoices(S.si)[k]; S.choice=n.type; audio.play('select');
+  if(n.type==='rest'){ hideOverlay(); return showBackstage(); }
+  playFight({si:S.si,fi:1,node:n.type,n:n.type==='fight'?2:0,elite:false,last:false}); }
+function startStageFight(){ const st=TRASA[S.si],f=st.fights[S.step===0?0:1];
+  playFight({...f,si:S.si,fi:S.step===0?0:1,last:S.step!==0}); }
+function showTourMap(){
+  const st=TRASA[S.si],act=st.act,pos=MAP_POS[act];
+  const marks=TRASA.map((t,i)=>({t,i})).filter(x=>x.t.act===act).map(({t,i})=>{ const y=pos[t.no-1]*100;
+    return `<div class="tm-stage${i<S.si?' done':i===S.si?' cur':''}" style="top:${y}%">${i<S.si?'<span class="tm-stamp">ZAGRANE</span>':i===S.si?'<span class="tm-pin">🤘</span>':''}</div>`; }).join('');
+  let panel;
+  const modTxt=st.mod?`<div class="tm-mod">${STAGE_MODS[st.mod].ic} <b>${STAGE_MODS[st.mod].name}:</b> ${STAGE_MODS[st.mod].desc}</div>`:'';
+  if(S.step===1){ const ch=stageChoices(S.si);
+    panel=`<div class="tm-q">Dokąd teraz?</div><div class="tm-nodes">${ch.map((n,k)=>{ const I=NODE_INFO[n.type]; return `<button class="tm-node ${n.type}" data-act="node" data-k="${k}"><span class="tm-ic">${I.ic}</span><b>${I.name}</b><small>${I.desc}</small></button>`; }).join('')}</div>`; }
+  else { const f=st.fights[S.step===0?0:1],boss=f.boss&&FOES[f.boss],I=NODE_INFO[S.step===0?'fight':boss?'boss':(f.elite?'elite':'final')];
+    panel=`<div class="tm-q">${S.step===0?'Koncert otwierający':boss?'Boss etapu':'Finał etapu'}</div><div class="tm-nodes"><button class="tm-node ${boss?'boss':'fight'} solo" data-act="stagefight"><span class="tm-ic">${I.ic}</span><b>${boss?boss.name:f.elite?'Elita Rzeźni':S.step===0?'Koncert':'Finał etapu'}</b><small>${boss?PASSIVES[boss.passive].ic+' '+PASSIVES[boss.passive].name+' – '+PASSIVES[boss.passive].desc:f.elite?'Weterani sceny – trudna walka.':`Grupa ${f.n} przeciwników.`}</small></button></div>`; }
+  showOverlay(`<div class="tm-wrap"><div class="tm-head"><b>AKT ${ACT_ROMAN[act]} · ETAP ${st.no}/4</b><span>${st.name}</span></div>
+    <div class="tm-map"><div class="tm-img" style="--map:url('assets/mapa-akt${act}.webp');--ar:${act===1?'864/1152':'756/1344'};--sl:${act===1?30:24}%;--sr:${act===1?30:26}%;--sh:${act===1?19:21}%">${marks}</div></div>
+    <div class="tm-panel">${modTxt}<div class="tm-stats">${withIcons(`❤️ ${S.hp}/${S.maxHp}`)} · 🃏 ${S.deck.length} kart · krok ${S.step+1}/3</div>${panel}</div></div>`,'tourmap');
+  fitMap(act);
+}
+/* ramka mapy = dokładnie obrazek (pozycje etapów w % obrazka) */
+function fitMap(act){ const m=overlayEl.querySelector('.tm-map'),im=overlayEl.querySelector('.tm-img'); if(!m||!im) return;
+  const ar=act===1?864/1152:756/1344,W=m.clientWidth,H=m.clientHeight; let w=W,h=W/ar; if(h>H){ h=H; w=H*ar; }
+  im.style.width=w+'px'; im.style.height=h+'px'; }
+window.addEventListener('resize',()=>{ if(overlayEl.classList.contains('tourmap')&&S&&S.si!=null) fitMap(TRASA[S.si].act); });
+function newGame(mode=gameMode){ gameMode=mode; bsEl.classList.add('hidden'); newState(); S.mode=mode; S.recordsBefore=Stats.load(); grantRelic(); setHeroSprite(); hideOverlay();
+  if(mode==='trasa'){ S.si=0; S.step=0; S.wave=-1; S.started=false; audio.playStageBgm(0,false); return showTourMap(); }
+  startWave(0); }
 overlayEl.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]'); if(!t) return;
   const a=t.dataset.act;
@@ -2831,6 +2899,8 @@ overlayEl.addEventListener('click',e=>{
   else if(a==='restart') newGame();
   else if(a==='bis'){ audio.play('crowdChant'); S.over=false; S.endless=true; S.recordsBefore=Stats.load(); S.hp=Math.min(S.maxHp,S.hp+Math.round(S.maxHp*.3)); hideOverlay(); showReward(); }
   else if(a==='menu') showMenu();
+  else if(a==='node') chooseNode(+t.dataset.k);
+  else if(a==='stagefight'){ audio.play('select'); startStageFight(); }
   else if(a==='pick'){ audio.play('cardPick'); S.deck.push(makeCard(t.dataset.id)); hideOverlay(); afterReward(); }
   else if(a==='skip'){ S.maxHp+=6; S.hp+=6; hideOverlay(); afterReward(); }
 });
