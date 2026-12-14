@@ -1423,7 +1423,7 @@ Object.assign(CARDS,{
     desc:u=>`Zadaje ${pd(V('wrzask',u))} obr. Jeśli zabije wroga, leczy <b>10</b> HP.`,
     async play(u){ await hitEnemy(V('wrzask',u)); if(S.enemy.hp<=0){ const h=Math.min(10,S.maxHp-S.hp); S.hp+=h; floatText(heroEl,'+'+h+' HP','heal'); renderStatus(); } }},
   // --- Ściana Wzmacniaczy ---
-  marshalle:{name:'Ściana Marshalli',arch:'def',cost:2,type:'skill',v:[16,21],
+  marshalle:{name:'Ściana Wzmacniaczy',arch:'def',cost:2,type:'skill',v:[16,21],
     desc:u=>`Daje <b>${V('marshalle',u)}</b> Pancerza.`,
     async play(u){ gainArmor(V('marshalle',u)); }},
   cwieki:{name:'Ćwieki na Ramonesce',arch:'def',cost:1,type:'skill',exhaust:true,v:[5,7],
