@@ -402,6 +402,32 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .logo.def span{color:#b3101f;text-shadow:0 0 20px #600,0 4px 0 #000}
 #overlay.defeat .end-panel{border-color:rgba(200,40,40,.4)}
 #overlay.defeat .end-panel .sub{color:#ffb3b3}
+/* ---------- PRZEJŚCIE DO AKTU ---------- */
+#overlay.actintro::before{background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.15) 30%,rgba(0,0,0,.35) 45%,rgba(0,0,0,.88) 70%)}
+.act-box{justify-content:space-between;gap:10px}
+.act-box .logo{font-size:60px}
+.act-box .logo span{font-size:clamp(30px,10.5vw,42px);white-space:nowrap;letter-spacing:1px;color:#ffcf5a;text-shadow:0 0 18px #c60,0 3px 0 #400}
+.act-box .end-panel{gap:8px}
+.act-box .vic-stats b{font-size:19px}
+.ai-bus{font-family:var(--ui);font-size:13px;color:#cfe8ff;background:rgba(63,169,245,.12);border:1px solid rgba(63,169,245,.45);border-radius:8px;padding:6px 8px;width:100%;line-height:1.3}
+.ai-bus .heal{color:#7dff9a}
+.ai-stages{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+.ai-stage{display:flex;align-items:center;gap:6px;text-align:left;background:rgba(255,255,255,.05);border:1px solid #3a2a1a;border-radius:8px;padding:4px 6px;font-family:var(--ui);line-height:1.15;animation:btnsIn .5s both}
+.ai-stage:nth-child(1){animation-delay:.9s}.ai-stage:nth-child(2){animation-delay:1.05s}.ai-stage:nth-child(3){animation-delay:1.2s}.ai-stage:nth-child(4){animation-delay:1.35s}
+.ai-stage img{width:40px;height:44px;object-fit:contain;object-position:bottom;flex:none;filter:drop-shadow(0 2px 3px #000)}
+.ai-stage small{display:block;font-size:9px;letter-spacing:1.5px;color:#c9a97a}
+.ai-stage b{display:block;font-size:13px;color:#fff}
+.ai-stage span{display:block;font-size:10px;color:#ff9a7a}
+@media (max-height:720px){
+  .act-box{gap:6px;padding-top:calc(env(safe-area-inset-top) + 12px);overflow-y:auto}
+  .act-box .logo{font-size:46px}.act-box .vic-top{font-size:13px}
+  .act-box .end-panel{gap:6px;padding:8px 10px 10px}
+  .act-box .end-panel .sub{font-size:12px}
+  .act-box .vic-stats div{padding:3px 2px}.act-box .vic-stats b{font-size:16px}
+  .act-box .ai-bus{font-size:12px;padding:4px 6px}
+  .ai-stage{padding:2px 5px}.ai-stage img{width:30px;height:34px}.ai-stage b{font-size:12px}
+  .act-box .btn.big{font-size:19px;padding:11px 28px}
+}
 /* ================= RELIKTY ================= */
 #relicBar{display:flex;gap:5px;margin-top:6px;min-height:0}
 .relic{width:36px;height:36px;padding:1px;border-radius:7px;background:rgba(0,0,0,.65);border:2px solid var(--gold);box-shadow:0 0 8px rgba(245,183,0,.45),inset 0 0 6px rgba(0,0,0,.8);display:grid;place-items:center;animation:pop .4s}
@@ -2990,7 +3016,31 @@ function playFight(F){ hideOverlay(); S.curFight=F; S.started=true; startWave(S.
 function routeNext(){
   if(S.step===0){ S.step=1; return showTourMap(); }
   if(S.step===1){ S.step=2; return showTourMap(); }
-  S.si++; S.step=0; S.choice=null; showTourMap();
+  S.si++; S.step=0; S.choice=null;
+  if(TRASA[S.si-1].act!==TRASA[S.si].act) return showActIntro();
+  showTourMap();
+}
+/* ---------- PRZEJŚCIE MIĘDZY AKTAMI: podsumowanie aktu, nocny bus (pełne HP), zapowiedź etapów ---------- */
+const ACT_NAMES=['','KLUBY','WIELKIE SCENY'];
+function showActIntro(){
+  const prev=TRASA[S.si-1],st=TRASA[S.si],act=st.act,bossOf=t=>FOES[t.fights[1].boss];
+  const healed=S.maxHp-S.hp; S.hp=S.maxHp; renderStatus();
+  audio.playStageBgm(st.bgm,false); audio.play('crowdRoar'); buzz([80,60,160]);
+  const stages=TRASA.filter(t=>t.act===act).map(t=>{ const b=bossOf(t);
+    return `<div class="ai-stage"><img src="assets/foes/${b.img}.webp" alt=""${b.filter?` style="filter:${b.filter}"`:''}><div><small>ETAP ${t.no}</small><b>${t.name}</b><span>${b.name}</span></div></div>`; }).join('');
+  showOverlay(`<div class="end-box act-box">
+    <div class="vic-title"><div class="vic-top">AKT ${ACT_ROMAN[prev.act]} ZAGRANY!</div><h1 class="logo">AKT ${ACT_ROMAN[act]}<br><span>${ACT_NAMES[act]}</span></h1></div>
+    <div class="end-panel">
+      <p class="sub">${bossOf(prev).name} pokonany. Kluby za tobą – czas na wielkie sceny!</p>
+      <div class="vic-stats">
+        <div><b>${S.turns}</b><small>TURY</small></div><div><b>${S.dealt}</b><small>OBRAŻENIA</small></div><div><b>${S.played}</b><small>KARTY</small></div>
+        <div><b>${S.gold||0}</b><small>BILETY</small></div><div><b>${S.deck.length}</b><small>TALIA</small></div><div><b>${S.relics.length}</b><small>RELIKTY</small></div>
+      </div>
+      <div class="ai-bus">🚌 <b>Nocny bus:</b> wyspałeś się w trasie. ${healed?`<b class="heal">+${healed} HP</b> – `:''}pełne ${S.maxHp} HP.</div>
+      <div class="ai-stages">${stages}</div>
+      <button class="btn big" data-act="actgo">RUSZAMY 🤘</button>
+    </div></div>`,'endscreen actintro');
+  overlayEl.style.backgroundImage=`url('assets/bg-${st.bg}.webp')`;
 }
 function chooseNode(k){ const n=stageChoices(S.si)[k]; S.choice=n.type; audio.play('select');
   if(n.type==='rest'){ hideOverlay(); return showBackstage(); }
@@ -3062,6 +3112,7 @@ overlayEl.addEventListener('click',e=>{
   else if(a==='menu') showMenu();
   else if(a==='node') chooseNode(+t.dataset.k);
   else if(['buycard','buyrelic','pawn','pawnback','pawncard','shopout'].includes(a)) shopAct(a,t);
+  else if(a==='actgo'){ audio.play('select'); showTourMap(); }
   else if(a==='stagefight'){ audio.play('select'); startStageFight(); }
   else if(a==='pick'){ audio.play('cardPick'); S.deck.push(makeCard(t.dataset.id)); hideOverlay(); afterReward(); }
   else if(a==='skip'){ S.maxHp+=6; S.hp+=6; hideOverlay(); afterReward(); }
