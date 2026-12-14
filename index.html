@@ -717,7 +717,7 @@ html:fullscreen,html:-webkit-full-screen{background:#000}
 @keyframes tgtBob{to{transform:translateY(3px)}}
 
 .fp-int{display:flex;justify-content:center;gap:3px;margin-bottom:3px;min-height:24px}
-.fpi[data-foe]{pointer-events:auto;cursor:pointer}.fpi[data-foe]:active{transform:scale(.92)}
+.fpi[data-foe]{pointer-events:auto;cursor:pointer;position:relative}.fpi[data-foe]::after{content:'';position:absolute;inset:-8px -4px}.fpi[data-foe]:active{transform:scale(.92)}
 #relicTip.intent-tip{border-color:#d0142c}#relicTip.intent-tip::before{border-bottom-color:#d0142c}
 #relicTip.intent-tip b{display:flex;align-items:center;gap:5px;color:#ffcf5a}#relicTip.intent-tip b img{width:22px;height:22px;object-fit:contain;flex:none}
 .fpi{display:inline-flex;align-items:center;gap:1px;background:rgba(0,0,0,.62);border:1px solid #000;border-radius:12px;padding:1px 5px 1px 1px;font:700 12px/1 var(--ui);color:#fff;text-shadow:0 0 3px #000}
@@ -1898,8 +1898,19 @@ function showIntentTip(badge){
   tip.classList.add('intent-tip'); tip.classList.remove('show'); void tip.offsetWidth; tip.classList.add('show');
   clearTimeout(tipTimer); tipTimer=setTimeout(()=>tip.classList.remove('show'),4500);
 }
+/* ikona zamiaru jest mała – palec trafiający obok (do 18 px) też ją łapie, nawet jeśli pod spodem jest postać */
+let intentTapAt=0;
+function intentBadgeNear(e){
+  const hit=e.target.closest&&e.target.closest('.fpi[data-foe]'); if(hit) return hit;
+  if(overlayEl.classList.contains('show')||!e.target.closest||!e.target.closest('#scene')) return null;
+  let best=null,bd=1e9; const P=18;
+  document.querySelectorAll('.fpi[data-foe]').forEach(b=>{ const r=b.getBoundingClientRect(); if(!r.width) return;
+    const dx=Math.max(r.left-e.clientX,0,e.clientX-r.right),dy=Math.max(r.top-e.clientY,0,e.clientY-r.bottom),d=Math.hypot(dx,dy);
+    if(d<=P&&d<bd){ bd=d; best=b; } });
+  return best;
+}
 document.addEventListener('pointerdown',e=>{
-  const ib=e.target.closest('.fpi[data-foe]'); if(ib){ e.stopPropagation(); showIntentTip(ib); audio.play('select'); return; }
+  const ib=intentBadgeNear(e); if(ib){ e.stopPropagation(); intentTapAt=performance.now(); showIntentTip(ib); audio.play('select'); return; }
   $('relicTip').classList.remove('intent-tip'); $('relicTip').style.removeProperty('--ax');
   const pb=e.target.closest('.chip.passive'); if(pb){ e.stopPropagation(); showPassiveTip(pb); return; }
   const btn=e.target.closest('.relic');
@@ -3172,7 +3183,7 @@ handEl.addEventListener('pointerup',e=>endDrag(false,e));
 handEl.addEventListener('pointercancel',()=>endDrag(true));
 
 sceneEl.addEventListener('click',e=>{
-  if(e.target.closest('.fpi')) return; // stuknięcie w ikonę zamiaru tylko pokazuje dymek
+  if(e.target.closest('.fpi')||performance.now()-intentTapAt<700) return; // stuknięcie w ikonę zamiaru tylko pokazuje dymek
   if(e.target.closest('#muteBtn')) return;
   const fe=e.target.closest('.foe'),f=fe&&S&&S.foes.find(q=>q.el===fe);
   if(f&&f.hp>0&&!f.dead&&S.foes.length>1&&!S.over) setTarget(f,!!S.selected);
