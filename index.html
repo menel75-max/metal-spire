@@ -72,8 +72,8 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .fighter{position:absolute;bottom:22%;height:58%;z-index:5}
 .fighter svg{height:100%;width:auto;display:block;overflow:visible}
 #hero{left:5%;aspect-ratio:100/165;animation:bob 2.2s ease-in-out infinite}
-#enemy{right:4%;aspect-ratio:100/165}
-#enemy.big{height:66%}
+.foe{right:4%;aspect-ratio:100/165}
+.foe.big{height:66%}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .hair{transform-box:fill-box;transform-origin:50% 0;animation:hair 1.1s ease-in-out infinite alternate}
 @keyframes hair{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
@@ -246,8 +246,8 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 #scene.boss #bgTint{background:linear-gradient(rgba(120,0,0,.3),rgba(60,0,0,.25) 50%,rgba(0,0,0,.65))}
 .fighter.sprite{aspect-ratio:auto;width:auto}
 #hero.sprite{height:62%;bottom:17%;left:1%}
-#enemy.sprite{height:55%;bottom:18%;right:1%}
-#enemy.sprite.big{height:58%}
+.foe.sprite{height:55%;bottom:18%;right:1%}
+.foe.sprite.big{height:58%}
 .sp-wrap{height:100%;display:flex;align-items:flex-end}
 .sp-wrap img{height:100%;width:auto;max-width:min(54vw,260px);object-fit:contain;object-position:bottom;display:block;filter:drop-shadow(0 6px 6px rgba(0,0,0,.7))}
 .sp-wrap img.chroma{filter:url(#chroma) drop-shadow(0 6px 6px rgba(0,0,0,.7))}
@@ -566,70 +566,70 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .unit-ui{z-index:9}
 /* ================= ANIMACJE POTWORÓW ================= */
 /* --- spoczynek --- */
-#enemy[data-kind=marionette]>.sp-wrap{transform-origin:50% 0;animation:marIdle 3.2s infinite}
+.foe[data-kind=marionette]>.sp-wrap{transform-origin:50% 0;animation:marIdle 3.2s infinite}
 @keyframes marIdle{0%{transform:rotate(-4deg)}18%{transform:rotate(3deg) translateY(-3px)}22%{transform:rotate(3deg) translateY(-3px)}26%{transform:rotate(-1deg) translateY(2px)}50%{transform:rotate(4deg)}62%{transform:rotate(4deg) translateY(-6px)}64%{transform:rotate(1deg) translateY(1px)}100%{transform:rotate(-4deg)}}
-#enemy[data-kind=shadow]>.sp-wrap{animation:shIdle 3.4s ease-in-out infinite}
+.foe[data-kind=shadow]>.sp-wrap{animation:shIdle 3.4s ease-in-out infinite}
 @keyframes shIdle{0%,100%{transform:translateY(0) skewX(0);opacity:.94;filter:drop-shadow(0 0 6px rgba(255,90,0,.35))}50%{transform:translateY(-10px) skewX(-2deg);opacity:.82;filter:drop-shadow(0 0 16px rgba(255,120,0,.7))}}
-#enemy[data-kind=demon]>.sp-wrap{transform-origin:50% 100%;animation:dmIdle 2.4s ease-in-out infinite}
+.foe[data-kind=demon]>.sp-wrap{transform-origin:50% 100%;animation:dmIdle 2.4s ease-in-out infinite}
 @keyframes dmIdle{0%,100%{transform:scale(1);filter:drop-shadow(0 0 6px rgba(255,80,0,.4))}50%{transform:scale(1.035,1.02);filter:drop-shadow(0 0 16px rgba(255,80,0,.75))}}
-#enemy[data-kind=kolos]>.sp-wrap{transform-origin:50% 100%;animation:kolIdle 1.1s steps(1,end) infinite}
+.foe[data-kind=kolos]>.sp-wrap{transform-origin:50% 100%;animation:kolIdle 1.1s steps(1,end) infinite}
 @keyframes kolIdle{0%{transform:translateY(0)}25%{transform:translateY(3px) scaleY(.985)}50%{transform:translateY(0)}75%{transform:translateY(-2px) scaleY(1.01)}}
-#enemy[data-kind=beast]>.sp-wrap{transform-origin:50% 100%;animation:bsIdle 1.6s ease-in-out infinite}
+.foe[data-kind=beast]>.sp-wrap{transform-origin:50% 100%;animation:bsIdle 1.6s ease-in-out infinite}
 @keyframes bsIdle{0%,100%{transform:scale(1,1)}20%{transform:scale(1.02,.97) translateX(-2px)}24%{transform:scale(1.02,.97) translateX(2px)}28%{transform:scale(1.02,.97) translateX(-1px)}60%{transform:scale(.99,1.02)}}
-#enemy.frenzy>.sp-wrap{animation-duration:.8s!important;filter:drop-shadow(0 0 10px rgba(255,0,0,.8)) saturate(1.4)}
+.foe.frenzy>.sp-wrap{animation-duration:.8s!important;filter:drop-shadow(0 0 10px rgba(255,0,0,.8)) saturate(1.4)}
 /* --- niskie HP wroga --- */
-#enemy.elow>.sp-wrap{filter:brightness(.85) drop-shadow(0 0 8px rgba(255,0,0,.5))}
-#enemy.elow{animation:eWobble 2.2s ease-in-out infinite}
+.foe.elow>.sp-wrap{filter:brightness(.85) drop-shadow(0 0 8px rgba(255,0,0,.5))}
+.foe.elow{animation:eWobble 2.2s ease-in-out infinite}
 @keyframes eWobble{0%,100%{transform:rotate(0)}50%{transform:rotate(2deg) translateX(3px)}}
 /* --- zapowiedź karty --- */
-#enemy.tell>*{animation:eTell .3s ease-out!important}
+.foe.tell>*{animation:eTell .3s ease-out!important}
 @keyframes eTell{40%{transform:scale(1.07) translateY(-6px);filter:brightness(1.5)}}
 /* --- ataki --- */
-#enemy[data-kind=marionette].lunge-l>*{animation:marAtk .4s cubic-bezier(.2,1.4,.4,1)!important}
+.foe[data-kind=marionette].lunge-l>*{animation:marAtk .4s cubic-bezier(.2,1.4,.4,1)!important}
 @keyframes marAtk{0%{transform:none}20%{transform:translateY(-30px) rotate(-10deg)}45%{transform:translate(-60px,6px) rotate(12deg)}70%{transform:translate(-20px,-6px) rotate(-6deg)}100%{transform:none}}
-#enemy[data-kind=shadow].lunge-l>*{animation:shAtk .45s ease-in-out!important}
+.foe[data-kind=shadow].lunge-l>*{animation:shAtk .45s ease-in-out!important}
 @keyframes shAtk{0%{opacity:1;transform:none}25%{opacity:0;transform:scale(.8)}50%{opacity:1;transform:translateX(-90px) scale(1.12)}75%{opacity:.4;transform:translateX(-40px)}100%{opacity:1;transform:none}}
-#enemy[data-kind=demon].lunge-l>*{animation:dmAtk .5s cubic-bezier(.3,.7,.3,1)!important}
+.foe[data-kind=demon].lunge-l>*{animation:dmAtk .5s cubic-bezier(.3,.7,.3,1)!important}
 @keyframes dmAtk{0%{transform:none}30%{transform:translateX(16px) rotate(6deg) scale(1.05)}60%{transform:translateX(-50px) rotate(-10deg) scale(1.1)}100%{transform:none}}
-#enemy[data-kind=kolos].lunge-l>*{animation:kolAtk .55s cubic-bezier(.5,0,.3,1)!important}
+.foe[data-kind=kolos].lunge-l>*{animation:kolAtk .55s cubic-bezier(.5,0,.3,1)!important}
 @keyframes kolAtk{0%{transform:none}35%{transform:translateX(26px) scale(.97)}55%{transform:translateX(-80px) scale(1.06)}75%{transform:translateX(-70px)}100%{transform:none}}
-#enemy[data-kind=beast].lunge-l>*{animation:bsAtk .45s cubic-bezier(.2,.9,.3,1)!important}
+.foe[data-kind=beast].lunge-l>*{animation:bsAtk .45s cubic-bezier(.2,.9,.3,1)!important}
 @keyframes bsAtk{0%{transform:none}20%{transform:translateY(8px) scale(1.05,.92)}50%{transform:translate(-95px,-40px) rotate(-14deg)}75%{transform:translate(-60px,4px) rotate(6deg)}100%{transform:none}}
 /* --- trafienia --- */
-#enemy[data-kind=marionette].hit>*{animation:marHit .5s!important}
+.foe[data-kind=marionette].hit>*{animation:marHit .5s!important}
 @keyframes marHit{0%{filter:brightness(2.5)}25%{transform:rotate(14deg) translateX(10px)}50%{transform:rotate(-10deg)}75%{transform:rotate(5deg)}100%{transform:none;filter:none}}
-#enemy[data-kind=shadow].hit>*{animation:shHit .45s!important}
+.foe[data-kind=shadow].hit>*{animation:shHit .45s!important}
 @keyframes shHit{0%{opacity:1}30%{opacity:.25;filter:blur(4px);transform:translateX(12px) scaleX(1.15)}100%{opacity:1;filter:none;transform:none}}
-#enemy[data-kind=demon].hit>*{animation:dmHit .3s!important}
+.foe[data-kind=demon].hit>*{animation:dmHit .3s!important}
 @keyframes dmHit{0%{filter:brightness(2.2) sepia(1) saturate(4)}50%{transform:translateX(4px)}100%{filter:none;transform:none}}
-#enemy[data-kind=kolos].hit>*{animation:kolHit .3s!important}
+.foe[data-kind=kolos].hit>*{animation:kolHit .3s!important}
 @keyframes kolHit{0%{filter:brightness(2.4) saturate(0)}35%{transform:translateX(6px) skewX(-2deg)}70%{transform:translateX(-3px)}100%{filter:none;transform:none}}
-#enemy[data-kind=beast].hit>*{animation:bsHit .5s!important}
+.foe[data-kind=beast].hit>*{animation:bsHit .5s!important}
 @keyframes bsHit{0%{filter:brightness(2.4)}30%{transform:translateX(26px) rotate(6deg) scale(.96)}65%{transform:translateX(-12px) rotate(-3deg) scale(1.04)}100%{transform:none;filter:none}}
 /* --- wycie Bestii --- */
-#enemy.howl>*{animation:bsHowl .9s ease-out!important}
+.foe.howl>*{animation:bsHowl .9s ease-out!important}
 @keyframes bsHowl{0%{transform:none}30%{transform:translateY(-10px) rotate(-6deg) scale(1.06);filter:drop-shadow(0 0 22px #dfe9ff) brightness(1.3)}100%{transform:none}}
 /* --- wejścia --- */
-#enemy[data-kind=marionette].enter{animation:enMar 1s cubic-bezier(.3,1.4,.5,1)}
+.foe[data-kind=marionette].enter{animation:enMar 1s cubic-bezier(.3,1.4,.5,1)}
 @keyframes enMar{0%{transform:translateY(-120%);opacity:0}60%{transform:translateY(6%);opacity:1}80%{transform:translateY(-3%)}100%{transform:none}}
-#enemy[data-kind=shadow].enter{animation:enSh 1.1s ease-out}
+.foe[data-kind=shadow].enter{animation:enSh 1.1s ease-out}
 @keyframes enSh{0%{opacity:0;filter:blur(14px);transform:scale(1.3)}100%{opacity:1;filter:none;transform:none}}
-#enemy[data-kind=demon].enter{animation:enDm 1s cubic-bezier(.2,.9,.3,1.15)}
+.foe[data-kind=demon].enter{animation:enDm 1s cubic-bezier(.2,.9,.3,1.15)}
 @keyframes enDm{0%{transform:translateY(60%) scaleY(.2);opacity:0;filter:brightness(3) sepia(1) saturate(5)}70%{opacity:1;transform:translateY(-4%) scaleY(1.06)}100%{transform:none;filter:none}}
-#enemy[data-kind=kolos].enter{animation:enKol 1.1s cubic-bezier(.3,.6,.3,1)}
+.foe[data-kind=kolos].enter{animation:enKol 1.1s cubic-bezier(.3,.6,.3,1)}
 @keyframes enKol{0%{transform:translateX(120%)}75%{transform:translateX(-6%)}88%{transform:translateX(2%)}100%{transform:none}}
-#enemy[data-kind=beast].enter{animation:enBs .9s cubic-bezier(.2,.9,.3,1.2)}
+.foe[data-kind=beast].enter{animation:enBs .9s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes enBs{0%{transform:translate(80%,-60%) rotate(20deg);opacity:0}60%{transform:translate(-4%,4%) rotate(-4deg);opacity:1}100%{transform:none}}
 /* --- śmierci --- */
-#enemy[data-kind=marionette].dying{animation:dieMar 1.2s forwards}
+.foe[data-kind=marionette].dying{animation:dieMar 1.2s forwards}
 @keyframes dieMar{0%{transform:none}20%{transform:translateY(-4%) rotate(-6deg)}100%{transform:translateY(30%) rotate(24deg) scaleY(.6);opacity:0;filter:grayscale(1)}}
-#enemy[data-kind=shadow].dying{animation:dieSh 1.4s forwards}
+.foe[data-kind=shadow].dying{animation:dieSh 1.4s forwards}
 @keyframes dieSh{0%{opacity:1}100%{opacity:0;filter:blur(18px);transform:scale(1.4) translateY(-10%)}}
-#enemy[data-kind=demon].dying{animation:dieDm 1.4s forwards}
+.foe[data-kind=demon].dying{animation:dieDm 1.4s forwards}
 @keyframes dieDm{0%{filter:none}45%{filter:brightness(1.6) sepia(1) saturate(6) hue-rotate(-20deg) drop-shadow(0 0 20px #ff5a00);transform:scale(1.04)}60%{transform:scale(1.08) translateX(3px)}65%{transform:scale(1.08) translateX(-3px)}100%{transform:scale(1.4);opacity:0;filter:brightness(4) sepia(1) saturate(6)}}
-#enemy[data-kind=kolos].dying{animation:dieKol 1.4s forwards}
+.foe[data-kind=kolos].dying{animation:dieKol 1.4s forwards}
 @keyframes dieKol{0%,10%,20%,30%{transform:translateX(0)}5%,15%,25%{transform:translateX(-5px) rotate(-1deg)}50%{transform:rotate(-3deg);filter:brightness(1.4)}100%{transform:translateY(20%) rotate(-12deg);opacity:0;filter:grayscale(1) brightness(.4)}}
-#enemy[data-kind=beast].dying{animation:dieBs 1.4s forwards}
+.foe[data-kind=beast].dying{animation:dieBs 1.4s forwards}
 @keyframes dieBs{0%{transform:none}15%{transform:rotate(-8deg) translateY(-4%)}30%{transform:rotate(8deg)}45%{transform:rotate(-5deg)}100%{transform:translateY(25%) rotate(80deg) scale(.8);opacity:0;filter:grayscale(.6) brightness(.5)}}
 #scene.redtint #bgTint{background:rgba(160,0,0,.45)!important;transition:none}
 /* --- cząsteczki --- */
@@ -676,6 +676,20 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .fs-btn:active{transform:scale(.9)}
 .menu-fs{position:absolute;z-index:5;top:calc(env(safe-area-inset-top) + 8px);right:60px}
 html:fullscreen,html:-webkit-full-screen{background:#000}
+/* ---------- WALKA GRUPOWA ---------- */
+.foe-plate{display:none;position:absolute;left:50%;bottom:calc(100% + 4px);width:86px;margin-left:-43px;z-index:3;pointer-events:none;font-family:var(--ui)}
+#scene.multi .foe-plate{display:block}
+.fp-bar{position:relative;height:11px;border:1px solid #000;border-radius:6px;background:#2a0b0e;overflow:hidden;box-shadow:0 1px 3px #000}
+.fp-fill{position:absolute;inset:0 auto 0 0;background:linear-gradient(#ff4d5e,#b3121f);transition:width .3s}
+.fp-bar.blocked{border-color:#3fa9f5;box-shadow:0 0 5px #3fa9f5}
+.fp-txt{position:absolute;inset:0;font-size:8.5px;line-height:11px;text-align:center;color:#fff;font-weight:700;text-shadow:0 0 2px #000,0 0 2px #000}
+.fp-st{display:flex;justify-content:center;gap:2px;margin-top:2px;font-size:9px;line-height:1;color:#fff;text-shadow:0 0 3px #000;white-space:nowrap}
+.fp-st span{background:rgba(0,0,0,.55);border-radius:4px;padding:1px 3px}
+#scene.multi .foe{cursor:pointer}
+#scene.multi .foe.target>.sp-wrap,#scene.multi .foe.target>svg{filter:drop-shadow(0 0 6px #ff2a3a) drop-shadow(0 0 2px #fff)}
+#scene.multi .foe.target .foe-plate::before{content:'▼';position:absolute;left:0;right:0;top:-15px;text-align:center;color:#ff3b4b;font-size:13px;text-shadow:0 0 4px #000;animation:tgtBob .8s ease-in-out infinite alternate}
+@keyframes tgtBob{to{transform:translateY(3px)}}
+.foe.dead{pointer-events:none}
 </style>
 </head>
 <body>
@@ -742,7 +756,7 @@ html:fullscreen,html:-webkit-full-screen{background:#000}
     <div id="lightning"></div>
     <div id="topbar"><div class="tb-left"><div id="waveLabel">ETAP 1/3<small>Cmentarz w deszczu</small></div><div id="relicBar"></div></div><div class="tb-right"><button id="fsBtn" class="fs-btn" aria-label="Pełny ekran">⛶</button><button id="muteBtn" aria-label="Wycisz / Graj">🔊</button></div></div>
     <div class="fighter" id="hero"></div>
-    <div class="fighter" id="enemy"></div>
+    <div class="fighter foe" id="foe0"></div>
     <div id="crowd"><div class="crowd-l back"></div><div class="crowd-l mid"></div><div class="crowd-l front"></div></div>
     <div class="intent" id="intent"></div>
     <div class="unit-ui" id="heroUI">
@@ -1501,8 +1515,8 @@ Object.assign(CARDS,{
     desc:u=>`Zyskujesz <b>+${V('rytm',u)}</b> Decybele teraz, ale w następnej turze masz o <b>1</b> mniej. <b>Wyczerpanie</b>.`,
     async play(u){ gainEnergy(V('rytm',u)); S.energyDebt=(S.energyDebt||0)+1; }},
   fala:{name:'Fala Uderzeniowa',arch:'drums',cost:2,type:'attack',v:[14,18],
-    desc:u=>`Zdejmuje cały Pancerz wroga, potem zadaje ${pd(V('fala',u))} obr.`,
-    async play(u){ if(S.enemy.block){ floatText(enemyEl,'PANCERZ ZDARTY','info'); S.enemy.block=0; renderStatus(); } await hitEnemy(V('fala',u)); }},
+    desc:u=>`Zdejmuje cały Pancerz <b>wszystkim wrogom</b>, potem zadaje każdemu ${pd(V('fala',u))} obr.`,
+    async play(u){ let k=0; await forEachFoe(async e=>{ if(e.block){ floatText(enemyEl,'PANCERZ ZDARTY','info'); e.block=0; renderStatus(); } await hitEnemy(V('fala',u),{noFx:k>0,silent:k++>0}); }); }},
   // --- Ciężki Metal i Łańcuchy ---
   lancuch:{name:'Szarpanie Łańcuchem',arch:'chains',cost:1,type:'attack',v:[9,12],
     desc:u=>`Zadaje ${pd(V('lancuch',u))} obr. Przyciąga do ręki <b>1</b> kartę Ataku z talii.`,
@@ -1592,8 +1606,8 @@ Object.assign(CARDS,{
       if(c&&S.hand.length<10){ const k=makeCard(c.id,isUp(c)); S.exhaustOnce[k.uid]=true; S.hand.push(k); syncHand(); floatText(heroEl,'📋 KOPIA: '+CARDS[c.id].name,'info'); } }},
   // --- Żelazna Pięść i Pirotechnika ---
   piro:{name:'Pirotechnika Sceniczna',arch:'pyro',cost:2,type:'attack',v:[18,24],
-    desc:u=>`Zadaje ${pd(V('piro',u))} obr. wrogowi i <b>4</b> obr. Tobie.`,
-    async play(u){ await hitEnemy(V('piro',u)); S.hp=Math.max(1,S.hp-4); floatText(heroEl,'🎆 -4 HP','dmg'); anim(heroEl,'hit'); renderStatus(); }},
+    desc:u=>`Zadaje ${pd(V('piro',u))} obr. <b>wszystkim wrogom</b> i <b>4</b> obr. Tobie.`,
+    async play(u){ await hitAll(V('piro',u)); S.hp=Math.max(1,S.hp-4); floatText(heroEl,'🎆 -4 HP','dmg'); anim(heroEl,'hit'); renderStatus(); }},
   piesc:{name:'Żelazna Pięść',arch:'pyro',cost:1,type:'attack',v:[11,15],
     desc:u=>`Zadaje ${pd(V('piesc',u))} obr. <b>Ignoruje Pancerz</b> wroga.`,
     async play(u){ await hitEnemy(V('piesc',u),{pierce:true}); }},
@@ -1659,8 +1673,8 @@ Object.assign(CARDS,{
     desc:u=>`Zadaje ${pd(V('lokcie',u))} obr. Tracisz <b>1</b> HP. Dobierz <b>1</b> kartę.`,
     async play(u){ await hitEnemy(V('lokcie',u)); S.hp=Math.max(1,S.hp-1); floatText(heroEl,'-1 HP','dmg'); renderStatus(); await drawCards(1); }},
   circlepit:{name:'Circle Pit',arch:'mosh',cost:2,type:'attack',v:[6,8],
-    desc:u=>`Zadaje ${pd(V('circlepit',u))} obr. <b>3 razy</b>. Tracisz <b>3</b> HP.`,
-    async play(u){ for(let k=0;k<3&&S.enemy.hp>0;k++){ await hitEnemy(V('circlepit',u),{silent:k>0}); await sleep(60); } S.hp=Math.max(1,S.hp-3); floatText(heroEl,'-3 HP','dmg'); renderStatus(); }},
+    desc:u=>`Zadaje ${pd(V('circlepit',u))} obr. <b>3 razy</b> losowym wrogom. Tracisz <b>3</b> HP.`,
+    async play(u){ for(let k=0;k<3&&anyAlive();k++){ await hitRandom(V('circlepit',u),{silent:k>0}); await sleep(60); } S.hp=Math.max(1,S.hp-3); floatText(heroEl,'-3 HP','dmg'); renderStatus(); }},
   // --- Ściana Wzmacniaczy ---
   kolumna:{name:'Kolumna Basowa',arch:'def',cost:1,type:'skill',v:[8,11],
     desc:u=>`Daje <b>${V('kolumna',u)}</b> Pancerza. Jeśli miałeś już Pancerz, dobierz <b>1</b> kartę.`,
@@ -1820,18 +1834,50 @@ const PASSIVES={
    ⚙️ STAN GRY
    ===================================================================== */
 const $=id=>document.getElementById(id);
-const gameEl=$('game'),sceneEl=$('scene'),heroEl=$('hero'),enemyEl=$('enemy'),handEl=$('hand'),energyEl=$('energy'),overlayEl=$('overlay');
+const gameEl=$('game'),sceneEl=$('scene'),heroEl=$('hero'),handEl=$('hand'),energyEl=$('energy'),overlayEl=$('overlay');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms*(window.GAME_SPEED||1)));
 const shuffle=a=>{ for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+let enemyEl=$('foe0');   // element AKTUALNEGO wroga (cel gracza albo wróg, który właśnie gra)
 let uidC=0; const makeCard=(id,up=false)=>({uid:++uidC,id,up});
 const cardEls=new Map();
 let S;
 
 function newState(){
   S={hp:75,maxHp:75,armor:0,energy:3,maxEnergy:3,weak:0,gig:0,gigMax:4,
-     deck:[],draw:[],hand:[],discard:[],exhaust:[],wave:0,enemy:null,busy:true,selected:null,turns:0,dealt:0,played:0,over:false,relics:[],bturn:0};
+     deck:[],draw:[],hand:[],discard:[],exhaust:[],wave:0,foes:[],tgt:0,cur:0,busy:true,selected:null,turns:0,dealt:0,played:0,over:false,relics:[],bturn:0};
   ['statyw','statyw','statyw','statyw','slizg','slizg','slizg','slizg','kabel','wall','butelka','gig'].forEach(id=>S.deck.push(makeCard(id)));
+  /* S.enemy = aktualny wróg: w turze gracza jego cel (S.tgt), w turze wrogów ten, który właśnie gra (S.cur) */
+  Object.defineProperty(S,'enemy',{get(){ return this.foes[this.cur]||null; },set(v){ this.foes=v?[v]:[]; this.tgt=this.cur=0; },enumerable:true,configurable:true});
 }
+/* ---------- WALKA GRUPOWA: pomocnicze ---------- */
+const aliveFoes=()=>S.foes.filter(f=>f.hp>0&&!f.dead);
+const anyAlive=()=>S.foes.some(f=>f.hp>0);
+function useFoe(f){ const i=S.foes.indexOf(f); if(i<0) return; S.cur=i; if(f.el) enemyEl=f.el; }
+function setTarget(f,quiet){
+  if(!f||f.hp<=0||f.dead) return; S.tgt=S.foes.indexOf(f); useFoe(f);
+  S.foes.forEach(x=>x.el&&x.el.classList.toggle('target',x===f));
+  $('enemyName').textContent=(S.foes.length>1?'🎯 ':'')+f.def.name+(f.def.boss?' 👑':' 💀');
+  if(!quiet) audio.play('select'); renderStatus();
+}
+function retarget(){ const t=S.foes[S.tgt]; if(t&&t.hp>0&&!t.dead) return useFoe(t); const a=aliveFoes()[0]; if(a) setTarget(a,true); }
+/* Ten sam efekt po kolei na każdym żywym wrogu (karty obszarowe), potem powrót do celu */
+async function forEachFoe(fn){ for(const f of aliveFoes()){ useFoe(f); await fn(f); } retarget(); }
+async function hitAll(base,opt={}){ let k=0,sum=0; await forEachFoe(async()=>{ sum+=await hitEnemy(base,{...opt,noFx:k>0||opt.noFx,silent:k++>0||opt.silent}); }); return sum; }
+async function hitRandom(base,opt={}){ const a=aliveFoes(); if(!a.length) return 0; useFoe(a[Math.random()*a.length|0]); const d=await hitEnemy(base,opt); retarget(); return d; }
+function foeAt(x,y){ for(const el of document.elementsFromPoint(x,y)){ const fe=el.closest&&el.closest('.foe'); if(fe){ const f=S.foes.find(q=>q.el===fe); if(f&&f.hp>0&&!f.dead) return f; } } return null; }
+/* Rozstawienie 1–3 wrogów po prawej stronie sceny (procenty sceny); wyżej stojący są dalej (niższy z-index) */
+const FOE_SLOTS={2:[{r:0,b:17,h:45},{r:30,b:26,h:39}],3:[{r:0,b:16,h:38},{r:21,b:28,h:32},{r:38,b:15,h:33}]};
+function makeFoeEl(i){ const el=document.createElement('div'); el.className='fighter foe'; el.id='foe'+i; sceneEl.insertBefore(el,$('crowd')); return el; }
+function layoutFoes(){ const n=S.foes.length,sl=FOE_SLOTS[n]; sceneEl.classList.toggle('multi',n>1);
+  S.foes.forEach((f,i)=>{ const st=f.el.style; if(!sl){ st.right=st.bottom=st.height=st.zIndex=''; return; }
+    const q=sl[i]||sl[sl.length-1]; st.right=q.r+'%'; st.bottom=q.b+'%'; st.height=(q.h+(f.def.big?5:0))+'%'; st.zIndex=String(8-Math.round(q.b/5)); }); }
+function renderPlates(){ if(S.foes.length<2) return;
+  S.foes.forEach(f=>{ const pl=f.el&&f.el.querySelector('.foe-plate'); if(!pl) return;
+    pl.querySelector('.fp-fill').style.width=Math.max(0,f.hp/f.maxHp*100)+'%';
+    pl.querySelector('.fp-txt').textContent=(f.block?'🛡'+f.block+' · ':'')+f.hp+'/'+f.maxHp;
+    pl.querySelector('.fp-bar').classList.toggle('blocked',f.block>0);
+    pl.querySelector('.fp-st').innerHTML=(f.stun?'<span>💫</span>':'')+(f.vuln?`<span>🎯${f.vuln}</span>`:'')+(f.weak?`<span>😵${f.weak}</span>`:'')+(f.poison?`<span>🪰${f.poison}</span>`:'')+(f.str?`<span>💪${f.str}</span>`:'');
+    f.el.classList.toggle('elow',f.hp>0&&f.hp<=f.maxHp*.25); }); }
 const calcPlayerDmg=v=>{ const e=S.enemy; return Math.floor(v*(S.weak>0?.75:1)*(e&&e.vuln>0?1.5:1)); };
 const calcEnemyDmg=v=>Math.max(0,Math.floor((v+S.enemy.str)*(S.enemy.weak>0?.75:1)*(S.vulnP>0?1.5:1)));
 function pd(n){ const v=calcPlayerDmg(n+(S&&S._db||0)); return `<b class="${v<n?'down':v>n?'up':''}">${v}</b>`; }
@@ -1842,11 +1888,12 @@ function setHeroSprite(){
   else { heroEl.className='fighter'; heroEl.innerHTML=HERO_SVG; }
 }
 const ENEMY_KINDS=['marionette','shadow','demon','kolos','beast'];
-function setEnemySprite(def){
-  const spr=Assets.enemies[def.frame]; stopEmitter();
-  if(spr){ enemyEl.className='fighter sprite'+(def.big?' big':''); enemyEl.innerHTML=`<div class="sp-wrap idle${def.frame}">${spr}</div>`; }
-  else { enemyEl.className='fighter'+(def.big?' big':''); enemyEl.innerHTML=ENEMY_SVGS[def.svg]; }
-  enemyEl.dataset.kind=ENEMY_KINDS[def.frame]||'demon'; startEmitter(enemyEl.dataset.kind);
+function setEnemySprite(def,el=enemyEl,emit=true){
+  const spr=Assets.enemies[def.frame]; if(emit) stopEmitter();
+  const plate='<div class="foe-plate"><div class="fp-bar"><div class="fp-fill"></div><span class="fp-txt"></span></div><div class="fp-st"></div></div>';
+  if(spr){ el.className='fighter foe sprite'+(def.big?' big':''); el.innerHTML=`<div class="sp-wrap idle${def.frame}">${spr}</div>`+plate; }
+  else { el.className='fighter foe'+(def.big?' big':''); el.innerHTML=ENEMY_SVGS[def.svg]+plate; }
+  el.dataset.kind=ENEMY_KINDS[def.frame]||'demon'; if(emit) startEmitter(el.dataset.kind,el);
 }
 /* ================= ANIMACJE POTWORÓW ================= */
 const ekind=()=>enemyEl.dataset.kind;
@@ -1857,15 +1904,17 @@ function sparksAt(x,y,n,cls='spark',spread=80){ for(let k=0;k<n;k++){ const a=Ma
   pt(cls,x,y,1200,{'--dx':Math.cos(a)*d+'px','--dy':Math.sin(a)*d+'px'}); } }
 let emitTimer=null,emitTick=0;
 function stopEmitter(){ clearInterval(emitTimer); emitTimer=null; }
-function startEmitter(kind){ stopEmitter(); emitTick=0;
-  emitTimer=setInterval(()=>{ if(document.hidden||!S||!S.enemy||S.enemy.hp<=0||enemyEl.classList.contains('dying')) return; emitTick++;
-    const low=S.enemy.hp<=S.enemy.maxHp*.25;
+function startEmitter(kind,el=enemyEl){ stopEmitter(); emitTick=0;
+  emitTimer=setInterval(()=>{ const f=S&&S.foes.find(q=>q.el===el)||(S&&S.foes.length===1?S.foes[0]:null);
+    if(document.hidden||!f||f.hp<=0||el.classList.contains('dying')) return; emitTick++;
+    const low=f.hp<=f.maxHp*.25,prevEl=enemyEl; enemyEl=el; try{
     if(kind==='demon'){ const p=ePoint(.25+Math.random()*.5,.35+Math.random()*.4); pt('ember',p.x,p.y,1600,{'--dx':(Math.random()-.5)*30+'px'}); }
     if(kind==='kolos'&&emitTick%2===0){ const p=ePoint(.3+Math.random()*.35,.02); pt('smoke',p.x,p.y,2200,{'--dx':(Math.random()*30+10)+'px'}); }
     if(kind==='shadow'){ const p=ePoint(.2+Math.random()*.6,.4+Math.random()*.55); pt('wisp',p.x,p.y,1500,{'--dx':(Math.random()-.5)*40+'px'}); }
     if(kind==='beast'&&emitTick%9===0){ const p=ePoint(.38,.2); pt('breath',p.x,p.y,1800); }
     if(kind==='marionette'&&emitTick%7===0){ const p=ePoint(.2+Math.random()*.6,.05); pt('glint purple',p.x,p.y,900); }
     if(low&&emitTick%2===0){ const p=ePoint(.3+Math.random()*.4,.3+Math.random()*.5); if(kind==='shadow'||kind==='beast') pt('wisp',p.x,p.y,1300,{'--dx':(Math.random()-.5)*30+'px'}); else sparksAt(p.x,p.y,2,'spark',30); }
+    } finally { enemyEl=prevEl; }
   },220);
 }
 /* Zapowiedź zagrania karty */
@@ -1933,6 +1982,7 @@ function renderStatus(){
     $('enemyStatus').innerHTML=(e.def.passive?`<button class="chip passive" data-passive="${e.def.passive}">${PASSIVES[e.def.passive].ic} ${PASSIVES[e.def.passive].name}</button>`:'')+`<span class="chip een">🔊 ${enemyEnergy(e)} dB</span>`+(e.stun?`<span class="chip stun">💫 Ogłuszony</span>`:'')+(e.vuln?`<span class="chip vuln">🎯 Podatność ${e.vuln}</span>`:'')+(e.str?`<span class="chip str">💪 Siła ${e.str}</span>`:'')+(e.poison?`<span class="chip poison">🪰 Zatrucie ${e.poison}</span>`:'')+(e.weak?`<span class="chip weak">😵 Osłabienie ${e.weak}</span>`:'')+(e.doubleNext?`<span class="chip vuln">🌕 Atak ×2</span>`:'');
     renderIntent();
   }
+  renderPlates();
   $('enCur').textContent=S.energy; $('enMax').textContent=S.maxEnergy;
   energyEl.classList.toggle('empty',S.energy<=0);
   $('gigFill').style.width=(S.gig/S.gigMax*100)+'%';
@@ -2249,18 +2299,18 @@ async function playCard(uid){
   if(d.type==='attack'&&c.id!=='gig'&&S.gig<S.gigMax){ S.gig++; if(S.gig===S.gigMax){ floatText($('gigBtn'),'GIG NAŁADOWANY!','info'); audio.play('select'); } }
   S.busy=false; renderStatus(); layoutHand();
   await checkEnemyDead();
-  if(S.forceEnd){ S.forceEnd=false; if(!S.over&&S.enemy.hp>0){ floatText($('endBtn'),'OSTATNI BIS – KONIEC TURY','info'); return endTurn(); } }
+  if(S.forceEnd){ S.forceEnd=false; if(!S.over&&anyAlive()){ floatText($('endBtn'),'OSTATNI BIS – KONIEC TURY','info'); return endTurn(); } }
   scheduleAutoEnd();
 }
 async function useGig(){
   if(S.busy||S.over||S.gig<S.gigMax) return;
   S.busy=true; S.gig=0; S.selected=null; layoutHand(); renderStatus(); statGig();
-  await gigBlast(); await hitEnemy(gigDmg(22+gigBonus()),{silent:true}); S.gigPlayed=true; gainEnergy(2);
+  await gigBlast(); await hitAll(gigDmg(22+gigBonus()),{silent:true}); S.gigPlayed=true; gainEnergy(2);
   S.busy=false; renderStatus(); layoutHand(); await checkEnemyDead();
   scheduleAutoEnd();
 }
 /* Auto-koniec tury: 0 Decybeli, brak kart za 0 i brak gotowego GIG-a → po 0.8 s tura wroga */
-function noMovesLeft(){ return !S.over&&S.enemy&&S.enemy.hp>0&&S.energy<=0&&!S.hand.some(c=>cCost(c)===0)&&S.gig<S.gigMax; }
+function noMovesLeft(){ return !S.over&&anyAlive()&&S.energy<=0&&!S.hand.some(c=>cCost(c)===0)&&S.gig<S.gigMax; }
 let autoEndTimer=null;
 function scheduleAutoEnd(){
   clearTimeout(autoEndTimer);
@@ -2273,7 +2323,7 @@ async function startPlayerTurn(){
   if(S.plating){ S.armor+=S.plating; setTimeout(()=>floatText(heroEl,'+'+S.plating+' 🛡 KATANA','block'),250); }
   const first=S.bturn===1;
   if(first&&hasRelic('jacket')){ S.armor=6; floatText(heroEl,'+6 🛡 KURTKA','block'); }
-  if(S.enemy&&S.enemy.def.passive==='drain'&&S.bturn%2===0){ S.energy--; setTimeout(()=>{ floatText(energyEl,'🌑 −1 dB','curse'); anim(energyEl,'nope'); drainTrail(); },200); }
+  if(aliveFoes().some(f=>f.def.passive==='drain')&&S.bturn%2===0){ S.energy--; setTimeout(()=>{ floatText(energyEl,'🌑 −1 dB','curse'); anim(energyEl,'nope'); drainTrail(); },200); }
   renderStatus();
   await drawCards(5+(first&&hasRelic('hightops')?1:0)); S.busy=false; renderStatus(); layoutHand();
 }
@@ -2290,8 +2340,8 @@ async function endTurn(){
   if(S.vulnP>0) S.vulnP--;
   renderStatus(); await enemyTurn();
   if(S.hp<=0) return gameOver();
-  if(S.enemy.hp<=0){ S.busy=false; return checkEnemyDead(); }
-  S.enemy.turn++;
+  if(!anyAlive()){ S.busy=false; return checkEnemyDead(); }
+  await checkEnemyDead(); aliveFoes().forEach(f=>f.turn++);
   renderStatus(); await startPlayerTurn();
 }
 const enemyEnergy=e=>(e.def.energy||1)+(e.def.bisBonus||0)+(e.def.passive==='frenzy'&&e.hp<=e.maxHp/2?1:0);
@@ -2336,7 +2386,11 @@ async function doEnemyMove(it){
   renderStatus();
 }
 async function enemyTurn(){
-  const e=S.enemy; e.block=0; e.eturn=(e.eturn||0)+1; e.doubleNow=!!e.doubleNext; e.doubleNext=false; renderStatus(); await sleep(200);
+  for(const f of aliveFoes()){ if(S.hp<=0||S.over) break; useFoe(f); await foeTurn(f); }
+  retarget(); renderStatus();
+}
+async function foeTurn(e){
+  e.block=0; e.eturn=(e.eturn||0)+1; e.doubleNow=!!e.doubleNext; e.doubleNext=false; renderStatus(); await sleep(200);
   if(e.poison>0){ e.hp=Math.max(0,e.hp-e.poison); S.dealt+=e.poison; floatText(enemyEl,'🪰 -'+e.poison,'dmg'); anim(enemyEl,'hit'); e.poison--; renderStatus(); await sleep(450); if(e.hp<=0) return; }
   // pasywki na początku tury wroga
   if(e.def.passive==='plates'){ rivetGlints(); e.block+=5; floatText(enemyEl,'⚙️ STALOWE PŁYTY +5 🛡','block'); audio.play('shield'); await sleep(400); }
@@ -2358,8 +2412,17 @@ async function enemyTurn(){
   renderStatus(); await sleep(300);
 }
 async function checkEnemyDead(){
-  if(!S.enemy||S.enemy.hp>0||S.over||S.enemy.dead) return;
-  S.enemy.dead=true; const deadWave=S.wave;
+  if(S.over||!S.foes.length) return;
+  const fresh=S.foes.filter(f=>f.hp<=0&&!f.dead); if(!fresh.length) return;
+  if(anyAlive()){ // pada część grupy – walka trwa dalej
+    const pb=S.busy; S.busy=true;
+    for(const f of fresh){ f.dead=true; f.vuln=0; f.stun=0; f.poison=0; useFoe(f); enemyDeathFX(); f.el.classList.add('dying','dead'); f.el.classList.remove('target'); floatText(f.el,'POKONANY!','info'); }
+    audio.play('roar'); crowdHype(2); shake(false); buzz([50,30,80]); await sleep(900);
+    fresh.forEach(f=>{ f.el.style.visibility='hidden'; }); retarget(); S.busy=pb; renderStatus(); return;
+  }
+  const last=fresh.find(f=>f.def.boss)||fresh[fresh.length-1];
+  fresh.filter(f=>f!==last).forEach(f=>{ f.dead=true; f.el.classList.add('dying','dead'); });
+  useFoe(last); S.enemy.dead=true; const deadWave=S.wave;
   S.busy=true; S.enemy.vuln=0; S.enemy.stun=0; S.weak=0; renderStatus(); $('intent').style.display='none';
   await killCam(!!S.enemy.def.boss); stopEmitter(); enemyDeathFX(); enemyEl.classList.add('dying'); shake(true); await sleep(S.enemy.def.boss?1300:950);
   endKillCam(); heroCheerFX(); await sleep(600);
@@ -2371,8 +2434,13 @@ async function checkEnemyDead(){
 
 /* ---------- ETAPY TRASY ---------- */
 const TOUR_LEN=ENEMIES.length;   // 5 etapów; od 6. etapu tryb BIS (bez końca)
+const TEST_GROUP=/[?&]grupa\b/.test(location.search);
+function testAdds(i){ const n=1+(i%2===0?1:0),out=[];
+  for(let k=1;k<=n;k++){ const b=ENEMIES[(i+k)%TOUR_LEN];
+    out.push({...b,name:b.name+' (pomocnik)',hp:Math.round(b.hp*.3),energy:1,boss:false,big:false,final:false,passive:null}); }
+  return out; }
 function stageDef(i){
-  if(i<TOUR_LEN) return ENEMIES[i];
+  if(i<TOUR_LEN) return TEST_GROUP?{...ENEMIES[i],adds:testAdds(i)}:ENEMIES[i];
   // BIS: losowy przeciwnik z tłem swojego etapu, coraz silniejszy
   let k; do{ k=Math.random()*TOUR_LEN|0; }while(TOUR_LEN>1&&k===S.lastBisPick); S.lastBisPick=k;
   const base=ENEMIES[k],lvl=i-TOUR_LEN+1;
@@ -2383,11 +2451,15 @@ async function startWave(i){
   S.wave=i; const def=stageDef(i); statStage(i+1); const ei=ENEMIES.findIndex(e=>e.name===def.name); audio.playStageBgm(ei,!!def.endless);
   const intro=Math.max(0,(audio.introUntil||0)-performance.now()); // po START z menu: najpierw wybrzmiewa wejście
   audio.say(def.endless?'annBis':'annStage'+(i+1),250+intro); setTimeout(()=>audio.play('boss'+(ei+1)+'Spawn'),(def.endless?1500:2100)+intro);
-  S.enemy={def,hp:def.hp,maxHp:def.hp,block:0,str:def.bisStr||0,vuln:0,stun:0,turn:0,ptr:0,eturn:0,order:null,intent:def.pattern[0]};
+  const defs=[def,...(def.adds||[])];
+  S.foes=defs.map(d=>({def:d,hp:d.hp,maxHp:d.hp,block:0,str:d.bisStr||0,vuln:0,stun:0,turn:0,ptr:0,eturn:0,order:null,intent:d.pattern[0]}));
+  sceneEl.querySelectorAll('.foe').forEach((el,k)=>{ if(k>0) el.remove(); });
+  S.foes.forEach((f,k)=>{ f.el=k===0?$('foe0'):makeFoeEl(k); f.el.style.visibility=''; });
+  S.tgt=S.cur=0; enemyEl=S.foes[0].el;
   setBackground(def);
   $('waveLabel').innerHTML=`${stageLabel(i)}<small>${def.loc}</small>`;
-  $('enemyName').textContent=def.name+(def.boss?' 👑':' 💀');
-  setEnemySprite(def); void enemyEl.offsetWidth; enemyEl.classList.add('enter');
+  S.foes.forEach((f,k)=>{ setEnemySprite(f.def,f.el,k===0); void f.el.offsetWidth; f.el.classList.add('enter'); });
+  layoutFoes(); setTarget(S.foes[0],true);
   setHeroBeat([110,140,120,150,130][def.frame]||120); Weather.setMode(def.weather); audio.setTrack(Math.min(2,def.frame===4?2:def.frame%3));
   cardEls.forEach(el=>el.remove()); cardEls.clear();
   S.hand=[]; S.discard=[]; S.exhaust=[]; S.bturn=0; S.cardBonus={}; S.spikes=0; S.gigDouble=false; S.gigPlayed=false; S.tempUp={}; S.plating=0; S.energyDebt=0; S.atkBonus=0; S.pStr=0; S.hitsTaken=0; S.costMod={}; S.exhaustOnce={}; S.freeTurn={}; S.keepArmor=false; S.forceEnd=false; S.vulnP=0; S.bleed=0; S.draw=shuffle(S.deck.map(c=>c)); S.gig=0; S.weak=0; S.armor=0; S.busy=true;
@@ -2644,23 +2716,26 @@ handEl.addEventListener('pointermove',e=>{
     el.classList.toggle('ready',dy<-cardSize().ch*.45);
   }
 });
-function endDrag(cancel){
+function endDrag(cancel,ev){
   if(!drag) return; const d=drag; drag=null;
   d.el.classList.remove('dragging','ready');
   if(d.moved){
-    if(!cancel&&d.dy<-cardSize().ch*.45) playCard(d.uid);
+    const over=!cancel&&ev&&S.foes.length>1?foeAt(ev.clientX,ev.clientY):null; if(over) setTarget(over,true);
+    if(!cancel&&(over||d.dy<-cardSize().ch*.45)) playCard(d.uid);
     else { S.selected=null; layoutHand(); }
   } else if(!cancel){
     if(S.selected===d.uid) playCard(d.uid);
     else { S.selected=d.uid; audio.play('select'); layoutHand(); }
   }
 }
-handEl.addEventListener('pointerup',()=>endDrag(false));
+handEl.addEventListener('pointerup',e=>endDrag(false,e));
 handEl.addEventListener('pointercancel',()=>endDrag(true));
 
 sceneEl.addEventListener('click',e=>{
   if(e.target.closest('#muteBtn')) return;
-  if(S&&S.selected){ if(e.target.closest('#enemy')||e.target.closest('#hero')) playCard(S.selected); else { S.selected=null; layoutHand(); } }
+  const fe=e.target.closest('.foe'),f=fe&&S&&S.foes.find(q=>q.el===fe);
+  if(f&&f.hp>0&&!f.dead&&S.foes.length>1&&!S.over) setTarget(f,!!S.selected);
+  if(S&&S.selected){ if(fe||e.target.closest('#hero')) playCard(S.selected); else { S.selected=null; layoutHand(); } }
 });
 $('endBtn').addEventListener('click',endTurn);
 $('gigBtn').addEventListener('click',useGig);
