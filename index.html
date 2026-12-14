@@ -689,6 +689,15 @@ html:fullscreen,html:-webkit-full-screen{background:#000}
 #scene.multi .foe.target>.sp-wrap,#scene.multi .foe.target>svg{filter:drop-shadow(0 0 6px #ff2a3a) drop-shadow(0 0 2px #fff)}
 #scene.multi .foe.target .foe-plate::before{content:'▼';position:absolute;left:0;right:0;top:-15px;text-align:center;color:#ff3b4b;font-size:13px;text-shadow:0 0 4px #000;animation:tgtBob .8s ease-in-out infinite alternate}
 @keyframes tgtBob{to{transform:translateY(3px)}}
+
+.fp-int{display:flex;justify-content:center;gap:3px;margin-bottom:3px;min-height:24px}
+.fpi{display:inline-flex;align-items:center;gap:1px;background:rgba(0,0,0,.62);border:1px solid #000;border-radius:12px;padding:1px 5px 1px 1px;font:700 12px/1 var(--ui);color:#fff;text-shadow:0 0 3px #000}
+.fpi img{width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 1px #000)}
+.fpi.atak b,.fpi.multi b{color:#ff6a6a}.fpi.obrona b{color:#8fd0ff}.fpi.wzmocnienie b{color:#ffbe6b}.fpi.podatnosc b,.fpi.oslabienie b,.fpi.klatwa b{color:#d6a8ff}
+#scene:not(.multi) .foe-plate{display:block;width:120px;margin-left:-60px}
+#scene:not(.multi) .fp-bar,#scene:not(.multi) .fp-st{display:none}
+#scene:not(.multi) .fpi{font-size:15px}#scene:not(.multi) .fpi img{width:28px;height:28px}
+.chip.mod{border-color:#3fa9f5;color:#aee0ff}
 /* bohater w skali grupy wrogów */
 #scene.multi2 #hero.sprite{height:47%;bottom:16%}
 #scene.multi3 #hero.sprite{height:42%;bottom:15%}
@@ -825,6 +834,7 @@ html:fullscreen,html:-webkit-full-screen{background:#000}
       <div class="menu-hero" id="menuHero"></div>
       <div class="menu-btns">
         <button class="mbtn main" data-menu="start">ROZPOCZNIJ TRASĘ</button>
+        <button class="mbtn" data-menu="classic">STARA TRASA (5 BOSSÓW)</button>
         <button class="mbtn" data-menu="rules">ZASADY I KARTY</button>
         <div class="records" id="records">
           <div class="rec-title">🏆 REKORDY TRASY 🏆</div>
@@ -1566,6 +1576,7 @@ CARDS.splatany={name:'Splątany Kabel',cost:1,type:'curse',temp:true,v:[0,0],des
 CARDS.sadza={name:'Sadza',cost:1,type:'curse',temp:true,v:[0,0],desc:()=>`<b>Status.</b> Nic nie robi. Zagraj, by ją wyrzucić.`,async play(){}};
 ART.splatany=`<svg viewBox="0 0 80 50"><text x="40" y="38" font-size="34" text-anchor="middle">🔌</text></svg>`;
 ART.sadza=`<svg viewBox="0 0 80 50"><text x="40" y="38" font-size="34" text-anchor="middle">💨</text></svg>`;
+CARDS.bloto={name:'Błoto w Butach',cost:1,type:'curse',temp:true,v:[0,0],desc:()=>`<b>Status.</b> Na koniec tury w ręce: <b>−1</b> Decybel w następnej turze. Zagraj, by je wyrzucić.`,async play(){}};
 CARDS.zlamana={name:'Rozstrojona Gitara',cost:1,type:'curse',temp:true,v:[0,0],desc:()=>`<b>Status.</b> Nic nie robi. Zagraj, by ją wyrzucić.`,async play(){}};
 ART.zlamana=`<svg viewBox="0 0 80 50"><text x="40" y="38" font-size="34" text-anchor="middle">🎸</text></svg>`; // dawniej „Złamana Struna” – za podobna do „Zerwanej Struny”
 /* =================== ARCHETYPY 3 (ostatnie 22 karty) =================== */
@@ -1738,7 +1749,7 @@ const V=(id,u)=>CARDS[id].v[u?1:0];
 const costOf=(id,u)=>{ const d=CARDS[id]; return (u&&d.costUp!=null)?d.costUp:d.cost; };
 const isUp=c=>!!(c.up||(S&&S.tempUp&&S.tempUp[c.uid]));
 const cCost=c=>{ const d=CARDS[c.id]; let k=costOf(c.id,isUp(c)); if(d.dynCost) k=d.dynCost(k);
-  if(S&&S.freeTurn&&S.freeTurn[c.uid]) k=0; if(S&&S.costMod&&S.costMod[c.uid]) k+=S.costMod[c.uid]; return Math.max(0,k); };
+  if(S&&S.freeTurn&&S.freeTurn[c.uid]) k=0; if(S&&S.costMod&&S.costMod[c.uid]) k+=S.costMod[c.uid]; if(S&&S.wet&&d.type!=='curse') k+=1; return Math.max(0,k); };
 const atkExtra=id=>CARDS[id]&&CARDS[id].type==='attack'?((S&&S.atkBonus)||0)+((S&&S.pStr)||0):0;
 
 /* =====================================================================
@@ -1774,8 +1785,8 @@ function showRelicTip(btn){
   clearTimeout(tipTimer); tipTimer=setTimeout(()=>tip.classList.remove('show'),3200);
 }
 function showPassiveTip(btn){
-  const p=PASSIVES[btn.dataset.passive],tip=$('relicTip'),g=gameEl.getBoundingClientRect(),b=btn.getBoundingClientRect();
-  tip.innerHTML=`<b>${p.ic} ${p.name}</b><span>${p.desc}</span><span class="tip-sub">Wróg ma ${enemyEnergy(S.enemy)} Decybele na turę i zagrywa kilka kart.</span>`;
+  const isMod=!!btn.dataset.mod,p=isMod?STAGE_MODS[btn.dataset.mod]:PASSIVES[btn.dataset.passive],tip=$('relicTip'),g=gameEl.getBoundingClientRect(),b=btn.getBoundingClientRect();
+  tip.innerHTML=`<b>${p.ic} ${p.name}</b><span>${p.desc}</span><span class="tip-sub">${isMod?'Modyfikator etapu – działa w każdej walce tego etapu.':`Wróg ma ${enemyEnergy(S.enemy)} Decybele na turę.`}</span>`;
   tip.style.left=Math.max(8,Math.min(g.width-228,b.right-g.left-220))+'px'; tip.style.top=(b.bottom-g.top+8)+'px';
   tip.classList.remove('show'); void tip.offsetWidth; tip.classList.add('show');
   clearTimeout(tipTimer); tipTimer=setTimeout(()=>tip.classList.remove('show'),3600);
@@ -1829,8 +1840,18 @@ const PASSIVES={
   drain:{name:'Pożeracz Dźwięku',ic:'🌑',desc:'Co drugą turę kradnie Ci 1 Decybel.'},
   thorns:{name:'Piekielna Skóra',ic:'🔥',desc:'Każda Twoja karta ataku parzy Cię za 2 obrażenia.'},
   plates:{name:'Stalowe Płyty',ic:'⚙️',desc:'Na początku każdej swojej tury zyskuje 5 Pancerza.'},
-  frenzy:{name:'Szał Pełni',ic:'🌕',desc:'Poniżej 50% HP ma +1 Decybel na turę.'}
+  frenzy:{name:'Szał Pełni',ic:'🌕',desc:'Poniżej 50% HP ma +1 Decybel na turę.'},
+  zeroBan:{name:'Rzeźnia',ic:'🔪',desc:'Nie możesz zagrywać kart za 0 Decybeli.'},
+  wet:{name:'Przemoczenie',ic:'💧',desc:'Co drugą turę Twoje karty są Przemoczone: kosztują +1 Decybel.'},
+  bpm:{name:'240 BPM',ic:'🥁',desc:'Możesz zagrać najwyżej 4 karty na turę.'},
+  playback:{name:'Playback',ic:'🎤',desc:'Twoja pierwsza karta Ataku w każdej turze zadaje 0 obrażeń.'},
+  cisza:{name:'Strefa Ciszy',ic:'🔇',desc:'Karty za 0 dB są zablokowane, a GIG wymaga zagrania wcześniej 3 kart w tej turze.'}
 };
+const foePassive=k=>S&&S.foes.some(f=>f.hp>0&&!f.dead&&f.def.passive===k);
+/* Czy kartę da się teraz zagrać (Decybele + blokady bossów) */
+function canPlayNow(c){ if(cCost(c)>S.energy) return false; const t=CARDS[c.id].type;
+  if(t!=='curse'&&cCost(c)===0&&(foePassive('zeroBan')||foePassive('cisza'))) return false;
+  if(foePassive('bpm')&&(S.playedTurn||0)>=4) return false; return true; }
 
 
 /* =====================================================================
@@ -1874,7 +1895,19 @@ function makeFoeEl(i){ const el=document.createElement('div'); el.className='fig
 function layoutFoes(){ const n=S.foes.length,sl=FOE_SLOTS[n]; sceneEl.classList.toggle('multi',n>1); sceneEl.classList.toggle('multi2',n===2); sceneEl.classList.toggle('multi3',n>=3);
   S.foes.forEach((f,i)=>{ const st=f.el.style; if(!sl){ st.right=st.bottom=st.height=st.zIndex=''; return; }
     const q=sl[i]||sl[sl.length-1]; st.right=q.r+'%'; st.bottom=q.b+'%'; st.height=(q.h+(f.def.big?5:0))+'%'; st.zIndex=String(8-Math.round(q.b/5)); }); }
-function renderPlates(){ if(S.foes.length<2) return;
+const INT_IC=k=>`<img src="assets/ikony/${k}.webp" alt="">`;
+function intentKey(m,e){ if(!m) return null; if(e&&e.stun) return 'ogluszenie';
+  if(m.dmg) return (m.times||1)>1?'multi':'atak'; if(m.card||m.drain||m.burn) return 'klatwa'; if(m.vulnP) return 'podatnosc'; if(m.weakP) return 'oslabienie';
+  if(m.bleed) return 'krwawienie'; if(m.block||m.allyBlock) return 'obrona'; if(m.str||m.allyStr||m.heal||m.allyHeal) return 'wzmocnienie'; return 'specjalny'; }
+function intentBadge(e){ const pl=e.plan||[]; if(e.hp<=0||e.dead||!pl.length) return '';
+  if(e.stun) return `<span class="fpi">${INT_IC('ogluszenie')}<b>—</b></span>`;
+  return pl.map(m=>{ const k=intentKey(m,e); let v='';
+    if(m.dmg){ const d=calcEnemyDmg(m.dmg,e),t=(m.times||1)*(e.doubleNext?2:1); v=t>1?`${d}×${t}`:`${d}`; }
+    else if(m.block) v='+'+m.block; else if(m.str) v='+'+m.str; else if(m.vulnP) v=String(m.vulnP); else if(m.weakP) v=String(m.weakP);
+    return `<span class="fpi ${k}" title="${m.name}">${INT_IC(k)}${v?`<b>${v}</b>`:''}</span>`; }).join(''); }
+function renderPlates(){
+  S.foes.forEach(f=>{ const pi=f.el&&f.el.querySelector('.fp-int'); if(pi) pi.innerHTML=intentBadge(f); });
+  if(S.foes.length<2) return;
   S.foes.forEach(f=>{ const pl=f.el&&f.el.querySelector('.foe-plate'); if(!pl) return;
     pl.querySelector('.fp-fill').style.width=Math.max(0,f.hp/f.maxHp*100)+'%';
     pl.querySelector('.fp-txt').textContent=(f.block?'🛡'+f.block+' · ':'')+f.hp+'/'+f.maxHp;
@@ -1882,7 +1915,7 @@ function renderPlates(){ if(S.foes.length<2) return;
     pl.querySelector('.fp-st').innerHTML=(f.stun?'<span>💫</span>':'')+(f.vuln?`<span>🎯${f.vuln}</span>`:'')+(f.weak?`<span>😵${f.weak}</span>`:'')+(f.poison?`<span>🪰${f.poison}</span>`:'')+(f.str?`<span>💪${f.str}</span>`:'');
     f.el.classList.toggle('elow',f.hp>0&&f.hp<=f.maxHp*.25); }); }
 const calcPlayerDmg=v=>{ const e=S.enemy; return Math.floor(v*(S.weak>0?.75:1)*(e&&e.vuln>0?1.5:1)); };
-const calcEnemyDmg=v=>Math.max(0,Math.floor((v+S.enemy.str)*(S.enemy.weak>0?.75:1)*(S.vulnP>0?1.5:1)));
+const calcEnemyDmg=(v,e=S.enemy)=>Math.max(0,Math.floor((v+e.str)*(e.weak>0?.75:1)*(S.vulnP>0?1.5:1)));
 function pd(n){ const v=calcPlayerDmg(n+(S&&S._db||0)); return `<b class="${v<n?'down':v>n?'up':''}">${v}</b>`; }
 
 /* ---------- POSTACIE ---------- */
@@ -1892,11 +1925,11 @@ function setHeroSprite(){
 }
 const ENEMY_KINDS=['marionette','shadow','demon','kolos','beast'];
 function setEnemySprite(def,el=enemyEl,emit=true){
-  const spr=Assets.enemies[def.frame]; if(emit) stopEmitter();
-  const plate='<div class="foe-plate"><div class="fp-bar"><div class="fp-fill"></div><span class="fp-txt"></span></div><div class="fp-st"></div></div>';
-  if(spr){ el.className='fighter foe sprite'+(def.big?' big':''); el.innerHTML=`<div class="sp-wrap idle${def.frame}">${spr}</div>`+plate; }
+  const spr=def.img?`<img src="assets/foes/${def.img}.webp" alt=""${def.filter?` style="filter:${def.filter}"`:''}>`:Assets.enemies[def.frame]; if(emit) stopEmitter();
+  const plate='<div class="foe-plate"><div class="fp-int"></div><div class="fp-bar"><div class="fp-fill"></div><span class="fp-txt"></span></div><div class="fp-st"></div></div>';
+  if(spr){ el.className='fighter foe sprite'+(def.big?' big':''); el.innerHTML=`<div class="sp-wrap idle${def.frame??2}">${spr}</div>`+plate; }
   else { el.className='fighter foe'+(def.big?' big':''); el.innerHTML=ENEMY_SVGS[def.svg]+plate; }
-  el.dataset.kind=ENEMY_KINDS[def.frame]||'demon'; if(emit) startEmitter(el.dataset.kind,el);
+  el.dataset.kind=def.kind||ENEMY_KINDS[def.frame]||(def.img?'human':'demon'); if(emit) startEmitter(el.dataset.kind,el);
 }
 /* ================= ANIMACJE POTWORÓW ================= */
 const ekind=()=>enemyEl.dataset.kind;
@@ -1966,7 +1999,7 @@ function enemyDeathFX(){ const k=ekind(),p=ePoint(.5,.45);
   if(k==='beast'){ setTimeout(()=>{ flash('radial-gradient(circle at 50% 15%,rgba(230,240,255,.85),transparent 65%)'); },700); }
 }
 function setBackground(def){
-  const b=$('bgImg'),own=Assets.bg[def.bg],src=own||Assets.bg[1]||Assets.bg[0];
+  const b=$('bgImg'),own=def.bgUrl||Assets.bg[def.bg],src=own||Assets.bg[1]||Assets.bg[0];
   if(src){ b.style.backgroundImage=`url('${src}')`; b.classList.add('on'); } else b.classList.remove('on');
   sceneEl.className='w'+(Math.min(def.bg,2)+1)+(def.boss?' boss':'')+(def.boss&&own?' own-bg':'');
 }
@@ -1977,7 +2010,7 @@ function renderStatus(){
   const low=S.hp>0&&S.hp<=S.maxHp*.3; heroEl.classList.toggle('lowhp',low); gameEl.classList.toggle('danger',low&&!S.over); $('crowd').classList.toggle('tense',low);
   $('heroHpFill').style.width=(S.hp/S.maxHp*100)+'%'; $('heroHpTxt').textContent=`${S.hp}/${S.maxHp}`;
   setArmor($('heroArmor'),$('heroBar'),S.armor);
-  $('heroStatus').innerHTML=(S.vulnP?`<span class="chip vuln">🎯 Podatność ${S.vulnP}</span>`:'')+(S.bleed?`<span class="chip vuln">🩸 Krwawienie ${S.bleed}</span>`:'')+((S.atkBonus||0)+(S.pStr||0)?`<span class="chip str">💪 Ataki +${(S.atkBonus||0)+(S.pStr||0)}</span>`:'')+(S.keepArmor?`<span class="chip spikes">🏰 Pancerz zostaje</span>`:'')+(S.plating?`<span class="chip spikes">🧥 Katana +${S.plating}</span>`:'')+(S.weak?`<span class="chip weak">😵 Osłabienie ${S.weak}</span>`:'')+(S.spikes?`<span class="chip spikes">📌 Ćwieki ${S.spikes}</span>`:'')+(S.gigDouble?`<span class="chip str">🔊 GIG ×2</span>`:'');
+  $('heroStatus').innerHTML=(S.vulnP?`<span class="chip vuln">🎯 Podatność ${S.vulnP}</span>`:'')+(S.bleed?`<span class="chip vuln">🩸 Krwawienie ${S.bleed}</span>`:'')+((S.atkBonus||0)+(S.pStr||0)?`<span class="chip str">💪 Ataki +${(S.atkBonus||0)+(S.pStr||0)}</span>`:'')+(S.keepArmor?`<span class="chip spikes">🏰 Pancerz zostaje</span>`:'')+(S.plating?`<span class="chip spikes">🧥 Katana +${S.plating}</span>`:'')+(S.weak?`<span class="chip weak">😵 Osłabienie ${S.weak}</span>`:'')+(S.spikes?`<span class="chip spikes">📌 Ćwieki ${S.spikes}</span>`:'')+(S.gigDouble?`<span class="chip str">🔊 GIG ×2</span>`:'')+(S.wet?`<span class="chip vuln">💧 Przemoczone</span>`:'')+(S.stageMod?`<button class="chip mod passive" data-mod="${S.stageMod}">${STAGE_MODS[S.stageMod].ic} ${STAGE_MODS[S.stageMod].name}</button>`:'');
   const e=S.enemy;
   if(e){
     $('enemyHpFill').style.width=(e.hp/e.maxHp*100)+'%'; $('enemyHpTxt').textContent=`${e.hp}/${e.maxHp}`;
@@ -2020,6 +2053,9 @@ function intentInfo(){
   if(it.card) parts.push(`${it.cardN>1?it.cardN+'× ':''}„${CARDS[it.card].name}” do Twojej talii`);
   if(it.bleed) parts.push(`${it.bleed} Krwawienia`);
   if(it.doubleNext) parts.push('w nast. turze atakuje podwójnie');
+  if(it.allyBlock) parts.push(`+${it.allyBlock} Pancerza dla kompanów`);
+  if(it.allyStr) parts.push(`+${it.allyStr} Siły dla całej grupy`);
+  if(it.allyHeal) parts.push(`leczy całą grupę o ${it.allyHeal} HP`);
   if(!val){ val='☠'; ic='☠️'; }
   const d=parts.join(', '); return {ic,cls,name:it.name,val,desc:d.charAt(0).toUpperCase()+d.slice(1)};
 }
@@ -2057,6 +2093,7 @@ async function revealEnemyCard(idx=1,total=1){
    Po wgraniu nowego arkusza wystarczy usunąć wpis (albo całą tablicę). */
 const TEMP_ART={
   nuta:   {src:()=>Assets.enemyArt.curse,  f:'hue-rotate(25deg) saturate(1.6)'},                         // splątane kable/struny
+  bloto:  {src:()=>Assets.arch.barr,       f:'sepia(1) saturate(1.6) hue-rotate(-15deg) brightness(.75)'},     // błoto
   struna: {src:()=>Assets.arch.shred,      f:'hue-rotate(70deg) saturate(1.6)'},                         // gitara z iskrami → czerwień (110deg dawało żółć/zieleń)
 };
 /* Kółko grupy (prawy górny róg karty, jak koszt w lewym): jednolity kolor grupy + biały symbol */
@@ -2127,7 +2164,7 @@ function layoutHand(){
     el.style.width=cw+'px'; el.style.height=ch+'px'; el.style.fontSize=(cw/8.2)+'px';
     el.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`; el.style.zIndex=z;
     el.classList.toggle('sel',sel);
-    el.classList.toggle('unplayable',cCost(c)>S.energy);
+    el.classList.toggle('unplayable',!canPlayNow(c));
     el.querySelector('.cdesc span').innerHTML=descFor(c); el.querySelector('.cost').textContent=cCost(c);
   });
   updatePreview();
@@ -2265,6 +2302,7 @@ function descFor(c){ S._db=((S.cardBonus&&S.cardBonus[c.uid])||0)+atkExtra(c.id)
 async function hitEnemy(base,opt={}){
   const e=S.enemy; if(!e||e.hp<=0) return 0;
   if(!opt.noFx) heroAttackFX(); let dmg=calcPlayerDmg(base+(opt.raw?0:(S.curBonus||0)+(S.playing?atkExtra(S.playing.id):0)));
+  if(S.playing&&CARDS[S.playing.id].type==='attack'&&foePassive('playback')){ if(S.pbUid==null) S.pbUid=S.playing.uid; if(S.pbUid===S.playing.uid){ floatText(enemyEl,'🎤 PLAYBACK!','curse'); dmg=0; } }
   const ab=opt.pierce?0:Math.min(e.block,dmg); e.block-=ab; dmg-=ab; if(ab&&!e.block&&dmg>0) audio.play('armorBreak');
   e.hp=Math.max(0,e.hp-dmg); S.dealt+=dmg;
   if(!opt.silent) audio.play('attack');
@@ -2288,6 +2326,8 @@ async function playCard(uid){
   const idx=S.hand.findIndex(c=>c.uid===uid); if(idx<0) return;
   const c=S.hand[idx],d=CARDS[c.id],el=cardEls.get(uid);
   if(cCost(c)>S.energy){ anim(energyEl,'nope'); floatText(energyEl,'Za mało decybeli!','info'); S.selected=null; layoutHand(); return; }
+  if(d.type!=='curse'&&cCost(c)===0&&(foePassive('zeroBan')||foePassive('cisza'))){ anim(el,'nope'); floatText(energyEl,foePassive('cisza')?'🔇 STREFA CISZY: karty za 0 dB zablokowane':'🔪 RZEŹNIA: karty za 0 dB zablokowane','curse'); S.selected=null; layoutHand(); return; }
+  if(foePassive('bpm')&&(S.playedTurn||0)>=4){ floatText(energyEl,'🥁 240 BPM: limit 4 kart na turę','curse'); S.selected=null; layoutHand(); return; }
   S.busy=true; S.selected=null; S.played++; $('hint').style.opacity=0;
   if(cCost(c)===0&&d.type!=='curse') audio.play('cardZero');
   S.hand.splice(idx,1); cardEls.delete(uid); S.energy-=cCost(c); renderStatus(); layoutHand();
@@ -2307,13 +2347,14 @@ async function playCard(uid){
 }
 async function useGig(){
   if(S.busy||S.over||S.gig<S.gigMax) return;
+  if(foePassive('cisza')&&(S.playedTurn||0)<3){ floatText($('gigBtn'),'🔇 STREFA CISZY: najpierw zagraj 3 karty','curse'); return; }
   S.busy=true; S.gig=0; S.selected=null; layoutHand(); renderStatus(); statGig();
   await gigBlast(); await hitAll(gigDmg(22+gigBonus()),{silent:true}); S.gigPlayed=true; gainEnergy(2);
   S.busy=false; renderStatus(); layoutHand(); await checkEnemyDead();
   scheduleAutoEnd();
 }
 /* Auto-koniec tury: 0 Decybeli, brak kart za 0 i brak gotowego GIG-a → po 0.8 s tura wroga */
-function noMovesLeft(){ return !S.over&&anyAlive()&&S.energy<=0&&!S.hand.some(c=>cCost(c)===0)&&S.gig<S.gigMax; }
+function noMovesLeft(){ return !S.over&&anyAlive()&&!S.hand.some(canPlayNow)&&(S.gig<S.gigMax||(foePassive('cisza')&&(S.playedTurn||0)<3)); }
 let autoEndTimer=null;
 function scheduleAutoEnd(){
   clearTimeout(autoEndTimer);
@@ -2326,6 +2367,7 @@ async function startPlayerTurn(){
   if(S.plating){ S.armor+=S.plating; setTimeout(()=>floatText(heroEl,'+'+S.plating+' 🛡 KATANA','block'),250); }
   const first=S.bturn===1;
   if(first&&hasRelic('jacket')){ S.armor=6; floatText(heroEl,'+6 🛡 KURTKA','block'); }
+  S.pbUid=null; S.wet=foePassive('wet')&&S.bturn%2===0; if(S.wet) setTimeout(()=>floatText(heroEl,'💧 PRZEMOCZONE: karty +1 dB','curse'),300);
   if(aliveFoes().some(f=>f.def.passive==='drain')&&S.bturn%2===0){ S.energy--; setTimeout(()=>{ floatText(energyEl,'🌑 −1 dB','curse'); anim(energyEl,'nope'); drainTrail(); },200); }
   renderStatus();
   await drawCards(5+(first&&hasRelic('hightops')?1:0)); S.busy=false; renderStatus(); layoutHand();
@@ -2335,6 +2377,8 @@ async function endTurn(){
   if(S.busy||S.over) return;
   S.busy=true; S.selected=null; renderStatus();
   if(S.bleed>0){ S.hp=Math.max(0,S.hp-S.bleed); floatText(heroEl,'🩸 -'+S.bleed,'dmg'); anim(heroEl,'hit'); S.bleed--; renderStatus(); if(S.hp<=0) return gameOver(); await sleep(350); }
+  const mud=S.hand.filter(c=>c.id==='bloto').length;
+  if(mud){ S.energyDebt=(S.energyDebt||0)+mud; floatText(energyEl,'🥾 BŁOTO: −'+mud+' dB w nast. turze','curse'); }
   const notes=S.hand.filter(c=>c.id==='nuta').length;
   if(notes){ const loss=notes*3; S.hp=Math.max(0,S.hp-loss); floatText(heroEl,'🎵 FAŁSZ −'+loss,'dmg'); anim(heroEl,'hit'); audio.play('hurt'); renderStatus(); if(S.hp<=0) return gameOver(); await sleep(350); }
   [...S.hand].forEach((c,i)=>{ const el=cardEls.get(c.uid); cardEls.delete(c.uid); setTimeout(()=>sendToDiscard(c,el),i*50); });
@@ -2385,6 +2429,9 @@ async function doEnemyMove(it){
   if(it.burn&&S.draw.length){ const c=S.draw.pop(); S.discard.push(c); flashPile('discardPile'); floatText($('drawPile'),'🔥 SPALONO: '+CARDS[c.id].name,'curse'); }
   if(it.card){ addCurseCards(it.card,it.cardN||1); if(!(it.vulnP||it.weakP)) audio.play('curse'); setTimeout(()=>floatText($('discardPile'),'+ '+(it.cardN>1?it.cardN+'× ':'')+CARDS[it.card].name,'curse'),350); }
   if(it.bleed){ S.bleed=(S.bleed||0)+it.bleed; setTimeout(()=>floatText(heroEl,'🩸 KRWAWIENIE '+it.bleed,'curse'),300); }
+  if(it.allyBlock){ aliveFoes().filter(f=>f!==e).forEach(f=>{ f.block+=it.allyBlock; floatText(f.el,'+'+it.allyBlock+' 🛡','block'); }); audio.play('shield'); }
+  if(it.allyStr){ aliveFoes().forEach(f=>{ f.str+=it.allyStr; floatText(f.el,'SIŁA +'+it.allyStr,'info'); }); audio.play('buff'); enemyBuffFX(it); }
+  if(it.allyHeal){ aliveFoes().forEach(f=>{ const h=Math.min(it.allyHeal,f.maxHp-f.hp); f.hp+=h; if(h) floatText(f.el,'+'+h+' HP','heal'); }); }
   if(it.doubleNext){ e.doubleNext=true; setTimeout(()=>floatText(enemyEl,'🌕 NASTĘPNA TURA ×2','curse'),400); }
   renderStatus();
 }
@@ -2400,7 +2447,7 @@ async function foeTurn(e){
   if(e.def.passive==='puppeteer'&&e.eturn%3===0){ addCurseCards('nuta',1,true); floatText($('drawPile'),'🪢 + Fałszywa Nuta','curse'); await sleep(400); }
   if(e.stun){ e.stun=0; e.intent={type:'stun'}; await revealEnemyCard(1,1); floatText(enemyEl,'OGŁUSZONY 💫','info'); anim(enemyEl,'hit'); }
   else {
-    const plan=planEnemyTurn(e);
+    const plan=e.plan&&e.plan.length?e.plan:planEnemyTurn(e); e.plan=null;
     for(let k=0;k<plan.length;k++){
       if(e.hp<=0) break;
       e.intent=plan[k]; renderStatus();
@@ -2412,6 +2459,7 @@ async function foeTurn(e){
   }
   if(e.vuln>0) e.vuln--;
   if(e.weak>0) e.weak--;
+  if(e.hp>0&&!e.plan) e.plan=planEnemyTurn(e);
   renderStatus(); await sleep(300);
 }
 async function checkEnemyDead(){
@@ -2432,7 +2480,80 @@ async function checkEnemyDead(){
   [...S.hand].forEach(c=>{ const el=cardEls.get(c.uid); if(el) el.remove(); cardEls.delete(c.uid); });
   S.hand=[];
   if(S.wave!==deadWave||S.over) return;
-  if(S.wave===TOUR_LEN-1&&!S.endless) showVictory(); else showReward();
+  if(S.wave===tourLen()-1&&!S.endless) showVictory(); else showReward();
+}
+
+
+/* ================= TRASA KONCERTOWA (akty I–II) ================= */
+/* Wrogowie: grafika assets/foes/<img>.webp (już bez zielonego tła). Ruchy jak w ENEMIES; c = koszt w Decybelach wroga. */
+const A=(dmg,name,x={})=>({type:'attack',dmg,c:1,name,...x}), B=(block,name,x={})=>({type:'block',block,c:1,name,...x}),
+      U=(name,x)=>({type:'buff',c:1,name,...x}), K=(name,x)=>({type:'curse',c:1,name,...x});
+const FOES={
+  // AKT I · Garaż
+  sasiad:{name:'Wkurzony Sąsiad',hp:35,img:'sasiad',pattern:[A(6,'Machnięcie Miotłą'),K('Walenie w Ścianę',{dmg:3,weakP:1}),U('Dzwonię na Policję!',{str:2,block:4})]},
+  basista:{name:'Fałszujący Basista',hp:42,img:'basista',pattern:[K('Fałszywy Riff',{dmg:5,card:'zlamana'}),A(4,'Klang Klang',{times:2}),K('Rozstrojenie',{vulnP:1,block:5})]},
+  akustyk:{name:'Marudny Akustyk',hp:38,img:'akustyk',pattern:[K('Pomiar Decybeli',{dmg:3,drain:1}),A(8,'Pisk w Odsłuchu'),B(6,'Taśma Klejąca',{allyBlock:5})]},
+  krytyk:{name:'Zblazowany Krytyk',hp:32,img:'krytyk',pattern:[A(7,'Miażdżąca Recenzja'),K('Zjadliwy Komentarz',{weakP:2}),B(6,'Notatki',{str:1})]},
+  // Piwnica
+  bywalec:{name:'Pijany Bywalec',hp:48,img:'bywalec',pattern:[A(8,'Rzut Butelką'),A(4,'Pijackie Pogo',{times:2}),U('Jeszcze Kolejka!',{heal:8,str:1})]},
+  wlasciciel:{name:'Właściciel Piwnicy',hp:52,img:'wlasciciel',pattern:[K('Rachunek za Prąd',{dmg:6,drain:1}),A(10,'Wyproszenie'),B(7,'Ochrona Lokalu',{allyBlock:7})]},
+  szczur:{name:'Zmutowany Szczur Piwniczny',hp:36,img:'szczur',kind:'beast',pattern:[A(4,'Ugryzienie',{bleed:2}),K('Gryzienie Kabli',{dmg:3,card:'splatany'}),K('Szczurzy Pisk',{dmg:3,vulnP:1})]},
+  support:{name:'Fałszujący Support',hp:44,img:'support',pattern:[K('Fałszywy Wokal',{dmg:6,card:'zlamana'}),A(9,'Wrzask do Mikrofonu'),U('Kradzież Sceny',{str:2,block:4})]},
+  // Klub Mechanik
+  bramkarz:{name:'Ochroniarz z Bramki',hp:65,img:'bramkarz',pattern:[B(12,'Nie Wchodzisz',{allyBlock:6}),A(11,'Cios w Bramce'),A(8,'Wyrzucenie z Klubu',{breakArmor:true})]},
+  maniak:{name:'Maniak Moshpitu',hp:50,img:'maniak',pattern:[A(5,'Łokcie',{times:2}),A(13,'Wall of Death',{selfDmg:3}),U('Szał Pogo',{str:3})]},
+  roadie:{name:'Zbuntowany Roadie',hp:58,img:'roadie',pattern:[A(12,'Rzut Wzmacniaczem'),K('Plątanina Kabli',{card:'splatany',cardN:2,block:6}),U('Szybka Naprawa',{allyHeal:8})]},
+  pirotechnik:{name:'Szalony Pirotechnik',hp:46,img:'pirotechnik',kind:'demon',pattern:[A(7,'Petarda pod Nogi',{burn:true}),A(14,'Słup Ognia',{selfDmg:4}),K('Chmura Sadzy',{card:'sadza',vulnP:1})]},
+  // Rzeźnia Pub (elita + mini-boss)
+  weteran:{name:'Weteran Thrashu',hp:68,img:'weteran',elite:true,pattern:[A(6,'Thrashowy Riff',{times:2}),B(10,'Stary Wyga',{str:2}),A(14,'Headbang Weterana')]},
+  krolowa:{name:'Królowa Moshpitu',hp:62,img:'krolowa',elite:true,pattern:[A(8,'Smagnięcie Łańcuchem',{bleed:3}),A(5,'Królewskie Pogo',{times:3}),U('Rozkaz dla Pitu',{allyStr:2})]},
+  rzeznik:{name:'Rzeźnik z Zaplecza',hp:75,img:'rzeznik',elite:true,pattern:[A(16,'Tasak'),A(9,'Hak Rzeźnicki',{breakArmor:true,weakP:1}),B(14,'Zaplecze',{heal:6})]},
+  wladcaRzezni:{name:'Władca Rzeźni',hp:110,img:'wladcaRzezni',boss:true,big:true,energy:2,passive:'zeroBan',pattern:[A(12,'Riff Rzeźnika'),A(6,'Krwawa Jatka',{times:3,bleed:2,c:2}),B(15,'Ołtarz Pieców',{str:3}),K('Wrzask Rzeźni',{vulnP:2,weakP:2})]},
+  // AKT II · Scena Plenerowa
+  pogo:{name:'Błotny Pogo-Maniak',hp:78,img:'pogo',pattern:[K('Błotna Fala',{dmg:9,card:'bloto'}),A(6,'Pogo w Błocie',{times:2}),B(8,'Ślizg',{str:2})]},
+  fos:{name:'Festiwalowy Ochroniarz FOS',hp:85,img:'fos',pattern:[K('Komunikat z Megafonu',{dmg:5,weakP:2}),A(13,'Pałka'),B(10,'Barierki!',{allyBlock:10})]},
+  namiot:{name:'Weteran Pola Namiotowego',hp:80,img:'namiot',pattern:[A(12,'Rzut Krzesłem'),U('Ciepły Browar',{heal:10,str:2}),K('Ryk Wikinga',{dmg:4,vulnP:2})]},
+  wladcaBlota:{name:'Władca Błota i Deszczu',hp:140,img:'wladcaBlota',kind:'kolos',boss:true,big:true,energy:2,passive:'wet',pattern:[A(15,'Błotny Cios'),A(5,'Ulewa',{times:3,c:2}),K('Bagno',{card:'bloto',cardN:2,block:12}),K('Grzmot',{dmg:8,vulnP:2})]},
+  // Cyber Arena
+  dj:{name:'Cyber-DJ',hp:85,img:'dj',pattern:[A(14,'Drop Basu'),K('Scratch',{dmg:6,drain:1}),U('Remix',{allyStr:2,block:6})]},
+  laser:{name:'Laserowy Ochroniarz',hp:95,img:'laser',pattern:[A(15,'Laserowa Pałka'),B(16,'Tarcza Plazmowa',{allyBlock:6}),K('Paraliż',{dmg:8,weakP:1})]},
+  raver:{name:'Neonowy Raver',hp:80,img:'raver',pattern:[A(5,'Neonowe Pogo',{times:3}),K('Glow Stick w Oko',{dmg:6,vulnP:2}),U('Energetyk',{heal:8,str:2})]},
+  perkusista:{name:'Mechaniczny Perkusista',hp:165,img:'perkusista',kind:'kolos',boss:true,big:true,energy:2,passive:'bpm',pattern:[A(4,'Blast Beat',{times:4,c:2}),A(9,'Podwójna Stopa',{times:2}),B(18,'Metronom',{str:2}),U('Overclock',{doubleNext:true,block:10})]},
+  // Złote Koloseum
+  producent:{name:'Chciwy Producent',hp:95,img:'producent',pattern:[K('Złoty Kontrakt',{dmg:6,card:'nuta'}),K('Cięcie Budżetu',{dmg:8,drain:1}),U('Łapówka',{allyBlock:10,allyStr:1})]},
+  paparazzi:{name:'Natrętny Paparazzi',hp:82,img:'paparazzi',pattern:[K('Flesz w Oczy',{weakP:2,vulnP:1}),A(6,'Seria Zdjęć',{times:2}),A(12,'Skandal na Okładce')]},
+  vip:{name:'Ochroniarz VIP',hp:110,img:'vip',pattern:[B(14,'Osłona VIP-a',{allyBlock:14}),A(16,'Cios w Garniturze'),A(10,'Wyprowadzenie',{breakArmor:true})]},
+  krolPopu:{name:'Król Popu',hp:180,img:'producent',filter:'sepia(1) saturate(2.6) hue-rotate(-8deg) brightness(1.18) contrast(1.05)',boss:true,big:true,energy:2,passive:'playback',pattern:[A(18,'Przebój Lata'),B(16,'Złoty Playback',{heal:10}),A(6,'Taneczny Krok',{times:3,c:2}),K('Autotune',{weakP:2,vulnP:2})]},
+  // Piekielny Amfiteatr (elita + boss finałowy)
+  techniczny:{name:'Piekielny Techniczny',hp:105,img:'techniczny',kind:'demon',elite:true,pattern:[K('Piekielny Kabel',{dmg:10,card:'splatany',cardN:2}),A(18,'Rzut Piecem'),A(9,'Lutownica',{burn:true,bleed:2})]},
+  banshee:{name:'Banshee Dysfunkcji',hp:95,img:'banshee',kind:'shadow',elite:true,pattern:[K('Wrzask Banshee',{dmg:6,weakP:2,vulnP:2}),A(7,'Lament',{times:2,drain:1}),U('Zawodzenie',{heal:12})]},
+  ogar:{name:'Trójgłowy Ogar Moshpitu',hp:120,img:'ogar',kind:'beast',elite:true,pattern:[A(7,'Trzy Paszcze',{times:3}),A(12,'Ogień z Pysków',{bleed:3}),B(10,'Warczenie',{str:3})]},
+  wladcaCiszy:{name:'Władca Ciszy',hp:220,img:'wladcaCiszy',kind:'shadow',boss:true,big:true,final:true,energy:2,passive:'cisza',pattern:[K('Cisza Absolutna',{drain:2,block:15}),A(22,'Akord Zagłady',{c:2}),A(8,'Szept Pustki',{times:3}),K('Pustka',{weakP:3,vulnP:3,card:'nuta'})]}
+};
+/* Etapy: pool = zwykli wrogowie, fights = walki etapu (n wrogów z puli / elita / boss + pomocnicy) */
+const TRASA=[
+  {act:1,no:1,name:'Garaż',bg:'garaz',tint:0,weather:'mist',bgm:0,ann:1,pool:['sasiad','basista','akustyk','krytyk'],fights:[{n:2},{n:2}]},
+  {act:1,no:2,name:'Piwnica',bg:'piwnica',tint:1,weather:'mist',bgm:1,ann:2,mod:'wilgoc',pool:['bywalec','wlasciciel','szczur','support'],fights:[{n:2},{n:3}]},
+  {act:1,no:3,name:'Klub Mechanik',bg:'mechanik',tint:1,weather:'mist',bgm:2,ann:3,mod:'sciana',pool:['bramkarz','maniak','roadie','pirotechnik'],fights:[{n:2},{n:3}]},
+  {act:1,no:4,name:'Rzeźnia Pub',bg:'rzeznia',tint:2,weather:'embers',bgm:2,ann:4,pool:['weteran','krolowa','rzeznik'],fights:[{n:2,elite:true},{boss:'wladcaRzezni',adds:1}]},
+  {act:2,no:1,name:'Scena Plenerowa',bg:'plenerowa',tint:0,weather:'rain',bgm:3,ann:1,pool:['pogo','fos','namiot'],fights:[{n:3},{boss:'wladcaBlota',adds:1}]},
+  {act:2,no:2,name:'Cyber Arena',bg:'cyber',tint:1,weather:'mist',bgm:3,ann:2,pool:['dj','laser','raver'],fights:[{n:3},{boss:'perkusista',adds:1}]},
+  {act:2,no:3,name:'Złote Koloseum',bg:'koloseum',tint:1,weather:'mist',bgm:4,ann:3,pool:['producent','paparazzi','vip'],fights:[{n:3},{boss:'krolPopu',adds:1}]},
+  {act:2,no:4,name:'Piekielny Amfiteatr',bg:'amfiteatr',tint:2,weather:'embers',bgm:4,ann:5,pool:['techniczny','banshee','ogar'],fights:[{n:2,elite:true},{boss:'wladcaCiszy',adds:1}]}
+];
+const STAGE_MODS={wilgoc:{name:'Wilgoć',ic:'💧',desc:'Na start każdej walki w talii ląduje Rozstrojona Gitara.'},sciana:{name:'Ściana Dźwięku',ic:'🔊',desc:'Wszystkie Twoje Ataki zadają +2 obr.'}};
+const TRASA_FIGHTS=TRASA.flatMap((st,si)=>st.fights.map((f,fi)=>({...f,si,fi,last:fi===st.fights.length-1})));
+const ACT_ROMAN=['','I','II'];
+const isTrasa=()=>S&&S.mode==='trasa';
+const tourLen=()=>isTrasa()?TRASA_FIGHTS.length:TOUR_LEN;
+function foeDef(id,st){ const d=FOES[id]; return {...d,id,svg:'shadow',bgUrl:'assets/bg-'+st.bg+'.webp',bg:st.tint,weather:st.weather,bgm:st.bgm,ann:st.ann,energy:d.energy||1}; }
+function trasaDef(i){
+  const F=TRASA_FIGHTS[i],st=TRASA[F.si]; let ids;
+  if(F.boss) ids=[F.boss,...shuffle(st.pool.filter(x=>x!==F.boss)).slice(0,F.adds||0)];
+  else ids=shuffle([...st.pool]).slice(0,F.n);
+  const defs=ids.map(id=>foeDef(id,st)); const lead=defs[0];
+  return {...lead,adds:defs.slice(1),mod:st.mod,stage:st,fight:F,final:!!(F.last&&st.act===2&&st.no===4),
+    loc:`${st.name}${F.boss?' · BOSS':F.elite?' · ELITA':''}`};
 }
 
 /* ---------- ETAPY TRASY ---------- */
@@ -2443,19 +2564,28 @@ function testAdds(i){ const n=1+(i%2===0?1:0),out=[];
     out.push({...b,name:b.name+' (pomocnik)',hp:Math.round(b.hp*.3),energy:1,boss:false,big:false,final:false,passive:null}); }
   return out; }
 function stageDef(i){
+  if(isTrasa()){ if(i<TRASA_FIGHTS.length) return trasaDef(i);
+    const lvl=i-TRASA_FIGHTS.length+1,k=TRASA_FIGHTS.length-1-(Math.random()*8|0),d=trasaDef(k),up=x=>({...x,hp:Math.round(x.hp*(1+.15*lvl)),bisStr:lvl,final:false});
+    return {...up(d),adds:d.adds.map(up),endless:true,final:false,loc:'BIS · '+d.stage.name}; }
   if(i<TOUR_LEN) return TEST_GROUP?{...ENEMIES[i],adds:testAdds(i)}:ENEMIES[i];
   // BIS: losowy przeciwnik z tłem swojego etapu, coraz silniejszy
   let k; do{ k=Math.random()*TOUR_LEN|0; }while(TOUR_LEN>1&&k===S.lastBisPick); S.lastBisPick=k;
   const base=ENEMIES[k],lvl=i-TOUR_LEN+1;
   return {...base,hp:Math.round(base.hp*(1+.18*lvl)),bisStr:lvl,bisBonus:lvl>=3?1:0,loc:'BIS · '+base.loc.replace(' · FINAŁ',''),final:false,endless:true};
 }
-function stageLabel(i){ return i<TOUR_LEN?`ETAP ${i+1}/${TOUR_LEN}`:`BIS · ETAP ${i+1}`; }
+function stageLabel(i){ if(isTrasa()){ if(i>=TRASA_FIGHTS.length) return `BIS · ${i+1}`; const F=TRASA_FIGHTS[i],st=TRASA[F.si]; return `AKT ${ACT_ROMAN[st.act]} · ETAP ${st.no}/4`; }
+  return i<TOUR_LEN?`ETAP ${i+1}/${TOUR_LEN}`:`BIS · ETAP ${i+1}`; }
 async function startWave(i){
-  S.wave=i; const def=stageDef(i); statStage(i+1); const ei=ENEMIES.findIndex(e=>e.name===def.name); audio.playStageBgm(ei,!!def.endless);
+  S.wave=i; const def=stageDef(i); statStage(i+1); const ei=def.bgm??ENEMIES.findIndex(e=>e.name===def.name); audio.playStageBgm(ei,!!def.endless);
   const intro=Math.max(0,(audio.introUntil||0)-performance.now()); // po START z menu: najpierw wybrzmiewa wejście
-  audio.say(def.endless?'annBis':'annStage'+(i+1),250+intro); setTimeout(()=>audio.play('boss'+(ei+1)+'Spawn'),(def.endless?1500:2100)+intro);
+  const firstOfStage=!def.fight||def.fight.fi===0;
+  // nagrania lektora dotyczą starej trasy (nazwy dawnych bossów) – w nowej trasie na razie tylko tłum
+  if(def.img&&!def.endless){ if(firstOfStage) setTimeout(()=>audio.play('crowdCheer'),400+intro); }
+  else if(firstOfStage||def.endless) audio.say(def.endless?'annBis':'annStage'+(i+1),250+intro);
+  if(!def.img||def.boss) setTimeout(()=>audio.play(def.img?'crowdRoar':'boss'+(ei+1)+'Spawn'),(def.endless?1500:2100)+intro);
   const defs=[def,...(def.adds||[])];
   S.foes=defs.map(d=>({def:d,hp:d.hp,maxHp:d.hp,block:0,str:d.bisStr||0,vuln:0,stun:0,turn:0,ptr:0,eturn:0,order:null,intent:d.pattern[0]}));
+  S.foes.forEach(f=>{ f.plan=planEnemyTurn(f); });
   sceneEl.querySelectorAll('.foe').forEach((el,k)=>{ if(k>0) el.remove(); });
   S.foes.forEach((f,k)=>{ f.el=k===0?$('foe0'):makeFoeEl(k); f.el.style.visibility=''; });
   S.tgt=S.cur=0; enemyEl=S.foes[0].el;
@@ -2463,11 +2593,14 @@ async function startWave(i){
   $('waveLabel').innerHTML=`${stageLabel(i)}<small>${def.loc}</small>`;
   S.foes.forEach((f,k)=>{ setEnemySprite(f.def,f.el,k===0); void f.el.offsetWidth; f.el.classList.add('enter'); });
   layoutFoes(); setTarget(S.foes[0],true);
-  setHeroBeat([110,140,120,150,130][def.frame]||120); Weather.setMode(def.weather); audio.setTrack(Math.min(2,def.frame===4?2:def.frame%3));
+  setHeroBeat([110,140,120,150,130][def.frame??def.bgm??0]||120); Weather.setMode(def.weather); const fr=def.frame??def.bgm??0; audio.setTrack(Math.min(2,fr===4?2:fr%3));
   cardEls.forEach(el=>el.remove()); cardEls.clear();
-  S.hand=[]; S.discard=[]; S.exhaust=[]; S.bturn=0; S.cardBonus={}; S.spikes=0; S.gigDouble=false; S.gigPlayed=false; S.tempUp={}; S.plating=0; S.energyDebt=0; S.atkBonus=0; S.pStr=0; S.hitsTaken=0; S.costMod={}; S.exhaustOnce={}; S.freeTurn={}; S.keepArmor=false; S.forceEnd=false; S.vulnP=0; S.bleed=0; S.draw=shuffle(S.deck.map(c=>c)); S.gig=0; S.weak=0; S.armor=0; S.busy=true;
+  S.hand=[]; S.discard=[]; S.exhaust=[]; S.bturn=0; S.cardBonus={}; S.spikes=0; S.gigDouble=false; S.gigPlayed=false; S.tempUp={}; S.plating=0; S.energyDebt=0; S.atkBonus=0; S.pStr=0; S.hitsTaken=0; S.costMod={}; S.exhaustOnce={}; S.freeTurn={}; S.keepArmor=false; S.forceEnd=false; S.vulnP=0; S.bleed=0; S.draw=shuffle(S.deck.map(c=>c)); S.gig=0; S.weak=0; S.armor=0; S.busy=true; S.wet=false; S.pbUid=null;
+  S.stageMod=def.mod||null; if(def.mod==='sciana') S.atkBonus=2; if(def.mod==='wilgoc') addCurseCards('zlamana',1,true);
   renderStatus();
-  const b=$('banner'); b.innerHTML=`<h2>${def.final?'FINAŁ':def.endless?'BIS '+(i+1):'ETAP '+(i+1)}</h2><p>${def.name}</p>`; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+  const st=def.stage, bTitle=st?(def.final&&def.boss?'FINAŁ':`AKT ${ACT_ROMAN[st.act]} · ETAP ${st.no}`):(def.final?'FINAŁ':def.endless?'BIS '+(i+1):'ETAP '+(i+1));
+  const bSub=st?(def.boss?def.name:def.fight.elite?'ELITA · '+st.name:`${st.name} · walka ${def.fight.fi+1}/${st.fights.length}`):def.name;
+  const b=$('banner'); b.innerHTML=`<h2>${bTitle}</h2><p>${bSub}</p>`; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
   await sleep(1300); await startPlayerTurn();
 }
 
@@ -2576,8 +2709,8 @@ function showMenu(){
   $('rules').classList.add('hidden');
   menuEl.classList.remove('hidden','fade'); MenuFx.start();
 }
-async function startTour(){
-  if(menuEl.classList.contains('fade')) return;
+async function startTour(mode='trasa'){
+  if(menuEl.classList.contains('fade')) return; gameMode=mode;
   enterFullscreen();
   audio.init(); audio.introUntil=performance.now()+(audio.has('startGig')?3800:0);
   audio.startBGM(); audio.fadeInBgm(3000); audio.play('startGig');
@@ -2586,11 +2719,12 @@ async function startTour(){
   await sleep(800); menuEl.classList.add('hidden'); MenuFx.stop();
 }
 // muzyka menu rusza przy pierwszym dotknięciu (przeglądarki blokują autoodtwarzanie); START włącza od razu muzykę etapu
-menuEl.addEventListener('pointerdown',e=>{ if(audio.bgmWanted||e.target.closest('[data-menu="start"]')) return; audio.init(); audio.startMenuBGM(); });
+menuEl.addEventListener('pointerdown',e=>{ if(audio.bgmWanted||e.target.closest('[data-menu="start"],[data-menu="classic"]')) return; audio.init(); audio.startMenuBGM(); });
 menuEl.addEventListener('click',e=>{
   const t=e.target.closest('[data-menu]'); if(!t) return;
   const a=t.dataset.menu;
-  if(a==='start') startTour();
+  if(a==='start') startTour('trasa');
+  else if(a==='classic') startTour('classic');
   else if(a==='rules'){ buildGallery(); $('rules').classList.remove('hidden'); $('rules').scrollTop=0; audio.init(); audio.play('select'); }
   else if(a==='close') $('rules').classList.add('hidden');
 });
@@ -2678,7 +2812,7 @@ function gameOver(){
         ${rec}
         <p class="sub">Pokonał cię: ${S.enemy.def.name}</p>
         <div class="vic-stats">
-          <div><b>${S.wave<TOUR_LEN?(S.wave+1)+'/'+TOUR_LEN:'BIS '+(S.wave+1)}</b><small>ETAP</small></div><div><b>${S.turns}</b><small>TURY</small></div><div><b>${S.dealt}</b><small>OBRAŻENIA</small></div>
+          <div><b>${S.wave<tourLen()?(S.wave+1)+'/'+tourLen():'BIS '+(S.wave+1)}</b><small>${isTrasa()?'WALKA':'ETAP'}</small></div><div><b>${S.turns}</b><small>TURY</small></div><div><b>${S.dealt}</b><small>OBRAŻENIA</small></div>
           <div><b>${S.played}</b><small>KARTY</small></div><div><b>${S.deck.length}</b><small>TALIA</small></div><div><b>${S.enemy.hp}</b><small>HP WROGA</small></div>
         </div>
         <button class="btn big" data-act="restart">JESZCZE RAZ</button>
@@ -2687,7 +2821,9 @@ function gameOver(){
     if(Assets.defeat) overlayEl.style.backgroundImage=`url('${Assets.defeat}')`;
   },1100);
 }
-function newGame(){ bsEl.classList.add('hidden'); newState(); S.recordsBefore=Stats.load(); grantRelic(); setHeroSprite(); hideOverlay(); startWave(0); }
+let gameMode='trasa';
+function afterReward(){ const F=isTrasa()&&!S.endless&&TRASA_FIGHTS[S.wave]; if(F&&!F.last) return startWave(S.wave+1); showBackstage(); }
+function newGame(mode=gameMode){ gameMode=mode; bsEl.classList.add('hidden'); newState(); S.mode=mode; S.recordsBefore=Stats.load(); grantRelic(); setHeroSprite(); hideOverlay(); startWave(0); }
 overlayEl.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]'); if(!t) return;
   const a=t.dataset.act;
@@ -2695,8 +2831,8 @@ overlayEl.addEventListener('click',e=>{
   else if(a==='restart') newGame();
   else if(a==='bis'){ audio.play('crowdChant'); S.over=false; S.endless=true; S.recordsBefore=Stats.load(); S.hp=Math.min(S.maxHp,S.hp+Math.round(S.maxHp*.3)); hideOverlay(); showReward(); }
   else if(a==='menu') showMenu();
-  else if(a==='pick'){ audio.play('cardPick'); S.deck.push(makeCard(t.dataset.id)); hideOverlay(); showBackstage(); }
-  else if(a==='skip'){ S.maxHp+=6; S.hp+=6; hideOverlay(); showBackstage(); }
+  else if(a==='pick'){ audio.play('cardPick'); S.deck.push(makeCard(t.dataset.id)); hideOverlay(); afterReward(); }
+  else if(a==='skip'){ S.maxHp+=6; S.hp+=6; hideOverlay(); afterReward(); }
 });
 
 /* ---------- STEROWANIE DOTYKIEM ---------- */
