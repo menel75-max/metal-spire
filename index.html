@@ -2000,6 +2000,28 @@ function cardClass(id,up=false){ const d=CARDS[id]; return 'card '+d.type+(d.arc
 function createCardEl(c){ const el=document.createElement('div'); el.className=cardClass(c.id,isUp(c)); el.dataset.uid=c.uid; el.dataset.cid=c.id; el.innerHTML=cardHTML(c.id,isUp(c)); return el; }
 function cardSize(){ const W=handEl.clientWidth,H=handEl.clientHeight; let cw=Math.max(76,Math.min(140,W*.31)); cw=Math.min(cw,(H-56)/1.45/1.12); return {W,H,cw,ch:cw*1.45}; }
 function pilePos(pile){ const {cw,ch}=cardSize(),p=$(pile); return {x:p.offsetLeft+p.offsetWidth/2-cw/2,y:p.offsetTop+p.offsetHeight/2-ch/2}; }
+/* Dopasowanie opisu: gdy tekst nie mieści się w polu opisu, dostaje mniejszą czcionkę – dokładnie tyle, ile trzeba,
+   najwyżej do DESC_MIN. Działa dla każdej karty na ekranie (ręka, nagrody, talia, podgląd) i poprawia się sam,
+   gdy karta zmieni rozmiar albo treść (np. wartości opisu w trakcie walki). */
+const DESC_MIN=.6;
+function fitDesc(d){
+  const sp=d.firstElementChild; if(!sp) return;
+  sp.style.fontSize='';
+  const cs=getComputedStyle(d), av=d.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  if(av<=0||sp.scrollHeight<=av+1) return;            // ukryta karta albo tekst się mieści
+  let lo=DESC_MIN,hi=1;                                 // szukanie połówkowe największej czcionki, która się mieści
+  for(let i=0;i<7;i++){ const m=(lo+hi)/2; sp.style.fontSize=m+'em'; if(sp.scrollHeight<=av+1) lo=m; else hi=m; }
+  sp.style.fontSize=lo+'em';
+}
+const descFitQueue=new Set();
+function queueFit(d){ if(!descFitQueue.size) requestAnimationFrame(()=>{ const q=[...descFitQueue]; descFitQueue.clear(); q.forEach(fitDesc); }); descFitQueue.add(d); }
+const descRO=new ResizeObserver(es=>es.forEach(e=>queueFit(e.target)));
+function watchDescs(root){ if(root.nodeType!==1) return; const list=root.matches?.('.cdesc')?[root]:[...root.querySelectorAll('.cdesc')]; list.forEach(d=>{ descRO.observe(d); queueFit(d); }); }
+new MutationObserver(ms=>{ for(const m of ms){ const d=m.target.closest?.('.cdesc')||m.target.parentElement?.closest?.('.cdesc'); if(d) queueFit(d); m.addedNodes.forEach(watchDescs); } })
+  .observe(document.body,{childList:true,subtree:true,characterData:true});
+watchDescs(document.body);
+document.fonts?.ready.then(()=>document.querySelectorAll('.cdesc').forEach(queueFit));
+
 function syncHand(){
   const {cw,ch}=cardSize(),dp=pilePos('drawPile');
   S.hand.forEach(c=>{ if(cardEls.has(c.uid)) return;
