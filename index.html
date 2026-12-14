@@ -438,7 +438,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 #relicTip.show{opacity:1;transform:none}
 #relicTip b{display:block;color:var(--gold);font-size:13px;margin-bottom:2px}
 #relicTip span{font-size:12px;color:#ddd;font-family:Arial,sans-serif;line-height:1.3}
-#relicTip::before{content:'';position:absolute;top:-8px;left:16px;border:6px solid transparent;border-bottom-color:var(--gold);border-top:0}
+#relicTip::before{content:'';position:absolute;top:-8px;left:var(--ax,16px);border:6px solid transparent;border-bottom-color:var(--gold);border-top:0}
 .relic-gain{display:flex;align-items:center;gap:12px;text-align:left;margin:4px auto 12px;padding:10px 12px;max-width:330px;border-radius:12px;background:rgba(245,183,0,.08);border:1px solid rgba(245,183,0,.5);animation:pop .5s}
 .relic.big{width:58px;height:58px;flex:0 0 58px;pointer-events:none}
 .relic.big img{width:50px;height:50px}.relic.big .relic-emoji{font-size:30px}
@@ -717,6 +717,9 @@ html:fullscreen,html:-webkit-full-screen{background:#000}
 @keyframes tgtBob{to{transform:translateY(3px)}}
 
 .fp-int{display:flex;justify-content:center;gap:3px;margin-bottom:3px;min-height:24px}
+.fpi[data-foe]{pointer-events:auto;cursor:pointer}.fpi[data-foe]:active{transform:scale(.92)}
+#relicTip.intent-tip{border-color:#d0142c}#relicTip.intent-tip::before{border-bottom-color:#d0142c}
+#relicTip.intent-tip b{display:flex;align-items:center;gap:5px;color:#ffcf5a}#relicTip.intent-tip b img{width:22px;height:22px;object-fit:contain;flex:none}
 .fpi{display:inline-flex;align-items:center;gap:1px;background:rgba(0,0,0,.62);border:1px solid #000;border-radius:12px;padding:1px 5px 1px 1px;font:700 12px/1 var(--ui);color:#fff;text-shadow:0 0 3px #000}
 .fpi img{width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 1px #000)}
 .fpi.atak b,.fpi.multi b{color:#ff6a6a}.fpi.obrona b{color:#8fd0ff}.fpi.wzmocnienie b{color:#ffbe6b}.fpi.podatnosc b,.fpi.oslabienie b,.fpi.klatwa b{color:#d6a8ff}
@@ -1882,7 +1885,22 @@ function showPassiveTip(btn){
   tip.classList.remove('show'); void tip.offsetWidth; tip.classList.add('show');
   clearTimeout(tipTimer); tipTimer=setTimeout(()=>tip.classList.remove('show'),3600);
 }
+/* dymek zamiaru: stuknięcie w ikonę nad wrogiem pokazuje, co wróg planuje */
+function showIntentTip(badge){
+  const e=S.foes[+badge.dataset.foe]; if(!e||e.dead||e.hp<=0) return;
+  const k=+badge.dataset.k,pl=e.plan||[],m=k<0?{type:'stun'}:pl[k]; if(!m) return;
+  const i=intentInfo(e,m,true),tip=$('relicTip'),g=gameEl.getBoundingClientRect(),b=badge.getBoundingClientRect();
+  const sub=k<0?`${e.def.name} jest ogłuszony – nic nie zrobi w swojej turze.`:`${e.def.name} zagra to w swojej turze${pl.length>1?` (ruch ${k+1} z ${pl.length})`:''}.`;
+  tip.innerHTML=`<b>${badge.querySelector('img').outerHTML}${i.name||'Ogłuszony'}</b><span>${i.desc}</span><span class="tip-sub">${sub}</span>`;
+  const left=Math.max(8,Math.min(g.width-228,b.left+b.width/2-g.left-110));
+  tip.style.left=left+'px'; tip.style.top=(b.bottom-g.top+8)+'px';
+  tip.style.setProperty('--ax',Math.max(8,Math.min(200,b.left+b.width/2-g.left-left-6))+'px');
+  tip.classList.add('intent-tip'); tip.classList.remove('show'); void tip.offsetWidth; tip.classList.add('show');
+  clearTimeout(tipTimer); tipTimer=setTimeout(()=>tip.classList.remove('show'),4500);
+}
 document.addEventListener('pointerdown',e=>{
+  const ib=e.target.closest('.fpi[data-foe]'); if(ib){ e.stopPropagation(); showIntentTip(ib); audio.play('select'); return; }
+  $('relicTip').classList.remove('intent-tip'); $('relicTip').style.removeProperty('--ax');
   const pb=e.target.closest('.chip.passive'); if(pb){ e.stopPropagation(); showPassiveTip(pb); return; }
   const btn=e.target.closest('.relic');
   if(btn){ e.stopPropagation(); showRelicTip(btn); audio.play('select'); }
@@ -1993,11 +2011,12 @@ function intentKey(m,e){ if(!m) return null; if(e&&e.stun) return 'ogluszenie';
   if(m.dmg) return (m.times||1)>1?'multi':'atak'; if(m.card||m.drain||m.burn) return 'klatwa'; if(m.vulnP) return 'podatnosc'; if(m.weakP) return 'oslabienie';
   if(m.bleed) return 'krwawienie'; if(m.block||m.allyBlock) return 'obrona'; if(m.str||m.allyStr||m.heal||m.allyHeal) return 'wzmocnienie'; return 'specjalny'; }
 function intentBadge(e){ const pl=e.plan||[]; if(e.hp<=0||e.dead||!pl.length) return '';
-  if(e.stun) return `<span class="fpi">${INT_IC('ogluszenie')}<b>—</b></span>`;
-  return pl.map(m=>{ const k=intentKey(m,e); let v='';
+  const fi=S.foes.indexOf(e);
+  if(e.stun) return `<span class="fpi" data-foe="${fi}" data-k="-1">${INT_IC('ogluszenie')}<b>—</b></span>`;
+  return pl.map((m,mk)=>{ const k=intentKey(m,e); let v='';
     if(m.dmg){ const d=calcEnemyDmg(m.dmg,e),t=(m.times||1)*(e.doubleNext?2:1); v=t>1?`${d}×${t}`:`${d}`; }
     else if(m.block) v='+'+m.block; else if(m.str) v='+'+m.str; else if(m.vulnP) v=String(m.vulnP); else if(m.weakP) v=String(m.weakP);
-    return `<span class="fpi ${k}" title="${m.name}">${INT_IC(k)}${v?`<b>${v}</b>`:''}</span>`; }).join(''); }
+    return `<span class="fpi ${k}" data-foe="${fi}" data-k="${mk}">${INT_IC(k)}${v?`<b>${v}</b>`:''}</span>`; }).join(''); }
 function renderPlates(){
   S.foes.forEach(f=>{ const pi=f.el&&f.el.querySelector('.fp-int'); if(pi) pi.innerHTML=intentBadge(f); });
   if(S.foes.length<2) return;
@@ -2128,12 +2147,11 @@ function setArmor(el,bar,v){
   else { el.classList.remove('on'); el.dataset.v=0; }
   bar.classList.toggle('blocked',v>0);
 }
-function intentInfo(){
-  const e=S.enemy,it=e.intent||{};
+function intentInfo(e=S.enemy,it=e.intent||{},planned=false){
   if(e.stun||it.type==='stun') return {ic:'💫',cls:'stun',name:'Ogłuszony',val:'—',desc:'Traci tę turę'};
   const parts=[]; let val='',ic='🔥',cls=it.type==='attack'?'atk':it.type==='block'?'def':it.type==='curse'?'curse':'buff';
   if(it.breakArmor) parts.push('Niszczy Twój Pancerz');
-  if(it.dmg){ const v=calcEnemyDmg(it.dmg),t=(it.times||1)*(e.doubleNow?2:1); val=t>1?`${v}×${t}`:`${v}`; ic='⚔️'; parts.push(t>1?`Zadaje ${v} obr. ${t} razy`:`Zadaje ${v} obr.`); }
+  if(it.dmg){ const v=calcEnemyDmg(it.dmg,e),t=(it.times||1)*((planned?e.doubleNext:e.doubleNow)?2:1); val=t>1?`${v}×${t}`:`${v}`; ic='⚔️'; parts.push(t>1?`Zadaje ${v} obr. ${t} razy`:`Zadaje ${v} obr.`); }
   if(it.selfDmg) parts.push(`sam traci ${it.selfDmg} HP`);
   if(it.block){ if(!val){ val='+'+it.block; ic='🛡️'; } parts.push(`+${it.block} Pancerza`); }
   if(it.str){ if(!val){ val='+'+it.str; ic='🔥'; } parts.push(`+${it.str} Siły`); }
@@ -3154,6 +3172,7 @@ handEl.addEventListener('pointerup',e=>endDrag(false,e));
 handEl.addEventListener('pointercancel',()=>endDrag(true));
 
 sceneEl.addEventListener('click',e=>{
+  if(e.target.closest('.fpi')) return; // stuknięcie w ikonę zamiaru tylko pokazuje dymek
   if(e.target.closest('#muteBtn')) return;
   const fe=e.target.closest('.foe'),f=fe&&S&&S.foes.find(q=>q.el===fe);
   if(f&&f.hp>0&&!f.dead&&S.foes.length>1&&!S.over) setTarget(f,!!S.selected);
