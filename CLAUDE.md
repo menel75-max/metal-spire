@@ -4,8 +4,8 @@ Karcianka w stylu Slay the Spire z motywem heavy metalu, po polsku, na telefon. 
 
 ## Git i publikacja
 - Commity po polsku.
-- Każda większa faza na osobnej gałęzi (np. `faza6-grafiki`). Po zrzutach ekranu i akceptacji użytkownika: fast-forward na `main`.
-- Drobne poprawki, podmiany grafik i poprawki zgłoszone przez użytkownika idą prosto na `main`, chyba że poprosi inaczej.
+- **Do odwołania przez użytkownika: wszystkie zmiany, także większe fazy, od razu na `main`** (po sprawdzeniu zrzutami), bez czekania na akceptację.
+- Gdy użytkownik odwoła powyższe: każda większa faza na osobnej gałęzi (np. `faza6-grafiki`), a po zrzutach i akceptacji fast-forward na `main`. Drobne poprawki zawsze prosto na `main`.
 - Nigdy nie nadpisuj historii (bez `push --force`).
 
 ## Gra
