@@ -371,6 +371,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 @keyframes btnsIn{from{opacity:0;transform:translateY(30px)}}
 .mbtn{width:min(86%,320px);padding:12px 10px;border-radius:12px;font-family:var(--ui);font-weight:700;font-size:15px;letter-spacing:3px;background:rgba(15,15,18,.85);border:2px solid #555;box-shadow:0 4px 0 #000;color:#ddd}
 .mbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+.menu-save{font-family:var(--ui);font-size:12px;color:#e8d3a8;text-align:center;line-height:1.35;margin:-4px 0 4px;text-shadow:0 1px 2px #000}.menu-save small{color:#9a8a70;font-size:10.5px}
 .mbtn.main{padding:17px 10px;font-family:var(--metal);font-size:28px;letter-spacing:3px;color:#fff;background:linear-gradient(#e0263b,#7a0412);border:2px solid #000;box-shadow:0 0 0 2px #c33,0 6px 0 #3b0006,0 0 26px rgba(255,40,20,.55);text-shadow:0 2px 0 #000;animation:mainPulse 1.8s ease-in-out infinite}
 @keyframes mainPulse{50%{box-shadow:0 0 0 2px #f55,0 6px 0 #3b0006,0 0 40px rgba(255,80,20,.85)}}
 .menu-note{font-size:10.5px;color:#888;text-align:center;font-family:Arial,sans-serif;max-width:320px;line-height:1.35}
@@ -930,7 +931,9 @@ html:fullscreen,html:-webkit-full-screen{background:#000}
       </div>
       <div class="menu-hero" id="menuHero"></div>
       <div class="menu-btns">
-        <button class="mbtn main" data-menu="start">ROZPOCZNIJ TRASĘ</button>
+        <button class="mbtn main hidden" data-menu="continue" id="menuCont">KONTYNUUJ TRASĘ</button>
+        <div class="menu-save hidden" id="menuSave"></div>
+        <button class="mbtn main" data-menu="start" id="menuStart">ROZPOCZNIJ TRASĘ</button>
         <button class="mbtn" data-menu="classic">STARA TRASA (5 BOSSÓW)</button>
         <button class="mbtn" data-menu="rules">ZASADY I KARTY</button>
         <div class="records" id="records">
@@ -2861,6 +2864,27 @@ async function startWave(i){
 /* ---------- NAKŁADKI ---------- */
 function showOverlay(html,cls=''){ overlayEl.className=cls; overlayEl.style.backgroundImage=''; overlayEl.innerHTML=html; void overlayEl.offsetWidth; overlayEl.classList.add('show'); }
 function hideOverlay(){ overlayEl.className=''; overlayEl.style.backgroundImage=''; }
+/* ================= ZAPIS GRY (localStorage) =================
+   Nowa trasa zapisuje się sama przy każdym wejściu na mapę i na ekran nowego aktu.
+   Wyjście w trakcie walki = powrót na mapę przed tą walką. Zapis znika po zwycięstwie lub porażce. */
+const SAVE_KEY='metalSpireSave_v1';
+const SAVE_SKIP=new Set(['enemy','foes','draw','hand','discard','exhaust','riffs','selected','playing','shop','busy','tgt','cur']);
+function saveGame(){ if(!S||S.mode!=='trasa'||S.over||S.endless) return;
+  try{ const d={}; for(const k of Object.keys(S)){ if(SAVE_SKIP.has(k)) continue; const v=S[k]; if(typeof v==='function'||v instanceof Element) continue; d[k]=v; }
+    localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,t:Date.now(),S:d},(k,v)=>v instanceof Element?undefined:v)); }catch(e){} }
+function loadSave(){ try{ const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); return d&&d.v===1&&d.S&&TRASA[d.S.si]?d:null; }catch(e){ return null; } }
+function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+function renderMenuSave(){ const d=loadSave(),c=$('menuCont'),i=$('menuSave'),st=$('menuStart');
+  c.classList.toggle('hidden',!d); i.classList.toggle('hidden',!d); st.classList.toggle('main',!d); delete st.dataset.sure; st.textContent=d?'NOWA TRASA':'ROZPOCZNIJ TRASĘ';
+  if(!d) return; const x=d.S,t=TRASA[x.si],tm=new Date(d.t);
+  i.innerHTML=`Akt ${ACT_ROMAN[t.act]} · Etap ${t.no}/4 ${t.name} · ${x.hp}/${x.maxHp} HP · ${x.gold||0} biletów · ${(x.relics||[]).length} rel.<br><small>zapisano ${tm.toLocaleDateString('pl-PL')} ${tm.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}</small>`; }
+async function continueTour(){ const d=loadSave(); if(!d||menuEl.classList.contains('fade')) return showMenu();
+  gameMode='trasa'; enterFullscreen(); audio.init(); audio.startBGM(); audio.fadeInBgm(2000); audio.play('startGig');
+  menuEl.classList.add('fade'); bsEl.classList.add('hidden'); newState();
+  Object.assign(S,d.S); S.over=false; S.busy=true; S.foes=[]; S.riffs=[]; S.shop=null;
+  uidC=Math.max(uidC,...S.deck.map(c=>+c.uid||0)); setHeroSprite(); renderRelics(); hideOverlay();
+  audio.playStageBgm(TRASA[S.si].bgm,false); showTourMap();
+  await sleep(800); menuEl.classList.add('hidden'); MenuFx.stop(); }
 /* ================= REKORDY (localStorage) ================= */
 const STATS_KEY='metal_deck_stats';
 const STATS_DEFAULT={toursWon:0,maxStage:0,totalGigsPlayed:0,bestDamage:0};
@@ -2967,7 +2991,7 @@ function applyHudIcons(){
   document.querySelectorAll('#rules li').forEach(li=>li.innerHTML=withIcons(li.innerHTML));
 }
 function showMenu(){
-  applyHudIcons(); renderMenuRecords();
+  applyHudIcons(); renderMenuRecords(); renderMenuSave();
   hideOverlay(); if(audio.bgmWanted) audio.startMenuBGM();
   const miss=Object.keys(IMAGE_FILES).filter(k=>!Assets.loaded[k]).map(k=>IMAGE_FILES[k]);
   $('menuNote').textContent=miss.length?`Brak w ./assets/: ${miss.join(', ')} – używam grafik zastępczych.`:(!Assets.canvasOK?'Plik otwarty lokalnie – używam zapasowego filtra. Na GitHub Pages zadziała w pełni.':'');
@@ -2990,7 +3014,8 @@ menuEl.addEventListener('pointerdown',e=>{ if(audio.bgmWanted||e.target.closest(
 menuEl.addEventListener('click',e=>{
   const t=e.target.closest('[data-menu]'); if(!t) return;
   const a=t.dataset.menu;
-  if(a==='start') startTour('trasa');
+  if(a==='continue') continueTour();
+  else if(a==='start'){ if(loadSave()&&!t.dataset.sure){ t.dataset.sure=1; t.textContent='NA PEWNO? ZAPIS PRZEPADNIE'; audio.init(); audio.play('noMoney'); return; } startTour('trasa'); }
   else if(a==='classic') startTour('classic');
   else if(a==='rules'){ buildGallery(); $('rules').classList.remove('hidden'); $('rules').scrollTop=0; audio.init(); audio.play('select'); }
   else if(a==='close') $('rules').classList.add('hidden');
@@ -3057,7 +3082,7 @@ function showReward(){
   <button class="btn ghost" data-act="skip">Pomiń (+6 maks. HP)</button></div>`);
 }
 function showVictory(){
-  S.over=true; const rec=finishTourStats(true); audio.jingle('jingleVictory'); if(!audio.has('jingleVictory')) setTimeout(()=>audio.play('gig'),900);
+  if(S.mode==='trasa') clearSave(); S.over=true; const rec=finishTourStats(true); audio.jingle('jingleVictory'); if(!audio.has('jingleVictory')) setTimeout(()=>audio.play('gig'),900);
   audio.play('crowdRoar'); if(S.newRecord){ audio.say('annRecord',1200); audio.say('annVictory',3600); } else audio.say('annVictory',1200);
   showOverlay(`<div class="victory-box end-box">
     <div class="vic-title"><div class="vic-top">TRASA PODBITA!</div><h1 class="logo">LEGENDA<br><span>METALU</span></h1></div>
@@ -3075,7 +3100,7 @@ function showVictory(){
   if(Assets.victory) overlayEl.style.backgroundImage=`url('${Assets.victory}')`;
 }
 function gameOver(){
-  S.over=true; heroEl.classList.add('dying'); audio.jingle('jingleDefeat'); setTimeout(()=>audio.play('crowdBoo'),300); audio.say('annDefeat',900); buzz([300,100,300]);
+  if(S.mode==='trasa') clearSave(); S.over=true; heroEl.classList.add('dying'); audio.jingle('jingleDefeat'); setTimeout(()=>audio.play('crowdBoo'),300); audio.say('annDefeat',900); buzz([300,100,300]);
   const rec=finishTourStats(false);
   setTimeout(()=>{
     showOverlay(`<div class="end-box">
@@ -3108,7 +3133,7 @@ function routeNext(){
 const ACT_NAMES=['','KLUBY','WIELKIE SCENY'];
 function showActIntro(){
   const prev=TRASA[S.si-1],st=TRASA[S.si],act=st.act,bossOf=t=>FOES[t.fights[1].boss];
-  const healed=S.maxHp-S.hp; S.hp=S.maxHp; renderStatus();
+  const healed=S.maxHp-S.hp; S.hp=S.maxHp; renderStatus(); saveGame();
   audio.playStageBgm(st.bgm,false); audio.play('bus'); setTimeout(()=>audio.play('crowdRoar'),1600); buzz([80,60,160]);
   const stages=TRASA.filter(t=>t.act===act).map(t=>{ const b=bossOf(t);
     return `<div class="ai-stage"><img src="assets/foes/${b.img}.webp" alt=""${b.filter?` style="filter:${b.filter}"`:''}><div><small>ETAP ${t.no}</small><b>${t.name}</b><span>${b.name}</span></div></div>`; }).join('');
@@ -3165,6 +3190,7 @@ function shopAct(a,t){
   if(a==='shopout'){ S.shop=null; hideOverlay(); routeNext(); }
 }
 function showTourMap(){
+  saveGame();
   const st=TRASA[S.si],act=st.act,pos=MAP_POS[act];
   const marks=TRASA.map((t,i)=>({t,i})).filter(x=>x.t.act===act).map(({t,i})=>{ const y=pos[t.no-1]*100;
     return `<div class="tm-stage${i<S.si?' done':i===S.si?' cur':''}" style="top:${y}%">${i<S.si?'<span class="tm-stamp">ZAGRANE</span>':i===S.si?'<span class="tm-pin">🤘</span>':''}</div>`; }).join('');
