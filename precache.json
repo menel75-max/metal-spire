@@ -1,5 +1,5 @@
 {
-"version": "f974ace5a8",
+"version": "d05f964303",
 "files": {
 "assets/archetypes-2.webp": "f118e03d9e",
 "assets/archetypes-3.webp": "8c706bb6a1",
@@ -132,7 +132,7 @@
 "assets/jingle-victory.mp3": "8c97605847",
 "assets/mapa-akt1.webp": "e2bfd94041",
 "assets/mapa-akt2.webp": "f26df83242",
-"assets/menu-bg.webp": "424d76e1d5",
+"assets/menu-bg.webp": "3e1791efdd",
 "assets/relics.webp": "3532060b24",
 "assets/ruchy/r_akordZaglady.webp": "4c506a76ba",
 "assets/ruchy/r_blastBeat.webp": "9cb4557a76",
@@ -198,7 +198,7 @@
 "assets/sfx/trash.mp3": "10d7245100",
 "assets/sfx/ui-select.mp3": "22645503c2",
 "assets/sfx/upgrade.mp3": "4a5c660d21",
-"assets/victory-bg.webp": "09f3ebb54c",
+"assets/victory-bg.webp": "0b03fd550a",
 "assets/vox/ann-backstage.mp3": "c1e0ff8c7f",
 "assets/vox/ann-bis.mp3": "938c97efca",
 "assets/vox/ann-defeat.mp3": "e3bc838f22",
@@ -238,7 +238,7 @@
 "assets/wydarzenia/lombard.webp": "9ec641c688",
 "assets/wydarzenia/menedzer.webp": "bb2676157d",
 "assets/wydarzenia/wrzask.webp": "a2f6fe5dfc",
-"index.html": "bb81896c93",
+"index.html": "72256079a3",
 "manifest.webmanifest": "823f7750b9"
 }
 }
