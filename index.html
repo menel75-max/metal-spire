@@ -385,6 +385,13 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .rules-box h2{font-family:var(--metal);font-size:30px;color:#fff;text-shadow:0 0 14px var(--red);text-align:center;margin:6px 0 10px}
 .rules-x{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:max(12px,calc(50% - 228px));box-shadow:0 2px 10px #000;width:40px;height:40px;border-radius:50%;background:#1a1a1e;border:2px solid #666;font-size:18px;z-index:2}
 .rpage.hidden{display:none}
+.ask-box{min-height:calc(100vh - 90px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:0 6px}
+.ask-top{font:600 13px/1 var(--ui);letter-spacing:4px;color:var(--gold)}
+.ask-box h2{font-size:40px!important;line-height:1.05;margin:0!important}
+.ask-box p{font:400 15px/1.45 var(--ui);color:#e8dccb;max-width:330px;margin:0 0 6px}
+.ask-box .btn{width:100%;max-width:320px}
+.ask-box .btn.big{font-size:20px;padding:15px 12px}
+.ask-box small{font:400 12px var(--ui);color:#a99}
 .rh-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .rh-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-height:min(62vh,470px);padding:12px 8px 16px;border-radius:16px;border:2px solid #5a1520;background:#140a0e;overflow:hidden;color:#fff;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.6)}
 .rh-tile:active{transform:scale(.97)}
@@ -1078,6 +1085,16 @@ html:fullscreen,html:-webkit-full-screen{background:#000}
     <div id="rules" class="hidden">
       <div class="rules-box">
         <button class="rules-x" data-menu="close" aria-label="Zamknij">✕</button>
+        <div id="rulesAsk" class="rpage hidden">
+          <div class="ask-box">
+            <div class="ask-top">PIERWSZY RAZ NA TRASIE?</div>
+            <h2>WITAJ,<br>METALOWCU!</h2>
+            <p>Krótki samouczek pokaże w 9 krokach, jak grać: karty, Decybele, GIG, Hype tłumu i mapę trasy. Każdy krok ma małe ćwiczenie.</p>
+            <button class="btn big" data-ask="tut">🎓 POKAŻ SAMOUCZEK</button>
+            <button class="btn ghost" data-ask="play">🤘 GRAM OD RAZU</button>
+            <small>Samouczek znajdziesz zawsze w menu: „Zasady i karty”.</small>
+          </div>
+        </div>
         <div id="rulesHome" class="rpage">
           <h2>ZASADY I KARTY</h2>
           <div class="rh-tiles">
@@ -3247,7 +3264,7 @@ const MenuFx={
 /* ================= ZASADY: plansza (Zasady | Karty) i samouczek ================= */
 const TUT_DONE='metalSpireTut_v1';
 let tutI=0;
-function showRulesPage(p){ ['Home','Tut','Cards'].forEach(k=>$('rules'+k).classList.toggle('hidden',k.toLowerCase()!==p)); $('rules').scrollTop=0;
+function showRulesPage(p){ ['Ask','Home','Tut','Cards'].forEach(k=>$('rules'+k).classList.toggle('hidden',k.toLowerCase()!==p)); $('rules').scrollTop=0;
   if(p==='cards') buildGallery(); if(p==='tut') renderTut(); if(p==='home') renderRulesHome(); }
 function renderRulesHome(){ const t=document.querySelector('.rh-tile.cards .rh-art'); if(!t||t.dataset.ok) return; t.dataset.ok=1;
   t.innerHTML='<div class="rh-fan">'+['statyw','gig','kabel'].filter(id=>CARDS[id]).map((id,k)=>`<div class="${cardClass(id)} static" style="transform:rotate(${(k-1)*10}deg) translateX(${(k-1)*6}px)">${cardHTML(id)}</div>`).join('')+'</div>'; }
@@ -3326,10 +3343,18 @@ function renderTut(){ const st=TUT[tutI],box=$('tutStep');
   const tl=box.querySelector('.tut-try'); st.init(box.querySelector('.tut-demo'),()=>{ if(tl){ tl.textContent='✓ Świetnie!'; tl.classList.add('ok'); } });
   document.querySelector('[data-tut="prev"]').disabled=tutI===0;
   const nx=document.querySelector('[data-tut="next"]'); nx.textContent=tutI===TUT.length-1?'Koniec ✓':'Dalej ›'; }
-function tutGo(d){ const n=tutI+d; if(n<0) return; if(n>=TUT.length){ try{ localStorage.setItem(TUT_DONE,'1'); }catch(e){} return showRulesPage('home'); } tutI=n; audio.play('select'); renderTut(); $('rules').scrollTop=0; }
-$('rules').addEventListener('click',e=>{ const rt=e.target.closest('[data-rt]'); if(rt){ e.stopPropagation(); audio.play('select'); if(rt.dataset.rt==='tut') tutI=0; return showRulesPage(rt.dataset.rt); }
+let tutFromStart=false;
+function tutMark(){ try{ localStorage.setItem(TUT_DONE,'1'); }catch(e){} }
+// pierwsze uruchomienie: brak zapisu, brak rozegranych etapów i samouczek jeszcze nie proponowany
+function tutShouldAsk(){ try{ if(localStorage.getItem(TUT_DONE)) return false; }catch(e){ return false; } return !loadSave()&&!(Stats.load().maxStage>0); }
+function askTutorial(){ tutMark(); showRulesPage('ask'); $('rules').classList.remove('hidden'); audio.init(); audio.play('select'); }
+function tutFinish(){ $('rules').classList.add('hidden'); if(tutFromStart){ tutFromStart=false; startTour('trasa'); } else audio.play('crowdCheer'); }
+function tutGo(d){ const n=tutI+d; if(n<0) return; if(n>=TUT.length){ tutMark(); return tutFromStart?tutFinish():showRulesPage('home'); } tutI=n; audio.play('select'); renderTut(); $('rules').scrollTop=0; }
+$('rules').addEventListener('click',e=>{ const ak=e.target.closest('[data-ask]');
+  if(ak){ e.stopPropagation(); if(ak.dataset.ask==='tut'){ tutFromStart=true; tutI=0; audio.play('select'); return showRulesPage('tut'); } $('rules').classList.add('hidden'); return startTour('trasa'); }
+  const rt=e.target.closest('[data-rt]'); if(rt){ e.stopPropagation(); audio.play('select'); if(rt.dataset.rt==='tut') tutI=0; if(rt.dataset.rt==='home') tutFromStart=false; return showRulesPage(rt.dataset.rt); }
   const tb=e.target.closest('[data-tut]'); if(tb){ e.stopPropagation(); const a=tb.dataset.tut;
-    if(a==='end'){ try{ localStorage.setItem(TUT_DONE,'1'); }catch(e){} $('rules').classList.add('hidden'); audio.play('crowdCheer'); return; }
+    if(a==='end'){ tutMark(); return tutFinish(); }
     tutGo(a==='next'?1:-1); } });
 // przesunięcie palcem w samouczku: lewo = dalej, prawo = wstecz
 { let sx=null,sy=0; const tz=$('rulesTut'); tz.addEventListener('touchstart',e=>{ const t=e.touches[0]; sx=t.clientX; sy=t.clientY; },{passive:true});
@@ -3369,10 +3394,10 @@ menuEl.addEventListener('click',e=>{
   const t=e.target.closest('[data-menu]'); if(!t) return;
   const a=t.dataset.menu;
   if(a==='continue') continueTour();
-  else if(a==='start'){ if(loadSave()&&!t.dataset.sure){ t.dataset.sure=1; t.textContent='NA PEWNO? ZAPIS PRZEPADNIE'; audio.init(); audio.play('noMoney'); return; } startTour('trasa'); }
+  else if(a==='start'){ if(tutShouldAsk()) return askTutorial(); if(loadSave()&&!t.dataset.sure){ t.dataset.sure=1; t.textContent='NA PEWNO? ZAPIS PRZEPADNIE'; audio.init(); audio.play('noMoney'); return; } startTour('trasa'); }
   else if(a==='classic') startTour('classic');
-  else if(a==='rules'){ showRulesPage('home'); $('rules').classList.remove('hidden'); $('rules').scrollTop=0; audio.init(); audio.play('select'); }
-  else if(a==='close') $('rules').classList.add('hidden');
+  else if(a==='rules'){ tutFromStart=false; showRulesPage('home'); $('rules').classList.remove('hidden'); $('rules').scrollTop=0; audio.init(); audio.play('select'); }
+  else if(a==='close'){ tutFromStart=false; $('rules').classList.add('hidden'); }
 });
 $('recReset').addEventListener('click',e=>{
   e.stopPropagation(); const b=$('recReset');
