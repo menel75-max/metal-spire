@@ -1,5 +1,5 @@
 {
-"version": "f0c8604e01",
+"version": "9ef3559ee9",
 "files": {
 "assets/archetypes-2.webp": "f118e03d9e",
 "assets/archetypes-3.webp": "8c706bb6a1",
@@ -199,6 +199,26 @@
 "assets/sfx/foe-roar.mp3": "55419e18ec",
 "assets/sfx/gig-solo.mp3": "68a66aec73",
 "assets/sfx/heal.mp3": "e3407d4541",
+"assets/sfx/hit-barierka.mp3": "321b3af743",
+"assets/sfx/hit-bas.mp3": "71f04aba59",
+"assets/sfx/hit-bebny.mp3": "3a2aaec1c7",
+"assets/sfx/hit-blysk.mp3": "fb2820aa0b",
+"assets/sfx/hit-butelka.mp3": "859331fd09",
+"assets/sfx/hit-crash.mp3": "e7be3a0fb3",
+"assets/sfx/hit-dive.mp3": "a62ae7f5ce",
+"assets/sfx/hit-divebomb.mp3": "4d829ccc8b",
+"assets/sfx/hit-dzwon.mp3": "9d0032faf7",
+"assets/sfx/hit-glowa.mp3": "292ed215cb",
+"assets/sfx/hit-growl.mp3": "0551851ce3",
+"assets/sfx/hit-kabel.mp3": "b1053b7f2a",
+"assets/sfx/hit-lancuch.mp3": "0350943d12",
+"assets/sfx/hit-mrok.mp3": "9193a37f21",
+"assets/sfx/hit-riff.mp3": "7facf2190e",
+"assets/sfx/hit-sprzezenie.mp3": "9a96910585",
+"assets/sfx/hit-statyw.mp3": "75e2ed3be3",
+"assets/sfx/hit-struny.mp3": "5a6100a7a7",
+"assets/sfx/hit-szarza.mp3": "c84751277c",
+"assets/sfx/hit-tlum.mp3": "2bdba582e1",
 "assets/sfx/hurt.mp3": "0c5aa86a7d",
 "assets/sfx/hype-1.mp3": "89869d8ff2",
 "assets/sfx/hype-2.mp3": "a73ee4a413",
@@ -310,7 +330,7 @@
 "assets/wydarzenia/lombard.webp": "9ec641c688",
 "assets/wydarzenia/menedzer.webp": "bb2676157d",
 "assets/wydarzenia/wrzask.webp": "a2f6fe5dfc",
-"index.html": "cfd00641e7",
+"index.html": "ace5a30029",
 "manifest.webmanifest": "823f7750b9"
 }
 }
