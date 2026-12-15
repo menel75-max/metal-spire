@@ -1061,7 +1061,47 @@ const AUDIO_FILES = {
   annBis:'vox/ann-bis.mp3', annBackstage:'vox/ann-backstage.mp3', annRecord:'vox/ann-record.mp3',
   annVictory:'vox/ann-victory.mp3', annDefeat:'vox/ann-defeat.mp3',
   heroGig1:'vox/hero-gig-1.mp3', heroGig2:'vox/hero-gig-2.mp3', heroGig3:'vox/hero-gig-3.mp3',
-  heroGig4:'vox/hero-gig-4.mp3', heroGig5:'vox/hero-gig-5.mp3', heroGig6:'vox/hero-gig-6.mp3'
+  heroGig4:'vox/hero-gig-4.mp3', heroGig5:'vox/hero-gig-5.mp3', heroGig6:'vox/hero-gig-6.mp3',
+  // --- efekty z ElevenLabs (nowa trasa + zamiana syntezy) ---
+  select:'sfx/ui-select.mp3',
+  hurt:'sfx/hurt.mp3',
+  roar:'sfx/foe-roar.mp3',
+  foeDeath:'sfx/foe-death.mp3',
+  whoosh:'sfx/card-whoosh.mp3',
+  thunder:'sfx/thunder.mp3',
+  hype1:'sfx/hype-1.mp3',
+  hype2:'sfx/hype-2.mp3',
+  hype3:'sfx/hype-3.mp3',
+  riffGalop:'sfx/riff-galop.mp3',
+  riffPalm:'sfx/riff-palm.mp3',
+  riffPiekielny:'sfx/riff-piekielny.mp3',
+  soloReady:'sfx/solo-ready.mp3',
+  soloOgniste:'sfx/solo-ogniste.mp3',
+  soloSzalenca:'sfx/solo-szalenca.mp3',
+  soloBis:'sfx/solo-bis.mp3',
+  burn:'sfx/burn.mp3',
+  burnTick:'sfx/burn-tick.mp3',
+  stun:'sfx/stun.mp3',
+  aoeBoom:'sfx/aoe-boom.mp3',
+  target:'sfx/target.mp3',
+  coins:'sfx/coins.mp3',
+  buy:'sfx/buy.mp3',
+  noMoney:'sfx/no-money.mp3',
+  trash:'sfx/trash.mp3',
+  upgrade:'sfx/upgrade.mp3',
+  stamp:'sfx/stamp.mp3',
+  elite:'sfx/elite.mp3',
+  bus:'sfx/bus.mp3',
+  bossRzezniaSpawn:'sfx/boss-rzeznia-spawn.mp3',
+  bossRzezniaDeath:'sfx/boss-rzeznia-death.mp3',
+  bossBlotaSpawn:'sfx/boss-blota-spawn.mp3',
+  bossBlotaDeath:'sfx/boss-blota-death.mp3',
+  bossPerkusistaSpawn:'sfx/boss-perkusista-spawn.mp3',
+  bossPerkusistaDeath:'sfx/boss-perkusista-death.mp3',
+  bossPopSpawn:'sfx/boss-pop-spawn.mp3',
+  bossPopDeath:'sfx/boss-pop-death.mp3',
+  bossCiszaSpawn:'sfx/boss-cisza-spawn.mp3',
+  bossCiszaDeath:'sfx/boss-cisza-death.mp3'
 };
 // długie pliki: przy starcie sprawdzamy tylko nagłówek (bez pobierania całości)
 const AUDIO_LIGHT_PROBE=new Set(['bgm','bgm1','bgm2','bgm3','bgm4','bgm5','bgmMenu','bgmBackstage','bgmBis']);
@@ -1069,7 +1109,7 @@ const AUDIO_LIGHT_PROBE=new Set(['bgm','bgm1','bgm2','bgm3','bgm4','bgm5','bgmMe
 const AUDIO_SYNTH_FALLBACK={gigSolo:'gig',startGig:'gig',stageClear:'win',jingleVictory:'win',jingleDefeat:'lose',heal:'shield',buff:'roar',
   armorBreak:'shield',cardPick:'attack',relic:'select',shuffle:'whoosh'};
 // głośność plików (domyślnie .85)
-const AUDIO_VOL={gig:1,gigSolo:1,startGig:1,draw:.5,shuffle:.6,cardZero:.7,crowdCheer:.6,crowdWhistle:.6,crowdChant:.8,crowdRoar:.8,crowdBoo:.8,heroGig1:.9,heroGig2:.9,heroGig3:.9,heroGig4:.9,heroGig5:.9,heroGig6:.9};
+const AUDIO_VOL={select:0.68,hurt:1,roar:0.6,foeDeath:1,whoosh:1,thunder:1,hype1:1,hype2:1,hype3:0.86,riffGalop:0.33,riffPalm:0.34,riffPiekielny:0.42,soloReady:0.51,soloOgniste:0.55,soloSzalenca:0.63,soloBis:0.89,burn:0.73,burnTick:1,stun:1,aoeBoom:0.43,target:0.29,coins:1,buy:1,noMoney:0.41,trash:1,upgrade:0.97,stamp:1,elite:0.41,bus:1,bossRzezniaSpawn:1,bossRzezniaDeath:1,bossBlotaSpawn:0.62,bossBlotaDeath:1,bossPerkusistaSpawn:1,bossPerkusistaDeath:1,bossPopSpawn:1,bossPopDeath:0.69,bossCiszaSpawn:1,bossCiszaDeath:1,gig:1,gigSolo:1,startGig:1,draw:.5,shuffle:.6,cardZero:.7,crowdCheer:.6,crowdWhistle:.6,crowdChant:.8,crowdRoar:.8,crowdBoo:.8,heroGig1:.9,heroGig2:.9,heroGig3:.9,heroGig4:.9,heroGig5:.9,heroGig6:.9};
 
 /* =====================================================================
    🎵 AUDIO MANAGER – MP3 z ./assets/, a gdy pliku brak: synteza Web Audio
@@ -1541,7 +1581,7 @@ const CARDS={
   statyw:{name:'Cios Statywem',cost:1,type:'attack',v:[9,12],desc:u=>`Zadaje ${pd(V('statyw',u))} obrażeń.`,
     async play(u){ await hitEnemy(V('statyw',u)); }},
   wall:{name:'Wall of Death',cost:2,type:'attack',v:[16,21],desc:u=>`Zadaje ${pd(V('wall',u))} obrażeń. <b>Ogłusza</b> wroga na 1 turę.`,
-    async play(u){ await hitEnemy(V('wall',u)); if(S.enemy.hp>0){ S.enemy.stun=1; floatText(enemyEl,'OGŁUSZONY! 💫','info'); renderStatus(); } }},
+    async play(u){ await hitEnemy(V('wall',u)); if(S.enemy.hp>0){ S.enemy.stun=1; audio.play('stun'); floatText(enemyEl,'OGŁUSZONY! 💫','info'); renderStatus(); } }},
   kabel:{name:'Chłosta Kablem',cost:1,type:'attack',v:[6,9],w:[2,3],desc:u=>`Zadaje ${pd(V('kabel',u))} obrażeń. Nakłada <b>Podatność</b> (+50% obr.) na ${CARDS.kabel.w[u?1:0]} tury.`,
     async play(u){ await hitEnemy(V('kabel',u)); if(S.enemy.hp>0){ S.enemy.vuln+=CARDS.kabel.w[u?1:0]; floatText(enemyEl,'PODATNY! 🎯','curse'); renderStatus(); } }},
   butelka:{name:'Rozbita Butelka',cost:0,type:'attack',exhaust:true,v:[5,8],desc:u=>`Zadaje ${pd(V('butelka',u))} obrażeń. <b>Wyczerpanie</b>.`,
@@ -1549,11 +1589,11 @@ const CARDS={
   aspik:{name:'As Pik',cost:1,type:'attack',v:[5,7],desc:u=>`Zadaje ${pd(V('aspik',u))} obrażeń <b>2 razy</b>.`,
     async play(u){ await hitEnemy(V('aspik',u)); await sleep(120); await hitEnemy(V('aspik',u)); }},
   dzwon:{name:'Dzwon Zagłady',cost:2,type:'attack',v:[12,16],desc:u=>`Zadaje ${pd(V('dzwon',u))} obrażeń. Jeśli wróg ma ≤50% HP, <b>Ogłusza</b> go.`,
-    async play(u){ await hitEnemy(V('dzwon',u)); const e=S.enemy; if(e.hp>0&&e.hp<=e.maxHp/2){ e.stun=1; floatText(enemyEl,'DZWON BIJE! 💫','info'); renderStatus(); } }},
+    async play(u){ await hitEnemy(V('dzwon',u)); const e=S.enemy; if(e.hp>0&&e.hp<=e.maxHp/2){ e.stun=1; audio.play('stun'); floatText(enemyEl,'DZWON BIJE! 💫','info'); renderStatus(); } }},
   bieg:{name:'Bieg do Wzgórz',cost:1,type:'skill',v:[5,8],desc:u=>`Daje <b>${V('bieg',u)}</b> Pancerza. Dobierz <b>2</b> karty.`,
     async play(u){ gainArmor(V('bieg',u)); await drawCards(2); }},
   mistrz:{name:'Mistrz Marionetek',cost:2,type:'skill',rare:true,exhaust:true,v:[0,8],desc:u=>`${u?`Zadaje ${pd(8)} obrażeń. `:''}<b>Ogłusza</b> wroga i nakłada <b>Podatność</b> na 2 tury. <b>Wyczerpanie</b>.`,
-    async play(u){ if(u) await hitEnemy(8); const e=S.enemy; if(e.hp>0){ e.stun=1; e.vuln+=2; floatText(enemyEl,'POCIĄGAM ZA SZNURKI!','curse'); renderStatus(); } }}
+    async play(u){ if(u) await hitEnemy(8); const e=S.enemy; if(e.hp>0){ e.stun=1; audio.play('stun'); e.vuln+=2; floatText(enemyEl,'POCIĄGAM ZA SZNURKI!','curse'); renderStatus(); } }}
 };
 /* =================== ARCHETYPY (16 kart nagród) =================== */
 const ARCH_INFO={shred:'SHREDDER',mosh:'MOSHPIT',def:'ŚCIANA WZMACNIACZY',ritual:'CZARNY RYTUAŁ'};
@@ -1571,7 +1611,7 @@ Object.assign(CARDS,{
     async play(){ S.gigDouble=true; floatText(heroEl,'🔊 NA 11!','info'); audio.play('select'); renderStatus(); }},
   blyskawica:{name:'Błyskawica w Ciemności',arch:'shred',cost:2,type:'attack',v:[16,21],
     desc:u=>`Zadaje ${pd(V('blyskawica',u))} obr. Jeśli wróg ma Pancerz, <b>Ogłusza</b> go.`,
-    async play(u){ const had=S.enemy.block>0; await hitEnemy(V('blyskawica',u)); if(had&&S.enemy.hp>0){ S.enemy.stun=1; floatText(enemyEl,'OGŁUSZONY! 💫','info'); renderStatus(); } }},
+    async play(u){ const had=S.enemy.block>0; await hitEnemy(V('blyskawica',u)); if(had&&S.enemy.hp>0){ S.enemy.stun=1; audio.play('stun'); floatText(enemyEl,'OGŁUSZONY! 💫','info'); renderStatus(); } }},
   // --- Moshpit ---
   stagedive:{name:'Stage Dive',arch:'mosh',cost:1,type:'attack',v:[14,18],
     desc:u=>`Zadaje ${pd(V('stagedive',u))} obr. Tracisz <b>3</b> HP.`,
@@ -2017,12 +2057,12 @@ function setTarget(f,quiet){
   if(!f||f.hp<=0||f.dead) return; S.tgt=S.foes.indexOf(f); useFoe(f);
   S.foes.forEach(x=>x.el&&x.el.classList.toggle('target',x===f));
   $('enemyName').textContent=(S.foes.length>1?'🎯 ':'')+f.def.name+(f.def.boss?' 👑':' 💀');
-  if(!quiet) audio.play('select'); renderStatus();
+  if(!quiet) audio.play('target'); renderStatus();
 }
 function retarget(){ const t=S.foes[S.tgt]; if(t&&t.hp>0&&!t.dead) return useFoe(t); const a=aliveFoes()[0]; if(a) setTarget(a,true); }
 /* Ten sam efekt po kolei na każdym żywym wrogu (karty obszarowe), potem powrót do celu */
 async function forEachFoe(fn){ for(const f of aliveFoes()){ useFoe(f); await fn(f); } retarget(); }
-async function hitAll(base,opt={}){ let k=0,sum=0; await forEachFoe(async()=>{ sum+=await hitEnemy(base,{...opt,noFx:k>0||opt.noFx,silent:k++>0||opt.silent}); }); return sum; }
+async function hitAll(base,opt={}){ let k=0,sum=0; audio.play('aoeBoom'); await forEachFoe(async()=>{ sum+=await hitEnemy(base,{...opt,noFx:k>0||opt.noFx,silent:k++>0||opt.silent}); }); return sum; }
 async function hitRandom(base,opt={}){ const a=aliveFoes(); if(!a.length) return 0; useFoe(a[Math.random()*a.length|0]); const d=await hitEnemy(base,opt); retarget(); return d; }
 function foeAt(x,y){ for(const el of document.elementsFromPoint(x,y)){ const fe=el.closest&&el.closest('.foe'); if(fe){ const f=S.foes.find(q=>q.el===fe); if(f&&f.hp>0&&!f.dead) return f; } } return null; }
 /* Rozstawienie 1–3 wrogów po prawej stronie sceny (procenty sceny); wyżej stojący są dalej (niższy z-index) */
@@ -2436,7 +2476,7 @@ const HYPE_LV=[{at:9,name:'BIS',desc:'pierwsza karta w turze za 0 dB'},{at:6,nam
 const hypeOn=()=>isTrasa();
 const hypeLv=()=>hypeOn()?(S.hype>=9?3:S.hype>=6?2:S.hype>=3?1:0):0;
 function addHype(n,why){ if(!hypeOn()||!n) return; const before=hypeLv(); S.hype=Math.max(-10,Math.min(10,(S.hype||0)+n)); const after=hypeLv();
-  if(after>before){ const L=HYPE_LV[3-after]; floatText($('hype'),`🔥 ${L.name}! ${L.desc}`,'info'); crowdHype(after); audio.play(after>=3?'crowdChant':'crowdCheer'); }
+  if(after>before){ const L=HYPE_LV[3-after]; floatText($('hype'),`🔥 ${L.name}! ${L.desc}`,'info'); crowdHype(after); audio.play('hype'+Math.min(3,Math.max(1,after))); }
   else if(after<before) floatText($('hype'),'Tłum stygnie…','curse');
   if(n<0&&S.hype<=-5&&S.hype-n>-5) audio.play('crowdBoo');
   renderHype(); }
@@ -2446,15 +2486,18 @@ function renderHype(){ const el=$('hype'); if(!el) return; el.classList.toggle('
   $('hypeTxt').textContent=`HYPE ${h>0?'+':''}${h}${L?' · '+L.name:h<=-5?' · BUCZENIE':''}`; }
 
 /* ================= RIFF (pętla) i SOLO (warunek) ================= */
+{ const _pc=playCard; playCard=async function(uid){ const c=S.hand.find(x=>x.uid==uid),d=c&&CARDS[c.id];
+  if(d&&d.solo&&isTrasa()&&canPlayNow(c)){ S._srN=Math.max(0,(S._srN||0)-1); audio.play(c.id); }
+  const r=await _pc(uid); checkSoloReady(); return r; }; }
 const RIFF_MAX=2;
 function addRiff(c){ S.riffs=S.riffs||[]; if(S.riffs.length>=RIFF_MAX){ const old=S.riffs.shift(); S.discard.push(old.card); floatText(heroEl,'🎸 '+CARDS[old.card.id].name+' wybrzmiewa','info'); }
-  S.riffs.push({card:c,left:CARDS[c.id].riff}); floatText(heroEl,'🎸 RIFF NA STOLE: '+CARDS[c.id].name,'info'); renderStatus(); }
-async function tickRiffs(){ for(const r of [...S.riffs]){ const d=CARDS[r.card.id]; S.playing=r.card; await d.tick(isUp(r.card)); S.playing=null; r.left--;
+  S.riffs.push({card:c,left:CARDS[c.id].riff}); audio.play(c.id); floatText(heroEl,'🎸 RIFF NA STOLE: '+CARDS[c.id].name,'info'); renderStatus(); }
+async function tickRiffs(){ for(const r of [...S.riffs]){ const d=CARDS[r.card.id]; audio.play(r.card.id); S.playing=r.card; await d.tick(isUp(r.card)); S.playing=null; r.left--;
     if(r.left<=0){ S.riffs.splice(S.riffs.indexOf(r),1); S.discard.push(r.card); flashPile('discardPile'); }
     renderStatus(); await sleep(250); if(!anyAlive()) break; } }
 function soloReady(d){ const need=foePassive('cisza')?Math.max(3,d.soloNeed||0):0;
   if(need&&(S.playedTurn||0)<need) return false; return d.soloReady(); }
-async function burnAll(n){ await forEachFoe(async e=>{ e.burn=(e.burn||0)+n; floatText(enemyEl,'🔥 PODPALENIE +'+n,'curse'); }); renderStatus(); }
+async function burnAll(n){ audio.play('burn'); await forEachFoe(async e=>{ e.burn=(e.burn||0)+n; floatText(enemyEl,'🔥 PODPALENIE +'+n,'curse'); }); renderStatus(); }
 Object.assign(CARDS,{
   riffGalop:{name:'Galopujący Riff',cost:1,type:'skill',v:[4,6],riff:3,
     desc:u=>`<b>Riff (3 tury):</b> na start każdej Twojej tury zadaje ${pd(V('riffGalop',u))} obr. losowemu wrogowi.`,
@@ -2467,7 +2510,7 @@ Object.assign(CARDS,{
     async play(u){}, async tick(u){ await burnAll(V('riffPiekielny',u)); }},
   soloOgniste:{name:'Ogniste Solo',cost:2,type:'attack',v:[24,32],solo:true,soloTxt:'najpierw zagraj 2 Ataki w tej turze',soloReady:()=>(S.atkTurn||0)>=2,
     desc:u=>`<b>Solo:</b> wymaga 2 Ataków zagranych wcześniej w tej turze (teraz: <b>${S?S.atkTurn||0:0}</b>). Zadaje ${pd(V('soloOgniste',u))} obr. i <b>4</b> Podpalenia.`,
-    async play(u){ await hitEnemy(V('soloOgniste',u)); if(S.enemy&&S.enemy.hp>0){ S.enemy.burn=(S.enemy.burn||0)+4; floatText(enemyEl,'🔥 PODPALENIE +4','curse'); renderStatus(); } }},
+    async play(u){ await hitEnemy(V('soloOgniste',u)); if(S.enemy&&S.enemy.hp>0){ S.enemy.burn=(S.enemy.burn||0)+4; audio.play('burn'); floatText(enemyEl,'🔥 PODPALENIE +4','curse'); renderStatus(); } }},
   soloSzalenca:{name:'Solo Szaleńca',cost:1,type:'attack',v:[3,4],w:[7,7],solo:true,soloTxt:'najpierw zagraj 3 karty w tej turze',soloNeed:3,soloReady:()=>(S.playedTurn||0)>=3,
     desc:u=>`<b>Solo:</b> wymaga 3 kart zagranych wcześniej w tej turze (teraz: <b>${S?S.playedTurn||0:0}</b>). Zadaje ${pd(7)} obr. <b>${V('soloSzalenca',u)} razy</b> losowym wrogom.`,
     async play(u){ for(let k=0;k<V('soloSzalenca',u)&&anyAlive();k++){ await hitRandom(7,{silent:k>0}); await sleep(50); } }},
@@ -2500,6 +2543,10 @@ function hitPlayer(dmg){
   if(dmg>0){ floatText(heroEl,'-'+dmg,'dmg'+(dmg>=15?' big':'')); heroHurtFX(dmg>=12); buzz(dmg>=12?[60,30,80]:40); audio.play('hurt'); flash('radial-gradient(circle,transparent 45%,rgba(200,0,0,.65))'); shake(dmg>=10); }
   renderStatus();
 }
+/* Solo: własny dźwięk przy zagraniu, sygnał gdy Solo w ręce staje się gotowe */
+const BOSS_SFX={wladcaRzezni:'Rzeznia',wladcaBlota:'Blota',perkusista:'Perkusista',krolPopu:'Pop',wladcaCiszy:'Cisza'};
+function checkSoloReady(){ if(!isTrasa()||!S.hand) return; const n=S.hand.filter(c=>{ const d=CARDS[c.id]; return d&&d.solo&&soloReady(d); }).length;
+  if(S._srTurn!==S.turns){ S._srTurn=S.turns; S._srN=0; } if(n>S._srN) audio.play('soloReady'); S._srN=n; }
 async function playCard(uid){
   if(S.busy||S.over) return;
   const idx=S.hand.findIndex(c=>c.uid===uid); if(idx<0) return;
@@ -2629,7 +2676,7 @@ async function enemyTurn(){
 }
 async function foeTurn(e){
   e.block=0;
-  if(e.burn>0){ const b=e.burn; e.hp=Math.max(0,e.hp-b); S.dealt+=b; floatText(enemyEl,'🔥 -'+b,'dmg'); anim(enemyEl,'hit'); { const p=ePoint(.5,.6); for(let i=0;i<6;i++) pt('ember',p.x+(Math.random()-.5)*50,p.y,1200,{'--dx':(Math.random()-.5)*40+'px'}); }
+  if(e.burn>0){ const b=e.burn; audio.play('burnTick'); e.hp=Math.max(0,e.hp-b); S.dealt+=b; floatText(enemyEl,'🔥 -'+b,'dmg'); anim(enemyEl,'hit'); { const p=ePoint(.5,.6); for(let i=0;i<6;i++) pt('ember',p.x+(Math.random()-.5)*50,p.y,1200,{'--dx':(Math.random()-.5)*40+'px'}); }
     e.burn=Math.floor(b/2); renderStatus(); await sleep(400); if(e.hp<=0) return; } e.eturn=(e.eturn||0)+1; e.doubleNow=!!e.doubleNext; e.doubleNext=false; renderStatus(); await sleep(200);
   if(e.poison>0){ e.hp=Math.max(0,e.hp-e.poison); S.dealt+=e.poison; floatText(enemyEl,'🪰 -'+e.poison,'dmg'); anim(enemyEl,'hit'); e.poison--; renderStatus(); await sleep(450); if(e.hp<=0) return; }
   // pasywki na początku tury wroga
@@ -2659,13 +2706,14 @@ async function checkEnemyDead(){
     const pb=S.busy; S.busy=true;
     addHype(2);
     for(const f of fresh){ f.dead=true; f.vuln=0; f.stun=0; f.poison=0; useFoe(f); enemyDeathFX(); f.el.classList.add('dying','dead'); f.el.classList.remove('target'); floatText(f.el,'POKONANY!','info'); }
-    audio.play('roar'); crowdHype(2); shake(false); buzz([50,30,80]); await sleep(900);
+    audio.play('foeDeath'); crowdHype(2); shake(false); buzz([50,30,80]); await sleep(900);
     fresh.forEach(f=>{ f.el.style.visibility='hidden'; }); retarget(); S.busy=pb; renderStatus(); return;
   }
   const last=fresh.find(f=>f.def.boss)||fresh[fresh.length-1];
   fresh.filter(f=>f!==last).forEach(f=>{ f.dead=true; f.el.classList.add('dying','dead'); });
   useFoe(last); S.enemy.dead=true; const deadWave=S.wave;
   S.busy=true; S.enemy.vuln=0; S.enemy.stun=0; S.weak=0; renderStatus(); $('intent').style.display='none';
+  if(isTrasa()){ const bk=S.enemy.def.boss&&BOSS_SFX[S.enemy.def.img]; audio.play(bk?'boss'+bk+'Death':'foeDeath'); }
   await killCam(!!S.enemy.def.boss); stopEmitter(); enemyDeathFX(); enemyEl.classList.add('dying'); shake(true); await sleep(S.enemy.def.boss?1300:950);
   endKillCam(); heroCheerFX(); await sleep(600);
   [...S.hand].forEach(c=>{ const el=cardEls.get(c.uid); if(el) el.remove(); cardEls.delete(c.uid); });
@@ -2785,6 +2833,8 @@ async function startWave(i){
   if(def.img&&!def.endless){ if(firstOfStage) setTimeout(()=>audio.play('crowdCheer'),400+intro); }
   else if(firstOfStage||def.endless) audio.say(def.endless?'annBis':'annStage'+(i+1),250+intro);
   if(!def.img||def.boss) setTimeout(()=>audio.play(def.img?'crowdRoar':'boss'+(ei+1)+'Spawn'),(def.endless?1500:2100)+intro);
+  if(def.img&&def.boss&&BOSS_SFX[def.img]) setTimeout(()=>audio.play('boss'+BOSS_SFX[def.img]+'Spawn'),700+intro);
+  else if(def.img&&def.elite) setTimeout(()=>audio.play('elite'),700+intro);
   const defs=[def,...(def.adds||[])];
   S.foes=defs.map(d=>({def:d,hp:d.hp,maxHp:d.hp,block:0,str:d.bisStr||0,vuln:0,stun:0,turn:0,ptr:0,eturn:0,order:null,intent:d.pattern[0]}));
   S.foes.forEach(f=>{ f.plan=planEnemyTurn(f); });
@@ -2872,13 +2922,13 @@ bsEl.addEventListener('click',async e=>{
   else if(a==='amp'){ audio.play('select'); showUpgradeGrid(); }
   else if(a==='trash'){ audio.play('select'); showTrashGrid(); }
   else if(a==='rm'){
-    const i=S.deck.findIndex(x=>x.uid==t.dataset.uid); if(i<0) return; S.deck.splice(i,1); bsEl.dataset.lock=1; audio.play('armorBreak');
+    const i=S.deck.findIndex(x=>x.uid==t.dataset.uid); if(i<0) return; S.deck.splice(i,1); bsEl.dataset.lock=1; audio.play('trash');
     t.classList.add('zap'); $('bsGrid').querySelectorAll('.card').forEach(x=>{ if(x!==t) x.classList.add('done'); });
     await sleep(900); delete bsEl.dataset.lock; leaveBackstage(); }
   else if(a==='back'){ $('bsChoices').classList.remove('hidden'); $('bsUpgrade').classList.add('hidden'); }
   else if(a==='up'){
     const c=S.deck.find(x=>x.uid==t.dataset.uid); if(!c) return;
-    c.up=true; bsEl.dataset.lock=1; audio.play('attack');
+    c.up=true; bsEl.dataset.lock=1; audio.play('upgrade');
     t.classList.add('zap'); $('bsGrid').querySelectorAll('.card').forEach(x=>{ if(x!==t) x.classList.add('done'); });
     await sleep(900); delete bsEl.dataset.lock; leaveBackstage();
   }
@@ -2998,7 +3048,7 @@ function fightGold(F){ if(!F) return 15; const r=(a,b)=>a+(Math.random()*(b-a+1)
   return F.boss?r(45,55):F.node==='elite'||F.elite?r(30,38):F.last?r(24,30):F.node==='fight'?r(18,24):r(14,20); }
 function showReward(){
   const trasa=isTrasa()&&!S.endless,F=trasa&&S.curFight,bigWin=!trasa||(F&&(F.boss||F.elite||F.node==='elite'));
-  const gold=isTrasa()?fightGold(F):0; if(gold) S.gold=(S.gold||0)+gold;
+  const gold=isTrasa()?fightGold(F):0; if(gold){ S.gold=(S.gold||0)+gold; setTimeout(()=>audio.play('coins'),450); }
   const heal=Math.min((F&&F.node==='elite'?12:5)+(hasRelic('kufel')?5:0),S.maxHp-S.hp); S.hp+=heal; renderStatus(); audio.play('stageClear');
   const rel=bigWin?grantRelic():null; if(rel) setTimeout(()=>audio.play('relic'),700);
   const relHTML=rel?`<div class="relic-gain"><div class="relic big">${relicIcon(rel)}</div><div><small>NOWY RELIKT!</small><b>${RELICS[rel].name}</b><span>${RELICS[rel].desc}</span></div></div>`:'';
@@ -3059,7 +3109,7 @@ const ACT_NAMES=['','KLUBY','WIELKIE SCENY'];
 function showActIntro(){
   const prev=TRASA[S.si-1],st=TRASA[S.si],act=st.act,bossOf=t=>FOES[t.fights[1].boss];
   const healed=S.maxHp-S.hp; S.hp=S.maxHp; renderStatus();
-  audio.playStageBgm(st.bgm,false); audio.play('crowdRoar'); buzz([80,60,160]);
+  audio.playStageBgm(st.bgm,false); audio.play('bus'); setTimeout(()=>audio.play('crowdRoar'),1600); buzz([80,60,160]);
   const stages=TRASA.filter(t=>t.act===act).map(t=>{ const b=bossOf(t);
     return `<div class="ai-stage"><img src="assets/foes/${b.img}.webp" alt=""${b.filter?` style="filter:${b.filter}"`:''}><div><small>ETAP ${t.no}</small><b>${t.name}</b><span>${b.name}</span></div></div>`; }).join('');
   showOverlay(`<div class="end-box act-box">
@@ -3076,7 +3126,7 @@ function showActIntro(){
     </div></div>`,'endscreen actintro');
   overlayEl.style.backgroundImage=`url('assets/bg-${st.bg}.webp')`;
 }
-function chooseNode(k){ const n=stageChoices(S.si)[k]; S.choice=n.type; audio.play('select');
+function chooseNode(k){ const n=stageChoices(S.si)[k]; S.choice=n.type; audio.play('stamp');
   if(n.type==='rest'){ hideOverlay(); return showBackstage(); }
   if(n.type==='shop') return showShop(true);
   playFight({si:S.si,fi:1,node:n.type,n:n.type==='fight'?2:0,elite:false,last:false}); }
@@ -3104,14 +3154,14 @@ function showShop(fresh){
 }
 function shopAct(a,t){
   const sh=S.shop; if(!sh) return;
-  const nope=msg=>{ audio.play('select'); floatText(t,msg,'info'); };
+  const nope=msg=>{ audio.play('noMoney'); floatText(t,msg,'info'); };
   if(a==='buycard'){ const c=sh.cards[+t.dataset.k]; if(c.sold) return; if(S.gold<c.price) return nope('Za mało biletów!');
-    S.gold-=c.price; c.sold=true; S.deck.push(makeCard(c.id)); audio.play('cardPick'); return showShop(); }
+    S.gold-=c.price; c.sold=true; S.deck.push(makeCard(c.id)); audio.play('buy'); return showShop(); }
   if(a==='buyrelic'){ const r=sh.relics[+t.dataset.k]; if(r.sold) return; if(S.gold<r.price) return nope('Za mało biletów!');
-    S.gold-=r.price; r.sold=true; giveRelic(r.id); audio.play('relic'); return showShop(); }
+    S.gold-=r.price; r.sold=true; giveRelic(r.id); audio.play('buy'); setTimeout(()=>audio.play('relic'),350); return showShop(); }
   if(a==='pawn'){ if(sh.pawned) return nope('Lombard: jedna karta na wizytę'); if(S.gold<PAWN_PRICE) return nope('Za mało biletów!'); sh.pawnMode=true; return showShop(); }
   if(a==='pawnback'){ sh.pawnMode=false; return showShop(); }
-  if(a==='pawncard'){ const i=S.deck.findIndex(c=>c.uid==t.dataset.uid); if(i<0) return; S.deck.splice(i,1); S.gold-=PAWN_PRICE; sh.pawned=true; sh.pawnMode=false; audio.play('armorBreak'); return showShop(); }
+  if(a==='pawncard'){ const i=S.deck.findIndex(c=>c.uid==t.dataset.uid); if(i<0) return; S.deck.splice(i,1); S.gold-=PAWN_PRICE; sh.pawned=true; sh.pawnMode=false; audio.play('trash'); return showShop(); }
   if(a==='shopout'){ S.shop=null; hideOverlay(); routeNext(); }
 }
 function showTourMap(){
@@ -3147,7 +3197,7 @@ overlayEl.addEventListener('click',e=>{
   else if(a==='node') chooseNode(+t.dataset.k);
   else if(['buycard','buyrelic','pawn','pawnback','pawncard','shopout'].includes(a)) shopAct(a,t);
   else if(a==='actgo'){ audio.play('select'); showTourMap(); }
-  else if(a==='stagefight'){ audio.play('select'); startStageFight(); }
+  else if(a==='stagefight'){ audio.play('stamp'); startStageFight(); }
   else if(a==='pick'){ audio.play('cardPick'); S.deck.push(makeCard(t.dataset.id)); hideOverlay(); afterReward(); }
   else if(a==='skip'){ S.maxHp+=6; S.hp+=6; hideOverlay(); afterReward(); }
 });
