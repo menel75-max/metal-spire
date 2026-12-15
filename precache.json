@@ -1,5 +1,5 @@
 {
-"version": "9ef3559ee9",
+"version": "1c17e58869",
 "files": {
 "assets/archetypes-2.webp": "f118e03d9e",
 "assets/archetypes-3.webp": "8c706bb6a1",
@@ -25,6 +25,9 @@
 "assets/bgm-3.mp3": "c1f8607e19",
 "assets/bgm-4.mp3": "553991364d",
 "assets/bgm-5.mp3": "1c4cab0335",
+"assets/bgm-6.mp3": "baa418e656",
+"assets/bgm-7.mp3": "9ce1e8211a",
+"assets/bgm-8.mp3": "b9d6f6ede9",
 "assets/bgm-backstage.mp3": "50c528d063",
 "assets/bgm-bis.mp3": "0bba21beb5",
 "assets/bgm-menu.mp3": "5de3f23b5b",
@@ -330,7 +333,7 @@
 "assets/wydarzenia/lombard.webp": "9ec641c688",
 "assets/wydarzenia/menedzer.webp": "bb2676157d",
 "assets/wydarzenia/wrzask.webp": "a2f6fe5dfc",
-"index.html": "ace5a30029",
+"index.html": "fdbf585ece",
 "manifest.webmanifest": "823f7750b9"
 }
 }

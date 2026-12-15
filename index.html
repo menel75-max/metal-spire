@@ -1074,12 +1074,14 @@ const IMAGE_FILES = {
   grp_klatwy:'cards-klatwy.webp'      // [Fałszywa Nuta | Zerwana Struna | Błoto w Butach] / [Rozstrojona Gitara | Splątany Kabel | Sadza]
 };
 const AUDIO_FILES = {
-  bgm:'bgm.mp3',            // zapętlona muzyka w tle (wszystkie etapy)
-  bgm1:'bgm-1.mp3',         // muzyka Etapu 1 (gdy brak – używa bgm.mp3)
+  bgm1:'bgm-1.mp3',         // muzyka Etapu 1
   bgm2:'bgm-2.mp3',         // muzyka Etapu 2
   bgm3:'bgm-3.mp3',         // muzyka Etapu 3 (opcjonalna)
   bgm4:'bgm-4.mp3',         // muzyka Etapu 4 (opcjonalna)
   bgm5:'bgm-5.mp3',         // muzyka Etapu 5 (opcjonalna)
+  bgm6:'bgm-6.mp3',         // Trasa: Rzeźnia Pub
+  bgm7:'bgm-7.mp3',         // Trasa: Cyber Arena
+  bgm8:'bgm-8.mp3',         // Trasa: Złote Koloseum
   attack:'sfx-attack.mp3',  // uderzenie / riff przy kartach ataku
   gig:'sfx-gig.mp3',        // solo gitarowe przy karcie GIG
   shield:'sfx-shield.mp3',  // dźwięk obrony
@@ -1175,7 +1177,7 @@ const AUDIO_FILES = {
   bossCiszaDeath:'sfx/boss-cisza-death.mp3'
 };
 // długie pliki: przy starcie sprawdzamy tylko nagłówek (bez pobierania całości)
-const AUDIO_LIGHT_PROBE=new Set(['bgm','bgm1','bgm2','bgm3','bgm4','bgm5','bgmMenu','bgmBackstage','bgmBis']);
+const AUDIO_LIGHT_PROBE=new Set(['bgm1','bgm2','bgm3','bgm4','bgm5','bgm6','bgm7','bgm8','bgmMenu','bgmBackstage','bgmBis']);
 // gdy pliku brak – synteza zastępcza (stary dźwięk); klucze spoza listy i bez s_<klucz> po prostu milczą
 const AUDIO_SYNTH_FALLBACK={gigSolo:'gig',startGig:'gig',stageClear:'win',jingleVictory:'win',jingleDefeat:'lose',heal:'shield',buff:'roar',
   armorBreak:'shield',cardPick:'attack',relic:'select',shuffle:'whoosh'};
@@ -1244,16 +1246,16 @@ class AudioManager {
   }
   setTrack(i){ this.riffIdx=i; this.bpm=[118,150,176][i]; this.intense=i===2; }
   /* Muzyka w tle: jeden odtwarzacz <audio> (odblokowany pierwszym dotknięciem), podmieniany per etap.
-     Etap N: bgm-N.mp3 → bgm.mp3 → synteza (w trybie BIS: muzyka etapu, z którego jest wróg) */
+     Etap N: bgm-N.mp3 → (Trasa: wspólny utwór etapu) → synteza (w trybie BIS: muzyka etapu, z którego jest wróg) */
   ensurePlayer(){
     if(this.player) return;
     const el=this.player=new Audio(); el.loop=true; el.volume=.45; el.preload='auto';
     el.addEventListener('error',()=>{ if(this.bgmEl!==el||!this.bgmKey||this.bgmKey==='synth') return; this.state[this.bgmKey]='fail'; this.bgmKey=null; this.bgmEl=null; this.playBgm(this.bgmChain||[],this.bgmNoSynth); });
   }
-  startBGM(){ this.ensurePlayer(); this.bgmWanted=true; this.playStageBgm(this.stage||0,this.endless); }
+  startBGM(){ this.ensurePlayer(); this.bgmWanted=true; this.playStageBgm(this.stage||0,this.endless,this.stageAlt); }
   // menu: tylko z pliku (bez pliku – cisza, jak dawniej)
   startMenuBGM(){ this.ensurePlayer(); this.bgmWanted=true; this.stage=0; this.endless=false; this.playBgm(['bgmMenu'],true); }
-  playStageBgm(i,endless){ this.stage=i; this.endless=!!endless; this.playBgm([...(endless?['bgmBis']:[]),'bgm'+(i+1),'bgm']); }
+  playStageBgm(i,endless,alt){ this.stage=i; this.endless=!!endless; this.stageAlt=alt; this.playBgm([...(endless?['bgmBis']:[]),'bgm'+(i+1),...(alt!=null&&alt!==i?['bgm'+(alt+1)]:[])]); }
   playBackstageBgm(){ this.playBgm(['bgmBackstage',...(this.bgmChain||[])],this.bgmNoSynth); }
   /* Pierwszy dostępny plik z listy; brak wszystkich → synteza (albo cisza, gdy noSynth) */
   playBgm(chain,noSynth){
@@ -2861,10 +2863,10 @@ const TRASA=[
   {act:1,no:1,name:'Garaż',bg:'garaz',tint:0,weather:'mist',bgm:0,ann:1,pool:['sasiad','basista','akustyk','krytyk'],fights:[{n:2},{n:2}]},
   {act:1,no:2,name:'Piwnica',bg:'piwnica',tint:1,weather:'mist',bgm:1,ann:2,mod:'wilgoc',pool:['bywalec','wlasciciel','szczur','support'],fights:[{n:2},{n:3}]},
   {act:1,no:3,name:'Klub Mechanik',bg:'mechanik',tint:1,weather:'mist',bgm:2,ann:3,mod:'sciana',pool:['bramkarz','maniak','roadie','pirotechnik'],fights:[{n:2},{n:3}]},
-  {act:1,no:4,name:'Rzeźnia Pub',bg:'rzeznia',tint:2,weather:'embers',bgm:2,ann:4,pool:['weteran','krolowa','rzeznik'],fights:[{n:2,elite:true},{boss:'wladcaRzezni',adds:1}]},
+  {act:1,no:4,name:'Rzeźnia Pub',bg:'rzeznia',tint:2,weather:'embers',bgm:2,mus:5,ann:4,pool:['weteran','krolowa','rzeznik'],fights:[{n:2,elite:true},{boss:'wladcaRzezni',adds:1}]},
   {act:2,no:1,name:'Scena Plenerowa',bg:'plenerowa',tint:0,weather:'rain',bgm:3,ann:1,pool:['pogo','fos','namiot'],fights:[{n:3},{boss:'wladcaBlota',adds:1}]},
-  {act:2,no:2,name:'Cyber Arena',bg:'cyber',tint:1,weather:'mist',bgm:3,ann:2,pool:['dj','laser','raver'],fights:[{n:3},{boss:'perkusista',adds:1}]},
-  {act:2,no:3,name:'Złote Koloseum',bg:'koloseum',tint:1,weather:'mist',bgm:4,ann:3,pool:['producent','paparazzi','vip'],fights:[{n:3},{boss:'krolPopu',adds:1}]},
+  {act:2,no:2,name:'Cyber Arena',bg:'cyber',tint:1,weather:'mist',bgm:3,mus:6,ann:2,pool:['dj','laser','raver'],fights:[{n:3},{boss:'perkusista',adds:1}]},
+  {act:2,no:3,name:'Złote Koloseum',bg:'koloseum',tint:1,weather:'mist',bgm:4,mus:7,ann:3,pool:['producent','paparazzi','vip'],fights:[{n:3},{boss:'krolPopu',adds:1}]},
   {act:2,no:4,name:'Piekielny Amfiteatr',bg:'amfiteatr',tint:2,weather:'embers',bgm:4,ann:5,pool:['techniczny','banshee','ogar'],fights:[{n:2,elite:true},{boss:'wladcaCiszy',adds:1}]}
 ];
 const STAGE_MODS={wilgoc:{name:'Wilgoć',ic:G('m_wilgoc'),desc:'Na start każdej walki w talii ląduje Rozstrojona Gitara.'},sciana:{name:'Ściana Dźwięku',ic:G('m_sciana'),desc:'Wszystkie Twoje Ataki zadają +2 obr.'}};
@@ -2882,7 +2884,7 @@ function stageChoices(si){ const st=TRASA[si]; return [{type:'rest'},{type:'shop
 const ACT_ROMAN=['','I','II'];
 const isTrasa=()=>S&&S.mode==='trasa';
 const tourLen=()=>isTrasa()?TRASA_FIGHTS.length:TOUR_LEN;
-function foeDef(id,st){ const d=FOES[id]; return {...d,id,svg:'shadow',bgUrl:'assets/bg-'+st.bg+'.webp',bg:st.tint,weather:st.weather,bgm:st.bgm,ann:st.ann,energy:d.energy||1}; }
+function foeDef(id,st){ const d=FOES[id]; return {...d,id,svg:'shadow',bgUrl:'assets/bg-'+st.bg+'.webp',bg:st.tint,weather:st.weather,bgm:st.bgm,mus:st.mus,ann:st.ann,energy:d.energy||1}; }
 function trasaDef(F){
   const st=TRASA[F.si]; let ids;
   if(F.boss) ids=[F.boss,...shuffle(st.pool.filter(x=>x!==F.boss)).slice(0,F.adds||0)];
@@ -2913,7 +2915,7 @@ function stageDef(i){
 function stageLabel(i){ if(isTrasa()){ if(S.endless) return `BIS · ${S.bisLvl||1}`; const st=TRASA[S.si]; return `AKT ${ACT_ROMAN[st.act]} · ETAP ${st.no}/4`; }
   return i<TOUR_LEN?`ETAP ${i+1}/${TOUR_LEN}`:`BIS · ETAP ${i+1}`; }
 async function startWave(i){
-  S.wave=i; const def=stageDef(i); statStage(i+1); const ei=def.bgm??ENEMIES.findIndex(e=>e.name===def.name); audio.playStageBgm(ei,!!def.endless);
+  S.wave=i; const def=stageDef(i); statStage(i+1); const ei=def.mus??def.bgm??ENEMIES.findIndex(e=>e.name===def.name); audio.playStageBgm(ei,!!def.endless,def.bgm);
   const intro=Math.max(0,(audio.introUntil||0)-performance.now()); // po START z menu: najpierw wybrzmiewa wejście
   const firstOfStage=!def.fight||(def.fight.fi===0&&!def.fight.node);
   // nowa trasa: lektor zapowiada etap, elitę i bossa; boss odzywa się po zapowiedzi
@@ -2974,7 +2976,7 @@ async function continueTour(){ const d=loadSave(); if(!d||menuEl.classList.conta
   menuEl.classList.add('fade'); bsEl.classList.add('hidden'); newState();
   Object.assign(S,d.S); S.over=false; S.busy=true; S.foes=[]; S.riffs=[]; S.shop=null;
   uidC=Math.max(uidC,...S.deck.map(c=>+c.uid||0)); S.potions=S.potions||[]; setHeroSprite(); renderRelics(); renderPotions(); hideOverlay();
-  audio.playStageBgm(TRASA[S.si].bgm,false); showTourMap();
+  audio.playStageBgm(TRASA[S.si].mus??TRASA[S.si].bgm,false,TRASA[S.si].bgm); showTourMap();
   await sleep(800); menuEl.classList.add('hidden'); MenuFx.stop(); }
 /* ================= REKORDY (localStorage) ================= */
 const STATS_KEY='metal_deck_stats';
@@ -3016,7 +3018,7 @@ function showBackstage(){
   $('bsChoices').classList.remove('hidden'); $('bsUpgrade').classList.add('hidden');
   bsEl.classList.remove('hidden'); audio.playBackstageBgm(); audio.say('annBackstage',200);
 }
-function leaveBackstage(){ if(bsEl.classList.contains('hidden')) return; bsEl.classList.add('hidden'); if(isTrasa()&&!S.endless){ audio.playStageBgm(TRASA[S.si].bgm,false); return routeNext(); } startWave(S.wave+1); }
+function leaveBackstage(){ if(bsEl.classList.contains('hidden')) return; bsEl.classList.add('hidden'); if(isTrasa()&&!S.endless){ audio.playStageBgm(TRASA[S.si].mus??TRASA[S.si].bgm,false,TRASA[S.si].bgm); return routeNext(); } startWave(S.wave+1); }
 function showTrashGrid(){
   const groups={}; S.deck.forEach(c=>{ const k=c.id+(c.up?'+':''); (groups[k]=groups[k]||[]).push(c); });
   $('bsGrid').innerHTML=Object.values(groups).map(g=>`<div class="${cardClass(g[0].id,!!g[0].up)} static" data-bs="rm" data-uid="${g[0].uid}">${cardHTML(g[0].id,!!g[0].up)}${g.length>1?`<span class="bs-count">×${g.length}</span>`:''}</div>`).join('');
@@ -3227,7 +3229,7 @@ const ACT_NAMES=['','KLUBY','WIELKIE SCENY'];
 function showActIntro(){
   const prev=TRASA[S.si-1],st=TRASA[S.si],act=st.act,bossOf=t=>FOES[t.fights[1].boss];
   const healed=S.maxHp-S.hp; S.hp=S.maxHp; renderStatus(); saveGame();
-  audio.playStageBgm(st.bgm,false); audio.play('bus'); setTimeout(()=>audio.play('crowdRoar'),1600); if(act===2) audio.say('annTAkt2',2300); buzz([80,60,160]);
+  audio.playStageBgm(st.mus??st.bgm,false,st.bgm); audio.play('bus'); setTimeout(()=>audio.play('crowdRoar'),1600); if(act===2) audio.say('annTAkt2',2300); buzz([80,60,160]);
   const stages=TRASA.filter(t=>t.act===act).map(t=>{ const b=bossOf(t);
     return `<div class="ai-stage"><img src="assets/foes/${b.img}.webp" alt=""${b.filter?` style="filter:${b.filter}"`:''}><div><small>ETAP ${t.no}</small><b>${t.name}</b><span>${b.name}</span></div></div>`; }).join('');
   showOverlay(`<div class="end-box act-box">

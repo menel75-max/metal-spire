@@ -58,3 +58,10 @@ Zasady (od właściciela projektu):
 - Nowa trasa: lektor `t-*.mp3` (zapowiedzi etapów, elity, bossów, akt II, wygrana/porażka), bossowie `b-<boss>-spawn/half/death.mp3`,
   okrzyki zwykłych wrogów `f-<id>.mp3` (sąsiad, krytyk, bywalec, bramkarz, weteran, królowa, FOS, DJ, producent, paparazzi) – jeden na walkę, zawsze przy elicie, w zwykłej walce 60%.
 - Napoje `sfx/pot-*.mp3`, wydarzenia `sfx/ev-open/good/bad.mp3`.
+
+### 2026-12-15 – muzyka etapów
+- Usunięty martwy wpis `bgm.mp3` (plik nie istniał, dawał 404 w konsoli).
+- Nowe utwory (ElevenLabs Music v2.5, po 1 wariancie, instrumentalne, ~2 min, -15 LUFS):
+  `bgm-6.mp3` Rzeźnia Pub (groove death metal), `bgm-7.mp3` Cyber Arena (industrial/cyber metal), `bgm-8.mp3` Złote Koloseum (glam pop-metal/disco).
+- `TRASA[].mus` wskazuje własny utwór etapu; `bgm` zostaje (rytm bohatera, synteza) i służy jako zapas, gdy pliku `mus` brak.
+- Teraz każdy z 8 etapów nowej trasy ma osobną muzykę, oprócz Amfiteatru, który dalej gra bgm-5.
