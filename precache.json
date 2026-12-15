@@ -1,5 +1,5 @@
 {
-"version": "1bf769b64d",
+"version": "64d8250d53",
 "files": {
 "assets/archetypes-2.webp": "f118e03d9e",
 "assets/archetypes-3.webp": "8c706bb6a1",
@@ -84,6 +84,7 @@
 "assets/foes/wladcaCiszy.webp": "9a1c032a8a",
 "assets/foes/wladcaRzezni.webp": "5350674331",
 "assets/foes/wlasciciel.webp": "23c1ad3a83",
+"assets/fonts/metal-mania-pl.woff2": "7a41b2da2b",
 "assets/gfx/bilet.webp": "f93f6ad264",
 "assets/gfx/bus.webp": "328d86e9ab",
 "assets/gfx/kosz.webp": "c8033ccb08",
@@ -222,7 +223,7 @@
 "assets/vox/hero-gig-4.mp3": "3d341aaee4",
 "assets/vox/hero-gig-5.mp3": "ccc4fb6c4f",
 "assets/vox/hero-gig-6.mp3": "59e57b73d2",
-"index.html": "353207b29b",
+"index.html": "9c0a57126f",
 "manifest.webmanifest": "823f7750b9"
 }
 }

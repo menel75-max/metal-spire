@@ -31,9 +31,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <style>
 
+/* Metal Mania z dobudowanymi polskimi literami (Ą Ć Ę Ń Ś Ź Ż) – oryginał ich nie ma; plik z tools/build_font_pl.py */
+@font-face{font-family:'Metal Mania PL';src:url('assets/fonts/metal-mania-pl.woff2') format('woff2');font-display:swap}
 :root{
   --red:#d0142c; --gold:#f5b700; --blue:#3fa9f5; --bg:#07070a;
-  --metal:'Metal Mania','Impact',fantasy;
+  --metal:'Metal Mania PL','Metal Mania','Impact',fantasy;
   --ui:'Oswald','Impact','Arial Narrow',sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
