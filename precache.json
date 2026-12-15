@@ -1,5 +1,5 @@
 {
-"version": "a8f43df967",
+"version": "9fae20dcfc",
 "files": {
 "assets/archetypes-2.webp": "f118e03d9e",
 "assets/archetypes-3.webp": "8c706bb6a1",
@@ -309,6 +309,14 @@
 "assets/vox/hero-gig-5.mp3": "3f0f7b58e1",
 "assets/vox/hero-gig-6.mp3": "079f00e686",
 "assets/vox/t-akt2.mp3": "c140534a42",
+"assets/vox/t-bonus-1.mp3": "74ce7f0533",
+"assets/vox/t-bonus-2.mp3": "fa3df613b8",
+"assets/vox/t-bonus-3.mp3": "11dfd4a9e8",
+"assets/vox/t-bonus-4.mp3": "1a67230902",
+"assets/vox/t-bonus-5.mp3": "3ba4dcbb74",
+"assets/vox/t-bonus-intro.mp3": "352a017d25",
+"assets/vox/t-bonus-lose.mp3": "bbe065cbfe",
+"assets/vox/t-bonus-win.mp3": "26ec026cfd",
 "assets/vox/t-boss-1.mp3": "8f0b6801cb",
 "assets/vox/t-boss-2.mp3": "451fb1e281",
 "assets/vox/t-boss-3.mp3": "bbb37e473e",
@@ -333,7 +341,7 @@
 "assets/wydarzenia/lombard.webp": "9ec641c688",
 "assets/wydarzenia/menedzer.webp": "bb2676157d",
 "assets/wydarzenia/wrzask.webp": "a2f6fe5dfc",
-"index.html": "960bc24e1d",
+"index.html": "c3d76ab626",
 "manifest.webmanifest": "823f7750b9"
 }
 }
