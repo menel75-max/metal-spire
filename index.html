@@ -2997,20 +2997,20 @@ const A=(dmg,name,x={})=>({type:'attack',dmg,c:1,name,...x}), B=(block,name,x={}
       U=(name,x)=>({type:'buff',c:1,name,...x}), K=(name,x)=>({type:'curse',c:1,name,...x});
 const FOES={
   // AKT I · Garaż
-  sasiad:{name:'Wkurzony Sąsiad',hp:35,img:'sasiad',pattern:[A(6,'Machnięcie Miotłą'),K('Walenie w Ścianę',{dmg:3,weakP:1}),U('Dzwonię na Policję!',{str:2,block:4})]},
-  basista:{name:'Fałszujący Basista',hp:42,img:'basista',pattern:[K('Fałszywy Riff',{dmg:5,card:'zlamana'}),A(4,'Klang Klang',{times:2}),K('Rozstrojenie',{vulnP:1,block:5})]},
-  akustyk:{name:'Marudny Akustyk',hp:38,img:'akustyk',pattern:[K('Pomiar Decybeli',{dmg:3,drain:1}),A(8,'Pisk w Odsłuchu'),B(6,'Taśma Klejąca',{allyBlock:5})]},
-  krytyk:{name:'Zblazowany Krytyk',hp:32,img:'krytyk',pattern:[A(7,'Miażdżąca Recenzja'),K('Zjadliwy Komentarz',{weakP:2}),B(6,'Notatki',{str:1})]},
+  sasiad:{name:'Wkurzony Sąsiad',hp:35,img:'sasiad',pattern:[A(6,'Machnięcie Miotłą',{art:'r_machniecieMiotla'}),K('Walenie w Ścianę',{art:'r_walenieWSciane',dmg:3,weakP:1}),U('Dzwonię na Policję!',{art:'r_dzwonieNaPolicje',str:2,block:4})]},
+  basista:{name:'Fałszujący Basista',hp:42,img:'basista',pattern:[K('Fałszywy Riff',{art:'r_falszywyRiff',dmg:5,card:'zlamana'}),A(4,'Klang Klang',{art:'r_klangKlang',times:2}),K('Rozstrojenie',{art:'r_rozstrojenie',vulnP:1,block:5})]},
+  akustyk:{name:'Marudny Akustyk',hp:38,img:'akustyk',pattern:[K('Pomiar Decybeli',{art:'r_pomiarDecybeli',dmg:3,drain:1}),A(8,'Pisk w Odsłuchu',{art:'r_piskWOdsluchu'}),B(6,'Taśma Klejąca',{art:'r_tasmaKlejaca',allyBlock:5})]},
+  krytyk:{name:'Zblazowany Krytyk',hp:32,img:'krytyk',pattern:[A(7,'Miażdżąca Recenzja',{art:'r_miazdzacaRecenzja'}),K('Zjadliwy Komentarz',{art:'r_zjadliwyKomentarz',weakP:2}),B(6,'Notatki',{art:'r_notatki',str:1})]},
   // Piwnica
-  bywalec:{name:'Pijany Bywalec',hp:48,img:'bywalec',pattern:[A(8,'Rzut Butelką'),A(4,'Pijackie Pogo',{times:2}),U('Jeszcze Kolejka!',{heal:8,str:1})]},
-  wlasciciel:{name:'Właściciel Piwnicy',hp:52,img:'wlasciciel',pattern:[K('Rachunek za Prąd',{dmg:6,drain:1}),A(10,'Wyproszenie'),B(7,'Ochrona Lokalu',{allyBlock:7})]},
-  szczur:{name:'Zmutowany Szczur Piwniczny',hp:36,img:'szczur',kind:'beast',pattern:[A(4,'Ugryzienie',{bleed:2}),K('Gryzienie Kabli',{dmg:3,card:'splatany'}),K('Szczurzy Pisk',{dmg:3,vulnP:1})]},
-  support:{name:'Fałszujący Support',hp:44,img:'support',pattern:[K('Fałszywy Wokal',{dmg:6,card:'zlamana'}),A(9,'Wrzask do Mikrofonu'),U('Kradzież Sceny',{str:2,block:4})]},
+  bywalec:{name:'Pijany Bywalec',hp:48,img:'bywalec',pattern:[A(8,'Rzut Butelką',{art:'r_rzutButelka'}),A(4,'Pijackie Pogo',{art:'r_pijackiePogo',times:2}),U('Jeszcze Kolejka!',{art:'r_jeszczeKolejka',heal:8,str:1})]},
+  wlasciciel:{name:'Właściciel Piwnicy',hp:52,img:'wlasciciel',pattern:[K('Rachunek za Prąd',{art:'r_rachunekZaPrad',dmg:6,drain:1}),A(10,'Wyproszenie',{art:'r_wyproszenie'}),B(7,'Ochrona Lokalu',{art:'r_ochronaLokalu',allyBlock:7})]},
+  szczur:{name:'Zmutowany Szczur Piwniczny',hp:36,img:'szczur',kind:'beast',pattern:[A(4,'Ugryzienie',{art:'r_ugryzienie',bleed:2}),K('Gryzienie Kabli',{art:'r_gryzienieKabli',dmg:3,card:'splatany'}),K('Szczurzy Pisk',{art:'r_szczurzyPisk',dmg:3,vulnP:1})]},
+  support:{name:'Fałszujący Support',hp:44,img:'support',pattern:[K('Fałszywy Wokal',{art:'r_falszywyWokal',dmg:6,card:'zlamana'}),A(9,'Wrzask do Mikrofonu',{art:'r_wrzaskDoMikrofonu'}),U('Kradzież Sceny',{art:'r_kradziezSceny',str:2,block:4})]},
   // Klub Mechanik
-  bramkarz:{name:'Ochroniarz z Bramki',hp:65,img:'bramkarz',pattern:[B(12,'Nie Wchodzisz',{allyBlock:6}),A(11,'Cios w Bramce'),A(8,'Wyrzucenie z Klubu',{breakArmor:true})]},
-  maniak:{name:'Maniak Moshpitu',hp:50,img:'maniak',pattern:[A(5,'Łokcie',{times:2}),A(13,'Wall of Death',{selfDmg:3}),U('Szał Pogo',{str:3})]},
-  roadie:{name:'Zbuntowany Roadie',hp:58,img:'roadie',pattern:[A(12,'Rzut Wzmacniaczem'),K('Plątanina Kabli',{card:'splatany',cardN:2,block:6}),U('Szybka Naprawa',{allyHeal:8})]},
-  pirotechnik:{name:'Szalony Pirotechnik',hp:46,img:'pirotechnik',kind:'demon',pattern:[A(7,'Petarda pod Nogi',{burn:true}),A(14,'Słup Ognia',{selfDmg:4}),K('Chmura Sadzy',{card:'sadza',vulnP:1})]},
+  bramkarz:{name:'Ochroniarz z Bramki',hp:65,img:'bramkarz',pattern:[B(12,'Nie Wchodzisz',{art:'r_nieWchodzisz',allyBlock:6}),A(11,'Cios w Bramce',{art:'r_ciosWBramce'}),A(8,'Wyrzucenie z Klubu',{art:'r_wyrzucenieZKlubu',breakArmor:true})]},
+  maniak:{name:'Maniak Moshpitu',hp:50,img:'maniak',pattern:[A(5,'Łokcie',{art:'r_lokcie',times:2}),A(13,'Wall of Death',{art:'r_wallOfDeath',selfDmg:3}),U('Szał Pogo',{art:'r_szalPogo',str:3})]},
+  roadie:{name:'Zbuntowany Roadie',hp:58,img:'roadie',pattern:[A(12,'Rzut Wzmacniaczem',{art:'r_rzutWzmacniaczem'}),K('Plątanina Kabli',{art:'r_plataninaKabli',card:'splatany',cardN:2,block:6}),U('Szybka Naprawa',{art:'r_szybkaNaprawa',allyHeal:8})]},
+  pirotechnik:{name:'Szalony Pirotechnik',hp:46,img:'pirotechnik',kind:'demon',pattern:[A(7,'Petarda pod Nogi',{art:'r_petardaPodNogi',burn:true}),A(14,'Słup Ognia',{art:'r_slupOgnia',selfDmg:4}),K('Chmura Sadzy',{art:'r_chmuraSadzy',card:'sadza',vulnP:1})]},
   // Rzeźnia Pub (elita + mini-boss)
   weteran:{name:'Weteran Thrashu',hp:68,img:'weteran',elite:true,pattern:[A(6,'Thrashowy Riff',{times:2}),B(10,'Stary Wyga',{str:2}),A(14,'Headbang Weterana')]},
   krolowa:{name:'Królowa Moshpitu',hp:62,img:'krolowa',elite:true,pattern:[A(8,'Smagnięcie Łańcuchem',{bleed:3}),A(5,'Królewskie Pogo',{times:3}),U('Rozkaz dla Pitu',{allyStr:2})]},
@@ -3020,22 +3020,22 @@ const FOES={
   pogo:{name:'Błotny Pogo-Maniak',hp:78,img:'pogo',pattern:[K('Błotna Fala',{dmg:9,card:'bloto'}),A(6,'Pogo w Błocie',{times:2}),B(8,'Ślizg',{str:2})]},
   fos:{name:'Festiwalowy Ochroniarz FOS',hp:85,img:'fos',pattern:[K('Komunikat z Megafonu',{dmg:5,weakP:2}),A(13,'Pałka'),B(10,'Barierki!',{allyBlock:10})]},
   namiot:{name:'Weteran Pola Namiotowego',hp:80,img:'namiot',pattern:[A(12,'Rzut Krzesłem'),U('Ciepły Browar',{heal:10,str:2}),K('Ryk Wikinga',{dmg:4,vulnP:2})]},
-  wladcaBlota:{name:'Władca Błota i Deszczu',hp:140,img:'wladcaBlota',kind:'kolos',boss:true,big:true,energy:2,passive:'wet',pattern:[A(15,'Błotny Cios',{art:'r_blotnyCios'}),A(5,'Ulewa',{times:3,c:2}),K('Bagno',{card:'bloto',cardN:2,block:12}),K('Grzmot',{art:'r_grzmot',dmg:8,vulnP:2})]},
+  wladcaBlota:{name:'Władca Błota i Deszczu',hp:140,img:'wladcaBlota',kind:'kolos',boss:true,big:true,energy:2,passive:'wet',pattern:[A(15,'Błotny Cios',{art:'r_blotnyCios'}),A(5,'Ulewa',{art:'r_ulewa',times:3,c:2}),K('Bagno',{art:'r_bagno',card:'bloto',cardN:2,block:12}),K('Grzmot',{art:'r_grzmot',dmg:8,vulnP:2})]},
   // Cyber Arena
   dj:{name:'Cyber-DJ',hp:85,img:'dj',pattern:[A(14,'Drop Basu'),K('Scratch',{dmg:6,drain:1}),U('Remix',{allyStr:2,block:6})]},
   laser:{name:'Laserowy Ochroniarz',hp:95,img:'laser',pattern:[A(15,'Laserowa Pałka'),B(16,'Tarcza Plazmowa',{allyBlock:6}),K('Paraliż',{dmg:8,weakP:1})]},
   raver:{name:'Neonowy Raver',hp:80,img:'raver',pattern:[A(5,'Neonowe Pogo',{times:3}),K('Glow Stick w Oko',{dmg:6,vulnP:2}),U('Energetyk',{heal:8,str:2})]},
-  perkusista:{name:'Mechaniczny Perkusista',hp:165,img:'perkusista',kind:'kolos',boss:true,big:true,energy:2,passive:'bpm',pattern:[A(4,'Blast Beat',{art:'r_blastBeat',times:4,c:2}),A(9,'Podwójna Stopa',{times:2}),B(18,'Metronom',{str:2}),U('Overclock',{art:'r_overclock',doubleNext:true,block:10})]},
+  perkusista:{name:'Mechaniczny Perkusista',hp:165,img:'perkusista',kind:'kolos',boss:true,big:true,energy:2,passive:'bpm',pattern:[A(4,'Blast Beat',{art:'r_blastBeat',times:4,c:2}),A(9,'Podwójna Stopa',{art:'r_podwojnaStopa',times:2}),B(18,'Metronom',{art:'r_metronom',str:2}),U('Overclock',{art:'r_overclock',doubleNext:true,block:10})]},
   // Złote Koloseum
   producent:{name:'Chciwy Producent',hp:95,img:'producent',pattern:[K('Złoty Kontrakt',{dmg:6,card:'nuta'}),K('Cięcie Budżetu',{dmg:8,drain:1}),U('Łapówka',{allyBlock:10,allyStr:1})]},
   paparazzi:{name:'Natrętny Paparazzi',hp:82,img:'paparazzi',pattern:[K('Flesz w Oczy',{weakP:2,vulnP:1}),A(6,'Seria Zdjęć',{times:2}),A(12,'Skandal na Okładce')]},
   vip:{name:'Ochroniarz VIP',hp:110,img:'vip',pattern:[B(14,'Osłona VIP-a',{allyBlock:14}),A(16,'Cios w Garniturze'),A(10,'Wyprowadzenie',{breakArmor:true})]},
-  krolPopu:{name:'Król Popu',hp:180,img:'krolPopu',boss:true,big:true,energy:2,passive:'playback',pattern:[A(18,'Przebój Lata',{art:'r_przeboj'}),B(16,'Złoty Playback',{art:'r_zlotyPlayback',heal:10}),A(6,'Taneczny Krok',{times:3,c:2}),K('Autotune',{weakP:2,vulnP:2})]},
+  krolPopu:{name:'Król Popu',hp:180,img:'krolPopu',boss:true,big:true,energy:2,passive:'playback',pattern:[A(18,'Przebój Lata',{art:'r_przeboj'}),B(16,'Złoty Playback',{art:'r_zlotyPlayback',heal:10}),A(6,'Taneczny Krok',{art:'r_tanecznyKrok',times:3,c:2}),K('Autotune',{art:'r_autotune',weakP:2,vulnP:2})]},
   // Piekielny Amfiteatr (elita + boss finałowy)
   techniczny:{name:'Piekielny Techniczny',hp:105,img:'techniczny',kind:'demon',elite:true,pattern:[K('Piekielny Kabel',{dmg:10,card:'splatany',cardN:2}),A(18,'Rzut Piecem'),A(9,'Lutownica',{burn:true,bleed:2})]},
   banshee:{name:'Banshee Dysfunkcji',hp:95,img:'banshee',kind:'shadow',elite:true,pattern:[K('Wrzask Banshee',{dmg:6,weakP:2,vulnP:2}),A(7,'Lament',{times:2,drain:1}),U('Zawodzenie',{heal:12})]},
   ogar:{name:'Trójgłowy Ogar Moshpitu',hp:120,img:'ogar',kind:'beast',elite:true,pattern:[A(7,'Trzy Paszcze',{times:3}),A(12,'Ogień z Pysków',{bleed:3}),B(10,'Warczenie',{str:3})]},
-  wladcaCiszy:{name:'Władca Ciszy',hp:220,img:'wladcaCiszy',kind:'shadow',boss:true,big:true,final:true,energy:2,passive:'cisza',pattern:[K('Cisza Absolutna',{art:'r_ciszaAbs',drain:2,block:15}),A(22,'Akord Zagłady',{art:'r_akordZaglady',c:2}),A(8,'Szept Pustki',{times:3}),K('Pustka',{weakP:3,vulnP:3,card:'nuta'})]}
+  wladcaCiszy:{name:'Władca Ciszy',hp:220,img:'wladcaCiszy',kind:'shadow',boss:true,big:true,final:true,energy:2,passive:'cisza',pattern:[K('Cisza Absolutna',{art:'r_ciszaAbs',drain:2,block:15}),A(22,'Akord Zagłady',{art:'r_akordZaglady',c:2}),A(8,'Szept Pustki',{art:'r_szeptPustki',times:3}),K('Pustka',{art:'r_pustka',weakP:3,vulnP:3,card:'nuta'})]}
 };
 /* Etapy: pool = zwykli wrogowie, fights = walki etapu (n wrogów z puli / elita / boss + pomocnicy) */
 const TRASA=[
