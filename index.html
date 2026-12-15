@@ -1187,26 +1187,67 @@ const AUDIO_VOL={potCan:1,potBeer:1,potTea:0.8,potMolotow:1,potElixir:0.89,evOpe
 /* =====================================================================
    🎵 AUDIO MANAGER – MP3 z ./assets/, a gdy pliku brak: synteza Web Audio
    ===================================================================== */
+/* Efekt dźwiękowy z pliku (Web Audio): bufor dekodowany raz, bez tworzenia odtwarzacza <audio> przy każdym dźwięku.
+   Uchwyt ma volume, pause()/resume() (kanał głosowy) i onend. */
+class SfxHandle{
+  constructor(am,key,vol,maxWait){ this.am=am; this.key=key; this._vol=vol; this.off=0; this.src=null; this.buf=null; this.paused=false; this.done=false; this.onend=null; this.t0=performance.now();
+    this.g=am.ctx.createGain(); this.g.gain.value=vol; this.g.connect(am.fileOut);
+    am.getBuf(key).then(b=>{ this.buf=b; if(this.done||this.paused) return; if(performance.now()-this.t0>maxWait) return this.finish(); this.start(); }).catch(()=>this.finish()); }
+  get volume(){ return this._vol; } set volume(v){ this._vol=v; this.g.gain.value=v; }
+  start(){ const s=this.src=this.am.ctx.createBufferSource(); s.buffer=this.buf; s.connect(this.g); s.onended=()=>{ if(this.src===s) this.finish(); }; this.st=this.am.ctx.currentTime; s.start(0,this.off); }
+  pause(){ if(this.done||this.paused) return; this.paused=true; if(this.src){ this.off+=this.am.ctx.currentTime-this.st; const s=this.src; this.src=null; try{ s.stop(); }catch(e){} } }
+  resume(){ if(this.done||!this.paused) return; this.paused=false; if(this.buf){ if(this.off>=this.buf.duration-.05) return this.finish(); this.start(); } }
+  stop(){ this.paused=false; if(this.src){ const s=this.src; this.src=null; try{ s.stop(); }catch(e){} } this.finish(); }
+  finish(){ if(this.done) return; this.done=true; try{ this.g.disconnect(); }catch(e){} const f=this.onend; this.onend=null; if(f) f(); }
+}
+const AUDIO_BUF_CAP=32e6; // ok. 32 MB zdekodowanego dźwięku w pamięci; najdawniej używane wypadają
 class AudioManager {
-  constructor(){ this.muted=false; this.ctx=null; this.files={}; this.state={}; this.bgmEl=null; this.seqTimer=null; this.bpm=118; this.riffIdx=0; this.intense=false; this.bgmWanted=false; }
-  // sprawdza po cichu, czy plik istnieje (bez wyrzucania błędu do gry)
-  probe(key){
+  constructor(){ this.muted=false; this.ctx=null; this.raw={}; this.buf=new Map(); this.bufBytes=0; this.state={}; this.voice=null; this.voiceHeld=null; this.voiceQ=[]; this.bgmEl=null; this.seqTimer=null; this.bpm=118; this.riffIdx=0; this.intense=false; this.bgmWanted=false; }
+  // długie utwory: sprawdzamy tylko nagłówek; stan ustawia się także po czasie (wolne łącze)
+  probeLight(key){
     return new Promise(res=>{
-      const a=new Audio(); let done=false;
-      const finish=ok=>{ if(done) return; done=true; this.state[key]=ok?'ok':'fail'; if(ok) this.files[key]=a; res(ok); };
-      const light=AUDIO_LIGHT_PROBE.has(key);
-      a.preload=light?'metadata':'auto';
-      if(light) a.addEventListener('loadedmetadata',()=>finish(true),{once:true});
-      a.addEventListener('canplaythrough',()=>finish(true),{once:true});
-      a.addEventListener('loadeddata',()=>finish(true),{once:true});
+      const a=new Audio(); let set=false;
+      const finish=ok=>{ if(set) return; set=true; this.state[key]=ok?'ok':'fail'; res(ok); };
+      a.preload='metadata';
+      a.addEventListener('loadedmetadata',()=>finish(true),{once:true});
       a.addEventListener('error',()=>finish(false),{once:true});
-      setTimeout(()=>{ if(!done){ done=true; res(false); } },6000); // wolne łącze: zostaw 'loading', odtwarzacz spróbuje sam
+      setTimeout(()=>res(false),6000); // nie blokuj startu; stan i tak ustawi się, gdy plik dojdzie
       this.state[key]='loading';
       try{ a.src=ASSET_DIR+AUDIO_FILES[key]; a.load(); }catch(e){ finish(false); }
     });
   }
+  // efekty i głosy: pobieramy bajty (fetch, przez service worker działa też offline); 404 = brak pliku
+  async fetchRaw(key){
+    for(let tries=0;tries<4;tries++){
+      try{ const r=await fetch(ASSET_DIR+AUDIO_FILES[key]);
+        if(r.status===404){ this.state[key]='fail'; return false; }
+        if(r.ok){ this.raw[key]=await r.arrayBuffer(); this.state[key]='ok'; if(this.ctx&&!AUDIO_FILES[key].startsWith('vox/')&&this.raw[key].byteLength<60000) this.getBuf(key).catch(()=>{}); return true; }
+      }catch(e){}
+      await sleep(2000*(tries+1)); // błąd sieci: spróbuj ponownie, stan zostaje 'loading' (bez dźwięków zastępczych)
+    }
+    return false;
+  }
+  probeAll(){
+    const keys=Object.keys(AUDIO_FILES), light=keys.filter(k=>AUDIO_LIGHT_PROBE.has(k));
+    const rest=keys.filter(k=>!AUDIO_LIGHT_PROBE.has(k)).sort((x,y)=>AUDIO_FILES[x].startsWith('vox/')-AUDIO_FILES[y].startsWith('vox/'));
+    rest.forEach(k=>this.state[k]='loading');
+    let i=0; const worker=async()=>{ while(i<rest.length) await this.fetchRaw(rest[i++]); };
+    return Promise.all([...light.map(k=>this.probeLight(k)),...Array.from({length:6},worker)]);
+  }
+  decode(ab){ return new Promise((res,rej)=>{ try{ const p=this.ctx.decodeAudioData(ab.slice(0),res,rej); if(p&&p.then) p.then(res,rej); }catch(e){ rej(e); } }); }
+  getBuf(key){
+    const m=this.buf; let e=m.get(key);
+    if(e){ m.delete(key); m.set(key,e); return e.p; }   // odśwież w kolejności LRU
+    e={p:this.decode(this.raw[key]),bytes:0}; m.set(key,e);
+    e.p.then(b=>{ e.bytes=b.length*b.numberOfChannels*4; this.bufBytes+=e.bytes;
+      for(const [k,v] of m){ if(this.bufBytes<=AUDIO_BUF_CAP||k===key) break; if(v.bytes){ m.delete(k); this.bufBytes-=v.bytes; } } },()=>m.delete(key));
+    return e.p;
+  }
+  // po odblokowaniu dźwięku: w tle dekoduj krótkie efekty, żeby grały bez opóźnienia
+  warmup(){ const ks=Object.keys(this.raw).filter(k=>!AUDIO_FILES[k].startsWith('vox/')&&this.raw[k].byteLength<60000); let i=0;
+    const step=()=>{ if(i>=ks.length) return; this.getBuf(ks[i++]).catch(()=>{}).then(()=>setTimeout(step,15)); }; step(); }
   init(){
-    if(this.ctx){ this.ctx.resume(); return; }
+    if(this.ctx){ if(this.ctx.state!=='running') this.ctx.resume().catch(()=>{}); return; }
     const AC=window.AudioContext||window.webkitAudioContext;
     if(AC){
       const c=this.ctx=new AC();
@@ -1215,32 +1256,72 @@ class AudioManager {
       this.master.connect(comp); comp.connect(c.destination);
       this.sfxBus=c.createGain(); this.sfxBus.gain.value=.9; this.sfxBus.connect(this.master);
       this.bgmBus=c.createGain(); this.bgmBus.gain.value=.3; this.bgmBus.connect(this.master);
+      this.fileOut=c.createGain(); this.fileOut.gain.value=this.muted?0:1; this.fileOut.connect(c.destination); // pliki: bez kompresora (jak dawniej <audio>)
       this.curve=this.makeCurve(380);
       const len=c.sampleRate; this.noiseBuf=c.createBuffer(1,len,c.sampleRate);
       const d=this.noiseBuf.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
+      this.warmup();
     }
   }
-  probeAll(){ return Promise.all(Object.keys(AUDIO_FILES).map(k=>this.probe(k))); }
   makeCurve(k){ const n=44100,c=new Float32Array(n),deg=Math.PI/180; for(let i=0;i<n;i++){const x=i*2/n-1; c[i]=(3+k)*x*20*deg/(Math.PI+k*Math.abs(x));} return c; }
-  has(name){ return this.state[name]==='ok'&&!!this.files[name]; }
+  has(name){ return this.state[name]==='ok'&&!!this.raw[name]; }
+  /* Plik gotowy → gra plik. Plik jeszcze się pobiera → cisza (dawniej: zastępczy „pik”).
+     Synteza tylko, gdy pliku naprawdę brak (404) albo klucz nie ma pliku. */
   play(name){
     if(this.muted) return null;
-    const f=this.has(name)&&this.files[name];
-    if(f){ try{ const a=f.cloneNode(); a.volume=AUDIO_VOL[name]??.85; const p=a.play(); if(p) p.catch(()=>this.synth(name)); return a; }catch(e){ this.synth(name); } return null; }
-    this.synth(name); return null;
+    if(this.has(name)){
+      if(!this.ctx) this.init(); if(!this.ctx) return null;
+      if(this.ctx.state!=='running') this.ctx.resume().catch(()=>{});
+      const vox=AUDIO_FILES[name].startsWith('vox/');
+      try{ return new SfxHandle(this,name,AUDIO_VOL[name]??.85,vox?2500:500); }catch(e){ return null; }
+    }
+    if(this.state[name]==='fail'||!AUDIO_FILES[name]) this.synth(name);
+    return null;
   }
-  // jedna ścieżka naraz dla zapowiadacza/okrzyków – nowa kwestia ucina poprzednią
-  say(name,delay=0){
+  /* Kanał głosowy (lektor, wrogowie, metalowiec): jedna kwestia naraz.
+     Kwestia lektora/wroga ucina poprzednią (czasy w startWave są tak ułożone, by się nie nakładały).
+     Okrzyk metalowca (hero) ma pierwszeństwo: wstrzymuje bieżącą kwestię, a kwestie, które
+     przyjdą w trakcie okrzyku, czekają w kolejce; po okrzyku gra kolejka, a gdy jest pusta – wstrzymana kwestia gra dalej. */
+  say(name,delay=0,hero=false){
     if(this.muted||!this.has(name)) return;
-    const go=()=>{ if(this.voiceEl){ try{ this.voiceEl.pause(); }catch(e){} } this.voiceEl=this.play(name); };
+    const go=()=>this.speak(name,hero);
     if(delay) setTimeout(go,delay); else go();
   }
-  // losowy wariant z serii plików (np. heroGig1..3); brak plików = cisza
-  playAny(prefix,n){ const ok=[]; for(let i=1;i<=n;i++) if(this.has(prefix+i)) ok.push(prefix+i); if(ok.length) this.say(ok[Math.random()*ok.length|0]); }
+  speak(name,hero){
+    const cur=this.voice, live=cur&&!cur.h.done;
+    if(hero){
+      if(live&&!cur.hero){ this.cut(this.voiceHeld); cur.h.pause(); this.voiceHeld=cur; }
+      else if(live) this.cut(cur);
+      this.voice=null;
+      const h=this.play(name); if(!h) return this.drainVoice();
+      const v=this.voice={h,key:name,hero:true}; h.onend=()=>{ if(this.voice===v) this.drainVoice(); };
+      return;
+    }
+    if(live&&cur.hero){ this.voiceQ.push(name); if(this.voiceQ.length>3) this.voiceQ.shift(); return; }
+    if(live) this.cut(cur);
+    this.cut(this.voiceHeld); this.voiceHeld=null;
+    this.startVoice(name);
+  }
+  cut(v){ if(v){ v.h.onend=null; v.h.stop(); } } // ucięcie bez wyzwalania kolejki
+  startVoice(name){
+    const h=this.play(name); if(!h){ this.voice=null; return; }
+    const v=this.voice={h,key:name,hero:false}; h.onend=()=>{ if(this.voice===v){ this.voice=null; if(this.voiceQ.length) this.drainVoice(); } };
+  }
+  drainVoice(){
+    this.voice=null;
+    const held=this.voiceHeld; this.voiceHeld=null;
+    if(held&&this.voiceQ.length){ this.cut(held); return this.startVoice(this.voiceQ.shift()); } // nowsze kwestie (np. śmierć bossa) ważniejsze niż dokończenie starej
+    if(held&&!held.h.done){ this.voice=held; held.h.onend=()=>{ if(this.voice===held) this.drainVoice(); }; held.h.resume(); return; }
+    if(this.voiceQ.length) this.startVoice(this.voiceQ.shift());
+  }
+  // losowy wariant z serii plików (np. heroGig1..6); brak plików = cisza. Okrzyki metalowca mają pierwszeństwo.
+  playAny(prefix,n){ const ok=[]; for(let i=1;i<=n;i++) if(this.has(prefix+i)) ok.push(prefix+i); if(ok.length) this.say(ok[Math.random()*ok.length|0],0,prefix.startsWith('hero')); }
   synth(name){ if(!this.ctx) return; const fn=this['s_'+name]||this['s_'+AUDIO_SYNTH_FALLBACK[name]]; if(fn) try{ fn.call(this,this.ctx.currentTime+.01); }catch(e){} }
   toggleMute(){
     this.muted=!this.muted;
     if(this.master) this.master.gain.setTargetAtTime(this.muted?0:.85,this.ctx.currentTime,.02);
+    if(this.fileOut) this.fileOut.gain.setTargetAtTime(this.muted?0:1,this.ctx.currentTime,.02);
+    if(this.muted){ this.voiceQ=[]; this.cut(this.voice); this.cut(this.voiceHeld); this.voice=this.voiceHeld=null; }
     if(this.bgmEl) this.bgmEl.muted=this.muted;
     return this.muted;
   }

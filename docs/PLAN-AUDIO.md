@@ -65,3 +65,8 @@ Zasady (od właściciela projektu):
   `bgm-6.mp3` Rzeźnia Pub (groove death metal), `bgm-7.mp3` Cyber Arena (industrial/cyber metal), `bgm-8.mp3` Złote Koloseum (glam pop-metal/disco).
 - `TRASA[].mus` wskazuje własny utwór etapu; `bgm` zostaje (rytm bohatera, synteza) i służy jako zapas, gdy pliku `mus` brak.
 - Teraz każdy z 8 etapów nowej trasy ma osobną muzykę, oprócz Amfiteatru, który dalej gra bgm-5.
+
+### 2026-12-15 – silnik dźwięku (pikanie, przycięcia, okrzyki)
+- Pikanie: na wolniejszym łączu sprawdzanie plików poddawało się po 6 s i dźwięki zostawały na zawsze „w trakcie ładowania”, więc grała synteza zastępcza (pisk 880 Hz przy wyborze karty, tykanie przy dobieraniu). Teraz pliki pobiera `fetch` (z ponowieniem przy błędzie sieci), a synteza gra tylko przy prawdziwym braku pliku (404).
+- Przycięcia: każdy efekt tworzył nowy odtwarzacz `<audio>` (`cloneNode`). Teraz efekty i głosy grają przez Web Audio (`SfxHandle`), dekodowane raz i trzymane w pamięci (limit ~32 MB, najdawniej używane wypadają); krótkie efekty są dekodowane w tle po pierwszym dotknięciu. Muzyka zostaje na `<audio>`.
+- Okrzyki metalowca mają pierwszeństwo: wstrzymują bieżącą kwestię lektora/wroga; kwestie, które przyjdą w trakcie okrzyku, czekają w kolejce; potem kolejka, a gdy pusta – dokończenie wstrzymanej. Zawsze gra najwyżej jeden głos.
