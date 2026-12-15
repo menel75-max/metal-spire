@@ -1113,6 +1113,9 @@ const AUDIO_FILES = {
   bPerkusistaSpawn:'vox/b-perkusista-spawn.mp3', bPerkusistaHalf:'vox/b-perkusista-half.mp3', bPerkusistaDeath:'vox/b-perkusista-death.mp3',
   bPopSpawn:'vox/b-pop-spawn.mp3', bPopHalf:'vox/b-pop-half.mp3', bPopDeath:'vox/b-pop-death.mp3',
   bCiszaSpawn:'vox/b-cisza-spawn.mp3', bCiszaHalf:'vox/b-cisza-half.mp3', bCiszaDeath:'vox/b-cisza-death.mp3',
+  // --- napoje i wydarzenia ---
+  potCan:'sfx/pot-can.mp3', potBeer:'sfx/pot-beer.mp3', potTea:'sfx/pot-tea.mp3', potMolotow:'sfx/pot-molotow.mp3', potElixir:'sfx/pot-elixir.mp3',
+  evOpen:'sfx/ev-open.mp3', evGood:'sfx/ev-good.mp3', evBad:'sfx/ev-bad.mp3',
   // --- tłum ---
   crowdCheer:'vox/crowd-cheer.mp3', crowdRoar:'vox/crowd-roar.mp3', crowdBoo:'vox/crowd-boo.mp3',
   crowdChant:'vox/crowd-chant.mp3', crowdWhistle:'vox/crowd-whistle.mp3',
@@ -1170,7 +1173,7 @@ const AUDIO_LIGHT_PROBE=new Set(['bgm','bgm1','bgm2','bgm3','bgm4','bgm5','bgmMe
 const AUDIO_SYNTH_FALLBACK={gigSolo:'gig',startGig:'gig',stageClear:'win',jingleVictory:'win',jingleDefeat:'lose',heal:'shield',buff:'roar',
   armorBreak:'shield',cardPick:'attack',relic:'select',shuffle:'whoosh'};
 // głośność plików (domyślnie .85)
-const AUDIO_VOL={select:0.68,hurt:1,roar:0.6,foeDeath:1,whoosh:1,thunder:1,hype1:1,hype2:1,hype3:0.86,riffGalop:0.33,riffPalm:0.34,riffPiekielny:0.42,soloReady:0.51,soloOgniste:0.55,soloSzalenca:0.63,soloBis:0.89,burn:0.73,burnTick:1,stun:1,aoeBoom:0.43,target:0.29,coins:1,buy:1,noMoney:0.41,trash:1,upgrade:0.97,stamp:1,elite:0.41,bus:1,bossRzezniaSpawn:1,bossRzezniaDeath:1,bossBlotaSpawn:0.62,bossBlotaDeath:1,bossPerkusistaSpawn:1,bossPerkusistaDeath:1,bossPopSpawn:1,bossPopDeath:0.69,bossCiszaSpawn:1,bossCiszaDeath:1,gig:1,gigSolo:1,startGig:1,draw:.5,shuffle:.6,cardZero:.7,crowdCheer:.6,crowdWhistle:.6,crowdChant:.8,crowdRoar:.8,crowdBoo:.8,heroGig1:.9,heroGig2:.9,heroGig3:.9,heroGig4:.9,heroGig5:.9,heroGig6:.9};
+const AUDIO_VOL={potCan:1,potBeer:1,potTea:0.8,potMolotow:1,potElixir:0.89,evOpen:1,evGood:0.66,evBad:0.56,select:0.68,hurt:1,roar:0.6,foeDeath:1,whoosh:1,thunder:1,hype1:1,hype2:1,hype3:0.86,riffGalop:0.33,riffPalm:0.34,riffPiekielny:0.42,soloReady:0.51,soloOgniste:0.55,soloSzalenca:0.63,soloBis:0.89,burn:0.73,burnTick:1,stun:1,aoeBoom:0.43,target:0.29,coins:1,buy:1,noMoney:0.41,trash:1,upgrade:0.97,stamp:1,elite:0.41,bus:1,bossRzezniaSpawn:1,bossRzezniaDeath:1,bossBlotaSpawn:0.62,bossBlotaDeath:1,bossPerkusistaSpawn:1,bossPerkusistaDeath:1,bossPopSpawn:1,bossPopDeath:0.69,bossCiszaSpawn:1,bossCiszaDeath:1,gig:1,gigSolo:1,startGig:1,draw:.5,shuffle:.6,cardZero:.7,crowdCheer:.6,crowdWhistle:.6,crowdChant:.8,crowdRoar:.8,crowdBoo:.8,heroGig1:.9,heroGig2:.9,heroGig3:.9,heroGig4:.9,heroGig5:.9,heroGig6:.9};
 
 /* =====================================================================
    🎵 AUDIO MANAGER – MP3 z ./assets/, a gdy pliku brak: synteza Web Audio
@@ -3234,11 +3237,12 @@ function startStageFight(){ const st=TRASA[S.si],f=st.fights[S.step===0?0:1];
 /* ================= NAPOJE (jednorazówki, tylko nowa trasa) ================= */
 const POTION_MAX=3, POTION_PRICE=45;
 const PIC=k=>`<img class="pot-img" src="assets/gfx/pot_${k}.webp" alt="">`;
+const POTION_SFX={energetyk:'potCan',izotonik:'potCan',piwo:'potBeer',herbata:'potTea',molotow:'potMolotow',eliksir:'potElixir'};
 const POTIONS={
   energetyk:{name:'Energetyk',ic:PIC('energetyk'),desc:'+2 Decybele w tej turze.',async use(){ S.energy+=2; floatText(energyEl,'+2 dB','info'); audio.play('buff'); }},
   piwo:{name:'Piwo na Odwagę',ic:PIC('piwo'),desc:'Twoje Ataki zadają +2 obr. do końca walki.',async use(){ S.pStr=(S.pStr||0)+2; floatText(heroEl,'💪 ATAKI +2','info'); audio.play('buff'); }},
   herbata:{name:'Herbata z Miodem',ic:PIC('herbata'),desc:'Leczy 15 HP.',async use(){ const h=Math.min(15,S.maxHp-S.hp); S.hp+=h; floatText(heroEl,'+'+h+' HP','heal'); audio.play('heal'); }},
-  molotow:{name:'Koktajl Mołotowa',ic:PIC('molotow'),desc:'Zadaje 8 obr. wszystkim wrogom i nakłada 3 Podpalenia.',async use(){ await hitAll(8); await burnAll(3); }},
+  molotow:{name:'Koktajl Mołotowa',ic:PIC('molotow'),desc:'Zadaje 8 obr. wszystkim wrogom i nakłada 3 Podpalenia.',async use(){ await sleep(350); await hitAll(8); await burnAll(3); }},
   izotonik:{name:'Izotonik',ic:PIC('izotonik'),desc:'Dobierz 3 karty.',async use(){ audio.play('draw'); await drawCards(3); }},
   eliksir:{name:'Eliksir Sceniczny',ic:PIC('eliksir'),desc:'+12 Pancerza.',async use(){ S.armor+=12; floatText(heroEl,'+12 🛡','block'); audio.play('shield'); }}
 };
@@ -3251,7 +3255,7 @@ function showPotionPop(btn){ const i=+btn.dataset.pot,id=S.potions[i]; if(!id) r
   pop.innerHTML=`<b>${P.ic} ${P.name}</b><span>${P.desc}</span><div class="pp-btns"><button class="btn${ok?'':' off'}" data-pp="drink" data-i="${i}">WYPIJ</button><button class="btn ghost" data-pp="toss" data-i="${i}">WYRZUĆ</button></div>${ok?'':'<small>Napoje pijesz w swojej turze w walce.</small>'}`;
   pop.style.left=Math.max(8,Math.min(g.width-240,b.left-g.left-8))+'px'; pop.style.top=(b.bottom-g.top+8)+'px'; pop.classList.add('show'); }
 async function drinkPotion(i){ const id=S.potions[i]; $('potPop').classList.remove('show'); if(!id||!canDrink()) return;
-  S.potions.splice(i,1); renderPotions(); S.busy=true; floatText(heroEl,POTIONS[id].name.toUpperCase()+'!','info');
+  S.potions.splice(i,1); renderPotions(); S.busy=true; floatText(heroEl,POTIONS[id].name.toUpperCase()+'!','info'); audio.play(POTION_SFX[id]);
   try{ await POTIONS[id].use(); }finally{ S.busy=false; } renderStatus(); layoutHand(); await checkEnemyDead(); }
 document.addEventListener('click',e=>{
   const pb=e.target.closest('.potion[data-pot]'); if(pb){ e.stopPropagation(); audio.play('select'); return showPotionPop(pb); }
@@ -3299,7 +3303,7 @@ const EVENTS=[
     {t:'Skocz w tłum',d:'Ulepszony Stage Dive do talii · −5 HP',ok:()=>S.hp>5,run(){ evHurt(5); S.deck.push(makeCard('stagedive',true)); audio.play('crowdRoar'); return 'Tłum cię niesie! Do talii trafia <b>Stage Dive+</b>.'; }}]}
 ];
 function showEvent(){ S.seenEv=S.seenEv||[]; let pool=EVENTS.filter(e=>!S.seenEv.includes(e.id)); if(!pool.length){ S.seenEv=[]; pool=EVENTS; }
-  const ev=pool[Math.random()*pool.length|0]; S.seenEv.push(ev.id); S.event=ev.id; renderEvent(ev); }
+  const ev=pool[Math.random()*pool.length|0]; S.seenEv.push(ev.id); S.event=ev.id; renderEvent(ev); audio.play('evOpen'); }
 function renderEvent(ev,res){
   const body=res?`<p class="ev-txt res">${res}</p><button class="btn big" data-act="evdone">DALEJ 🤘</button>`
     :`<p class="ev-txt">${ev.text}</p><div class="ev-opts">${ev.opts.map((o,k)=>{ const ok=!o.ok||o.ok(); return `<button class="ev-opt${ok?'':' off'}" data-act="evopt" data-k="${k}"${ok?'':' disabled'}><b>${o.t}</b><small>${o.d}</small></button>`; }).join('')}</div>`;
@@ -3307,7 +3311,12 @@ function renderEvent(ev,res){
     <div class="ev-stats">${withIcons(`❤️ ${S.hp}/${S.maxHp}`)} · ${G('bilet','tix')} ${S.gold||0} · ${(S.potions||[]).map(id=>POTIONS[id].ic).join('')||'brak napojów'}</div></div>`,'event');
   overlayEl.style.backgroundImage=`linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.85)),url('assets/bg-${TRASA[S.si].bg}.webp')`; }
 function eventChoice(k){ const ev=EVENTS.find(e=>e.id===S.event); if(!ev) return; const o=ev.opts[k]; if(!o||(o.ok&&!o.ok())) return;
-  audio.play('select'); const r=o.run(); renderStatus(); renderEvent(ev,r); }
+  audio.play('select'); const snap=evSnap(); const r=o.run(); renderStatus(); renderEvent(ev,r);
+  const now=evSnap(),gain=now.some((v,j)=>j===5?v<snap[j]:v>snap[j]),loss=now.some((v,j)=>j===5?v>snap[j]:v<snap[j]);
+  if(gain) setTimeout(()=>audio.play('evGood'),150); else if(loss) setTimeout(()=>audio.play('evBad'),150); }
+// stan do oceny wyniku wydarzenia: [maxHp, hp, bilety, napoje, relikty, klątwy, dobre karty, ulepszenia]
+function evSnap(){ const cur=c=>CARDS[c.id]&&CARDS[c.id].type==='curse';
+  return [S.maxHp,S.hp,S.gold||0,(S.potions||[]).length,S.relics.length,S.deck.filter(cur).length,S.deck.filter(c=>!cur(c)).length,S.deck.filter(c=>c.up).length]; }
 
 /* ================= PODGLĄD TALII (z mapy) ================= */
 function showDeckView(){

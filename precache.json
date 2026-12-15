@@ -1,5 +1,5 @@
 {
-"version": "3326ce0df1",
+"version": "ca0b9e409a",
 "files": {
 "assets/archetypes-2.webp": "f118e03d9e",
 "assets/archetypes-3.webp": "8c706bb6a1",
@@ -170,6 +170,9 @@
 "assets/sfx/curse.mp3": "061049adab",
 "assets/sfx/draw.mp3": "a1fe7f2a5b",
 "assets/sfx/elite.mp3": "73fe9f5c3c",
+"assets/sfx/ev-bad.mp3": "9d07c1eb2a",
+"assets/sfx/ev-good.mp3": "2371dc29d8",
+"assets/sfx/ev-open.mp3": "e040c0fb90",
 "assets/sfx/foe-death.mp3": "8f9e53dc59",
 "assets/sfx/foe-roar.mp3": "55419e18ec",
 "assets/sfx/gig-solo.mp3": "f06075ac7b",
@@ -180,6 +183,11 @@
 "assets/sfx/hype-3.mp3": "d706aeb896",
 "assets/sfx/no-money.mp3": "e2c86feab2",
 "assets/sfx/poison.mp3": "83485e5a78",
+"assets/sfx/pot-beer.mp3": "29cbc7e818",
+"assets/sfx/pot-can.mp3": "e098c8a5f5",
+"assets/sfx/pot-elixir.mp3": "ab3633668a",
+"assets/sfx/pot-molotow.mp3": "564f43d7d9",
+"assets/sfx/pot-tea.mp3": "54773d1782",
 "assets/sfx/relic.mp3": "a1eac17fd4",
 "assets/sfx/riff-galop.mp3": "454b2682bd",
 "assets/sfx/riff-palm.mp3": "3365d00e06",
@@ -270,7 +278,7 @@
 "assets/wydarzenia/lombard.webp": "9ec641c688",
 "assets/wydarzenia/menedzer.webp": "bb2676157d",
 "assets/wydarzenia/wrzask.webp": "a2f6fe5dfc",
-"index.html": "9a3d4ec105",
+"index.html": "c4b6794d18",
 "manifest.webmanifest": "823f7750b9"
 }
 }
