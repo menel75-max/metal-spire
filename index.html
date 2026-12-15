@@ -1116,6 +1116,9 @@ const AUDIO_FILES = {
   // --- napoje i wydarzenia ---
   potCan:'sfx/pot-can.mp3', potBeer:'sfx/pot-beer.mp3', potTea:'sfx/pot-tea.mp3', potMolotow:'sfx/pot-molotow.mp3', potElixir:'sfx/pot-elixir.mp3',
   evOpen:'sfx/ev-open.mp3', evGood:'sfx/ev-good.mp3', evBad:'sfx/ev-bad.mp3',
+  // --- okrzyki zwykłych wrogów (nowa trasa) ---
+  fSasiad:'vox/f-sasiad.mp3', fKrytyk:'vox/f-krytyk.mp3', fBywalec:'vox/f-bywalec.mp3', fBramkarz:'vox/f-bramkarz.mp3', fWeteran:'vox/f-weteran.mp3',
+  fKrolowa:'vox/f-krolowa.mp3', fFos:'vox/f-fos.mp3', fDj:'vox/f-dj.mp3', fProducent:'vox/f-producent.mp3', fPaparazzi:'vox/f-paparazzi.mp3',
   // --- tłum ---
   crowdCheer:'vox/crowd-cheer.mp3', crowdRoar:'vox/crowd-roar.mp3', crowdBoo:'vox/crowd-boo.mp3',
   crowdChant:'vox/crowd-chant.mp3', crowdWhistle:'vox/crowd-whistle.mp3',
@@ -2613,6 +2616,7 @@ function hitPlayer(dmg){
   renderStatus();
 }
 /* Solo: własny dźwięk przy zagraniu, sygnał gdy Solo w ręce staje się gotowe */
+const FOE_BARK={sasiad:'fSasiad',krytyk:'fKrytyk',bywalec:'fBywalec',bramkarz:'fBramkarz',weteran:'fWeteran',krolowa:'fKrolowa',fos:'fFos',dj:'fDj',producent:'fProducent',paparazzi:'fPaparazzi'};
 const STAGE_ANN_LEN=[5.1,6.0,4.2,3.8,6.8,5.4,4.6,4.2];
 const BOSS_ANN_LEN={Rzeznia:4.7,Blota:5.4,Perkusista:5.5,Pop:3.4,Cisza:4.6};
 const BOSS_SFX={wladcaRzezni:'Rzeznia',wladcaBlota:'Blota',perkusista:'Perkusista',krolPopu:'Pop',wladcaCiszy:'Cisza'};
@@ -2906,7 +2910,10 @@ async function startWave(i){
     if(firstOfStage){ setTimeout(()=>audio.play('crowdCheer'),400+intro); audio.say('annT'+(si+1),t); t+=STAGE_ANN_LEN[si]*1000+300; }
     const bk=def.boss&&BOSS_SFX[def.img];
     if(bk){ audio.say('annTBoss'+bk,300+intro); audio.say('b'+bk+'Spawn',300+intro+BOSS_ANN_LEN[bk]*1000+250); }
-    else if(def.elite) audio.say('annTElite',t); }
+    else if(def.elite){ audio.say('annTElite',t); t+=3900; }
+    // okrzyk jednego z wrogów grupy: zawsze przy elicie, w zwykłej walce 60% szans
+    if(!bk){ const talk=[def,...(def.adds||[])].map(d=>FOE_BARK[d.img]).filter(Boolean);
+      if(talk.length&&(def.elite||Math.random()<.6)) audio.say(talk[Math.random()*talk.length|0],t); } }
   else if(firstOfStage||def.endless) audio.say(def.endless?'annBis':'annStage'+(i+1),250+intro);
   if(!def.img||def.boss) setTimeout(()=>audio.play(def.img?'crowdRoar':'boss'+(ei+1)+'Spawn'),(def.endless?1500:2100)+intro);
   if(def.img&&def.boss&&BOSS_SFX[def.img]) setTimeout(()=>audio.play('boss'+BOSS_SFX[def.img]+'Spawn'),700+intro);

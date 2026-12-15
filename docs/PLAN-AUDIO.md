@@ -51,3 +51,10 @@ Zasady (od właściciela projektu):
   SFX: eleven_text_to_sound_v3, muzyka: eleven_music_v2_5. Flow w ElevenLabs: „Metal Spire – audio”.
 - Podpięcie w `index.html`: klucze w `AUDIO_FILES`, `AudioManager.say()` (jedna kwestia lektora naraz),
   `playBgm()` (menu / etap / BIS / backstage), `jingle()` (wygrana / porażka). Brak pliku → stara synteza albo cisza.
+
+## Aktualizacja (2026-12-15)
+- Okrzyki bohatera nagrane od nowa polskim głosem „Adam – Approachable and Raspy” (o11yegU3CL24TZ1qcm6b): JEEEAH, GŁOŚNIEJ, ROKENROL, HEWI METAL, DAWAJ, NA MAKSA.
+- Solo GIG (`sfx/gig-solo.mp3`) nagrane od nowa – akord wybrzmiewa do ciszy (5 s).
+- Nowa trasa: lektor `t-*.mp3` (zapowiedzi etapów, elity, bossów, akt II, wygrana/porażka), bossowie `b-<boss>-spawn/half/death.mp3`,
+  okrzyki zwykłych wrogów `f-<id>.mp3` (sąsiad, krytyk, bywalec, bramkarz, weteran, królowa, FOS, DJ, producent, paparazzi) – jeden na walkę, zawsze przy elicie, w zwykłej walce 60%.
+- Napoje `sfx/pot-*.mp3`, wydarzenia `sfx/ev-open/good/bad.mp3`.
