@@ -402,6 +402,14 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .logo.def span{color:#b3101f;text-shadow:0 0 20px #600,0 4px 0 #000}
 #overlay.defeat .end-panel{border-color:rgba(200,40,40,.4)}
 #overlay.defeat .end-panel .sub{color:#ffb3b3}
+/* ---------- IKONY Z assets/gfx ---------- */
+.gic{height:1.3em;width:auto;vertical-align:-.32em;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+.gic.tix{height:1.15em;vertical-align:-.25em}
+.tm-ic .gic{height:46px;max-width:58px;object-fit:contain;vertical-align:middle}
+.tm-mod .gic{height:1.6em}
+.chip.passive .gic{height:1.45em;vertical-align:-.4em;margin:-2px 0}
+#relicTip b .gic{height:1.5em}
+.ai-bus{display:flex;align-items:center;gap:8px;text-align:left}.ai-bus .gic.bus{height:38px;flex:none}
 /* ---------- PRZEJŚCIE DO AKTU ---------- */
 #overlay.actintro::before{background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.15) 30%,rgba(0,0,0,.35) 45%,rgba(0,0,0,.88) 70%)}
 .act-box{justify-content:space-between;gap:10px}
@@ -898,7 +906,7 @@ html:fullscreen,html:-webkit-full-screen{background:#000}
       <div class="bs-choices" id="bsChoices">
         <button class="bs-opt" data-bs="rest"><span class="bs-ico" id="bsIcoRest">🛋️</span><b id="bsRestName">ODPOCZYNEK</b><small id="bsRestTxt"></small></button>
         <button class="bs-opt amp" data-bs="amp"><span class="bs-ico" id="bsIcoAmp">🔊</span><b id="bsAmpName">WZMACNIACZ</b><small>Ulepsz jedną kartę z talii na stałe (+)</small></button>
-        <button class="bs-opt trash" data-bs="trash"><span class="bs-ico">🗑️</span><b>KOSZ</b><small>Trwale wyrzuć jedną kartę lub klątwę z talii</small></button>
+        <button class="bs-opt trash" data-bs="trash"><span class="bs-ico"><img src="assets/gfx/kosz.webp" alt="Kosz"></span><b>KOSZ</b><small>Trwale wyrzuć jedną kartę lub klątwę z talii</small></button>
       </div>
       <div class="bs-upgrade hidden" id="bsUpgrade">
         <p class="bs-hint" id="bsUpHint">Wybierz kartę do podkręcenia:</p><p class="bs-hint small" id="bsUpSub">Ulepszasz jeden egzemplarz – podgląd pokazuje wartości po ulepszeniu</p>
@@ -1011,7 +1019,9 @@ const IMAGE_FILES = {
   grp_pick:'cards-pick.webp',
   grp_pyro:'cards-pyro.webp',
   grp_plat:'cards-plat.webp',
-  grp_horn:'cards-horn.webp'
+  grp_horn:'cards-horn.webp',
+  grp_riffsolo:'cards-riffsolo.webp', // [Galopujący Riff | Palm Mute | Piekielny Riff] / [— | Solo Szaleńca | Solo na Bis]
+  grp_klatwy:'cards-klatwy.webp'      // [Fałszywa Nuta | Zerwana Struna | Błoto w Butach] / [— | Splątany Kabel | Sadza]
 };
 const AUDIO_FILES = {
   bgm:'bgm.mp3',            // zapętlona muzyka w tle (wszystkie etapy)
@@ -1397,6 +1407,8 @@ const GROUP_ART={
   plat:['platyna', 'sluchawki', 'scena', 'glosniki', 'odsluch', 'mikrofon'],
   horn:['piesn', 'jad', 'runa', 'krew', 'walhalla', 'miod']
 };
+/* Dodatkowe arkusze 3x2 spoza grup (null = brak kratki) */
+const EXTRA_ART={riffsolo:['riffGalop','riffPalm','riffPiekielny',null,'soloSzalenca','soloBis'],klatwy:['nuta','struna','bloto',null,'splatany','sadza']};
 const CARD_SOURCES={gig:['cards1',0],slizg:['cards1',1],statyw:['cards1',2],wall:['cards2',0],kabel:['cards2',1],butelka:['cards2',2],
   aspik:['cards3',0,4],dzwon:['cards3',1,4],bieg:['cards3',2,4],mistrz:['cards3',3,4]};
 
@@ -1468,10 +1480,10 @@ async function loadAssets(onProgress){
     catch(e){ Assets.canvasOK=false; Assets.cards[id]=cssCardCrop(url(sheet),img,idx,cols); }
   }
   // Indywidualne ilustracje kart z grup (arkusze 3x2, kratki już w proporcji okienka karty)
-  for(const [g,ids] of Object.entries(GROUP_ART)){
+  for(const [g,ids] of [...Object.entries(GROUP_ART),...Object.entries(EXTRA_ART)]){
     const img=imgs['grp_'+g]; if(!img) continue;
     const W=img.naturalWidth,H=img.naturalHeight,cw=W/3,ch=H/2;
-    ids.forEach((id,i)=>{ const col=i%3,row=i/3|0;
+    ids.forEach((id,i)=>{ if(!id) return; const col=i%3,row=i/3|0;
       try{ const c=makeCanvas(Math.round(cw),Math.round(ch)); c.getContext('2d').drawImage(img,col*cw,row*ch,cw,ch,0,0,c.width,c.height); Assets.cards[id]=`<img src="${c.toDataURL('image/jpeg',.88)}" alt="">`; }
       catch(e){ Assets.canvasOK=false; Assets.cards[id]=`<div class="sp-css" style="background-image:url('${url('grp_'+g)}');background-size:300% 200%;background-position:${col*50}% ${row*100}%"></div>`; }
     });
@@ -1844,14 +1856,16 @@ const atkExtra=id=>CARDS[id]&&CARDS[id].type==='attack'?((S&&S.atkBonus)||0)+((S
 /* =====================================================================
    💀 RELIKTY – ekwipunek Metalowca (pasek na górze sceny)
    ===================================================================== */
+/* Ikona z assets/gfx (wycięta z zielonego tła) */
+const G=(n,c='')=>`<img class="gic${c?' '+c:''}" src="assets/gfx/${n}.webp" alt="">`;
 const RELICS={
   hightops:{name:'Białe High-Topy',frame:0,emoji:'👟',desc:'+1 karta w 1. turze każdej walki.'},
   jacket:{name:'Skórzana Kurtka z Ćwiekami',frame:1,emoji:'🧥',desc:'+6 Pancerza na start każdej walki.'},
   amp:{name:'Przesterowany Wzmacniacz',frame:2,emoji:'🔥',desc:'+8 obrażeń do karty GIG i solo GIG.'},
-  fuzz:{name:'Przester Fuzz',emoji:'🎛️',desc:'Wszystkie Twoje Ataki zadają +1 obr.'},
-  smok:{name:'Kostka z Kości Smoka',emoji:'🐉',desc:'Każdą walkę zaczynasz z GIG-iem naładowanym w połowie.'},
-  setlista:{name:'Zalaminowana Setlista',emoji:'📜',desc:'+1 Decybel w 1. turze każdej walki.'},
-  kufel:{name:'Kufel Złotego Bisu',emoji:'🍺',desc:'Po każdej wygranej walce leczysz dodatkowo 5 HP.'}
+  fuzz:{img:'r_fuzz',name:'Przester Fuzz',emoji:'🎛️',desc:'Wszystkie Twoje Ataki zadają +1 obr.'},
+  smok:{img:'r_smok',name:'Kostka z Kości Smoka',emoji:'🐉',desc:'Każdą walkę zaczynasz z GIG-iem naładowanym w połowie.'},
+  setlista:{img:'r_setlista',name:'Zalaminowana Setlista',emoji:'📜',desc:'+1 Decybel w 1. turze każdej walki.'},
+  kufel:{img:'r_kufel',name:'Kufel Złotego Bisu',emoji:'🍺',desc:'Po każdej wygranej walce leczysz dodatkowo 5 HP.'}
 };
 const hasRelic=id=>S&&S.relics&&S.relics.includes(id);
 const gigBonus=()=>hasRelic('amp')?8:0;
@@ -1860,7 +1874,7 @@ function gigDmg(v){ if(S.gigDouble){ S.gigDouble=false; floatText(heroEl,'🔊 N
 const HUD_EMOJI=['❤️','🛡️','⚡'];
 function hud(i,cls=''){ const src=Assets.hud[i]; return src?`<img class="hud-ic ${cls}" src="${src}" alt="">`:HUD_EMOJI[i]; }
 function withIcons(t){ return String(t).replace(/❤️/g,hud(0)).replace(/🛡️?/g,hud(1)).replace(/⚡/g,hud(2)); }
-function relicIcon(id){ const r=RELICS[id],src=Assets.relics[r.frame]; return src?`<img src="${src}" alt="${r.name}">`:`<span class="relic-emoji">${r.emoji}</span>`; }
+function relicIcon(id){ const r=RELICS[id],src=r.img?`assets/gfx/${r.img}.webp`:Assets.relics[r.frame]; return src?`<img src="${src}" alt="${r.name}">`:`<span class="relic-emoji">${r.emoji}</span>`; }
 function giveRelic(id){ if(!S.relics.includes(id)) S.relics.push(id); renderRelics(); }
 function grantRelic(){
   const left=Object.keys(RELICS).filter(id=>!S.relics.includes(id)); if(!left.length) return null;
@@ -1961,11 +1975,11 @@ const PASSIVES={
   thorns:{name:'Piekielna Skóra',ic:'🔥',desc:'Każda Twoja karta ataku parzy Cię za 2 obrażenia.'},
   plates:{name:'Stalowe Płyty',ic:'⚙️',desc:'Na początku każdej swojej tury zyskuje 5 Pancerza.'},
   frenzy:{name:'Szał Pełni',ic:'🌕',desc:'Poniżej 50% HP ma +1 Decybel na turę.'},
-  zeroBan:{name:'Rzeźnia',ic:'🔪',desc:'Nie możesz zagrywać kart za 0 Decybeli.'},
-  wet:{name:'Przemoczenie',ic:'💧',desc:'Co drugą turę Twoje karty są Przemoczone: kosztują +1 Decybel.'},
-  bpm:{name:'240 BPM',ic:'🥁',desc:'Możesz zagrać najwyżej 4 karty na turę.'},
-  playback:{name:'Playback',ic:'🎤',desc:'Twoja pierwsza karta Ataku w każdej turze zadaje 0 obrażeń.'},
-  cisza:{name:'Strefa Ciszy',ic:'🔇',desc:'Karty za 0 dB są zablokowane, a GIG wymaga zagrania wcześniej 3 kart w tej turze.'}
+  zeroBan:{name:'Rzeźnia',ic:G('p_zeroBan'),desc:'Nie możesz zagrywać kart za 0 Decybeli.'},
+  wet:{name:'Przemoczenie',ic:G('p_wet'),desc:'Co drugą turę Twoje karty są Przemoczone: kosztują +1 Decybel.'},
+  bpm:{name:'240 BPM',ic:G('p_bpm'),desc:'Możesz zagrać najwyżej 4 karty na turę.'},
+  playback:{name:'Playback',ic:G('p_playback'),desc:'Twoja pierwsza karta Ataku w każdej turze zadaje 0 obrażeń.'},
+  cisza:{name:'Strefa Ciszy',ic:G('p_cisza'),desc:'Karty za 0 dB są zablokowane, a GIG wymaga zagrania wcześniej 3 kart w tej turze.'}
 };
 const foePassive=k=>S&&S.foes.some(f=>f.hp>0&&!f.dead&&f.def.passive===k);
 /* Czy kartę da się teraz zagrać (Decybele + blokady bossów) */
@@ -2182,7 +2196,7 @@ function intentInfo(e=S.enemy,it=e.intent||{},planned=false){
   const d=parts.join(', '); return {ic,cls,name:it.name,val,desc:d.charAt(0).toUpperCase()+d.slice(1)};
 }
 function intentArtKey(){ const e=S.enemy; if(!e) return null; const it=e.intent||{}; return it.art!=null?it.art:(e.def.cardArt??e.def.frame); }
-function intentArt(){ const k=intentArtKey(); const a=k==null?null:(typeof k==='number'?Assets.enemyCards[k]:Assets.enemyArt[k]); return a?`<div class="ic-art">${a}</div>`:''; }
+function intentArt(){ const k=intentArtKey(); const a=k==null?null:(typeof k==='number'?Assets.enemyCards[k]:Assets.enemyArt[k]||(/^r_/.test(k)?`<img src="assets/ruchy/${k}.webp" alt="">`:null)); return a?`<div class="ic-art">${a}</div>`:''; }
 function intentFrame(){ const k=intentArtKey(); return typeof k==='string'?' ef-'+k:''; }
 function intentCardHTML(i){ return intentArt()+`<div class="ic-body"><div class="ic-head"><span class="ic-ico">${withIcons(i.ic)}</span><span class="ic-val">${i.val}</span></div><div class="ic-name">${i.name}</div><div class="ic-desc">${i.desc}</div></div>`; }
 function renderIntent(){
@@ -2214,15 +2228,7 @@ async function revealEnemyCard(idx=1,total=1){
 /* TYMCZASOWE ilustracje kart bez własnej grafiki (klątwy) – grafiki z istniejących arkuszy + filtr CSS, do czasu dedykowanego arkusza.
    Po wgraniu nowego arkusza wystarczy usunąć wpis (albo całą tablicę). */
 const TEMP_ART={
-  nuta:   {src:()=>Assets.enemyArt.curse,  f:'hue-rotate(25deg) saturate(1.6)'},                         // splątane kable/struny
-  riffGalop:{src:()=>Assets.cards.riff,      f:'hue-rotate(-40deg) saturate(1.3)'},
-  riffPalm: {src:()=>Assets.cards.kolumna,   f:'hue-rotate(30deg)'},
-  riffPiekielny:{src:()=>Assets.cards.piro,  f:'saturate(1.4) contrast(1.1)'},
   soloOgniste:{src:()=>Assets.cards.oddech,  f:'hue-rotate(-60deg) saturate(1.5)'},
-  soloSzalenca:{src:()=>Assets.cards.tapping,f:'hue-rotate(40deg) saturate(1.3)'},
-  soloBis:  {src:()=>Assets.cards.bisKarta,  f:'hue-rotate(-30deg) saturate(1.4) brightness(1.08)'},
-  bloto:  {src:()=>Assets.arch.barr,       f:'sepia(1) saturate(1.6) hue-rotate(-15deg) brightness(.75)'},     // błoto
-  struna: {src:()=>Assets.arch.shred,      f:'hue-rotate(70deg) saturate(1.6)'},                         // gitara z iskrami → czerwień (110deg dawało żółć/zieleń)
 };
 /* Kółko grupy (prawy górny róg karty, jak koszt w lewym): jednolity kolor grupy + biały symbol */
 const ARCH_BADGE={
@@ -2700,22 +2706,22 @@ const FOES={
   pogo:{name:'Błotny Pogo-Maniak',hp:78,img:'pogo',pattern:[K('Błotna Fala',{dmg:9,card:'bloto'}),A(6,'Pogo w Błocie',{times:2}),B(8,'Ślizg',{str:2})]},
   fos:{name:'Festiwalowy Ochroniarz FOS',hp:85,img:'fos',pattern:[K('Komunikat z Megafonu',{dmg:5,weakP:2}),A(13,'Pałka'),B(10,'Barierki!',{allyBlock:10})]},
   namiot:{name:'Weteran Pola Namiotowego',hp:80,img:'namiot',pattern:[A(12,'Rzut Krzesłem'),U('Ciepły Browar',{heal:10,str:2}),K('Ryk Wikinga',{dmg:4,vulnP:2})]},
-  wladcaBlota:{name:'Władca Błota i Deszczu',hp:140,img:'wladcaBlota',kind:'kolos',boss:true,big:true,energy:2,passive:'wet',pattern:[A(15,'Błotny Cios'),A(5,'Ulewa',{times:3,c:2}),K('Bagno',{card:'bloto',cardN:2,block:12}),K('Grzmot',{dmg:8,vulnP:2})]},
+  wladcaBlota:{name:'Władca Błota i Deszczu',hp:140,img:'wladcaBlota',kind:'kolos',boss:true,big:true,energy:2,passive:'wet',pattern:[A(15,'Błotny Cios',{art:'r_blotnyCios'}),A(5,'Ulewa',{times:3,c:2}),K('Bagno',{card:'bloto',cardN:2,block:12}),K('Grzmot',{art:'r_grzmot',dmg:8,vulnP:2})]},
   // Cyber Arena
   dj:{name:'Cyber-DJ',hp:85,img:'dj',pattern:[A(14,'Drop Basu'),K('Scratch',{dmg:6,drain:1}),U('Remix',{allyStr:2,block:6})]},
   laser:{name:'Laserowy Ochroniarz',hp:95,img:'laser',pattern:[A(15,'Laserowa Pałka'),B(16,'Tarcza Plazmowa',{allyBlock:6}),K('Paraliż',{dmg:8,weakP:1})]},
   raver:{name:'Neonowy Raver',hp:80,img:'raver',pattern:[A(5,'Neonowe Pogo',{times:3}),K('Glow Stick w Oko',{dmg:6,vulnP:2}),U('Energetyk',{heal:8,str:2})]},
-  perkusista:{name:'Mechaniczny Perkusista',hp:165,img:'perkusista',kind:'kolos',boss:true,big:true,energy:2,passive:'bpm',pattern:[A(4,'Blast Beat',{times:4,c:2}),A(9,'Podwójna Stopa',{times:2}),B(18,'Metronom',{str:2}),U('Overclock',{doubleNext:true,block:10})]},
+  perkusista:{name:'Mechaniczny Perkusista',hp:165,img:'perkusista',kind:'kolos',boss:true,big:true,energy:2,passive:'bpm',pattern:[A(4,'Blast Beat',{art:'r_blastBeat',times:4,c:2}),A(9,'Podwójna Stopa',{times:2}),B(18,'Metronom',{str:2}),U('Overclock',{art:'r_overclock',doubleNext:true,block:10})]},
   // Złote Koloseum
   producent:{name:'Chciwy Producent',hp:95,img:'producent',pattern:[K('Złoty Kontrakt',{dmg:6,card:'nuta'}),K('Cięcie Budżetu',{dmg:8,drain:1}),U('Łapówka',{allyBlock:10,allyStr:1})]},
   paparazzi:{name:'Natrętny Paparazzi',hp:82,img:'paparazzi',pattern:[K('Flesz w Oczy',{weakP:2,vulnP:1}),A(6,'Seria Zdjęć',{times:2}),A(12,'Skandal na Okładce')]},
   vip:{name:'Ochroniarz VIP',hp:110,img:'vip',pattern:[B(14,'Osłona VIP-a',{allyBlock:14}),A(16,'Cios w Garniturze'),A(10,'Wyprowadzenie',{breakArmor:true})]},
-  krolPopu:{name:'Król Popu',hp:180,img:'producent',filter:'sepia(1) saturate(2.6) hue-rotate(-8deg) brightness(1.18) contrast(1.05)',boss:true,big:true,energy:2,passive:'playback',pattern:[A(18,'Przebój Lata'),B(16,'Złoty Playback',{heal:10}),A(6,'Taneczny Krok',{times:3,c:2}),K('Autotune',{weakP:2,vulnP:2})]},
+  krolPopu:{name:'Król Popu',hp:180,img:'krolPopu',boss:true,big:true,energy:2,passive:'playback',pattern:[A(18,'Przebój Lata',{art:'r_przeboj'}),B(16,'Złoty Playback',{art:'r_zlotyPlayback',heal:10}),A(6,'Taneczny Krok',{times:3,c:2}),K('Autotune',{weakP:2,vulnP:2})]},
   // Piekielny Amfiteatr (elita + boss finałowy)
   techniczny:{name:'Piekielny Techniczny',hp:105,img:'techniczny',kind:'demon',elite:true,pattern:[K('Piekielny Kabel',{dmg:10,card:'splatany',cardN:2}),A(18,'Rzut Piecem'),A(9,'Lutownica',{burn:true,bleed:2})]},
   banshee:{name:'Banshee Dysfunkcji',hp:95,img:'banshee',kind:'shadow',elite:true,pattern:[K('Wrzask Banshee',{dmg:6,weakP:2,vulnP:2}),A(7,'Lament',{times:2,drain:1}),U('Zawodzenie',{heal:12})]},
   ogar:{name:'Trójgłowy Ogar Moshpitu',hp:120,img:'ogar',kind:'beast',elite:true,pattern:[A(7,'Trzy Paszcze',{times:3}),A(12,'Ogień z Pysków',{bleed:3}),B(10,'Warczenie',{str:3})]},
-  wladcaCiszy:{name:'Władca Ciszy',hp:220,img:'wladcaCiszy',kind:'shadow',boss:true,big:true,final:true,energy:2,passive:'cisza',pattern:[K('Cisza Absolutna',{drain:2,block:15}),A(22,'Akord Zagłady',{c:2}),A(8,'Szept Pustki',{times:3}),K('Pustka',{weakP:3,vulnP:3,card:'nuta'})]}
+  wladcaCiszy:{name:'Władca Ciszy',hp:220,img:'wladcaCiszy',kind:'shadow',boss:true,big:true,final:true,energy:2,passive:'cisza',pattern:[K('Cisza Absolutna',{art:'r_ciszaAbs',drain:2,block:15}),A(22,'Akord Zagłady',{art:'r_akordZaglady',c:2}),A(8,'Szept Pustki',{times:3}),K('Pustka',{weakP:3,vulnP:3,card:'nuta'})]}
 };
 /* Etapy: pool = zwykli wrogowie, fights = walki etapu (n wrogów z puli / elita / boss + pomocnicy) */
 const TRASA=[
@@ -2728,16 +2734,16 @@ const TRASA=[
   {act:2,no:3,name:'Złote Koloseum',bg:'koloseum',tint:1,weather:'mist',bgm:4,ann:3,pool:['producent','paparazzi','vip'],fights:[{n:3},{boss:'krolPopu',adds:1}]},
   {act:2,no:4,name:'Piekielny Amfiteatr',bg:'amfiteatr',tint:2,weather:'embers',bgm:4,ann:5,pool:['techniczny','banshee','ogar'],fights:[{n:2,elite:true},{boss:'wladcaCiszy',adds:1}]}
 ];
-const STAGE_MODS={wilgoc:{name:'Wilgoć',ic:'💧',desc:'Na start każdej walki w talii ląduje Rozstrojona Gitara.'},sciana:{name:'Ściana Dźwięku',ic:'🔊',desc:'Wszystkie Twoje Ataki zadają +2 obr.'}};
+const STAGE_MODS={wilgoc:{name:'Wilgoć',ic:G('m_wilgoc'),desc:'Na start każdej walki w talii ląduje Rozstrojona Gitara.'},sciana:{name:'Ściana Dźwięku',ic:G('m_sciana'),desc:'Wszystkie Twoje Ataki zadają +2 obr.'}};
 const TRASA_FIGHTS=TRASA.flatMap((st,si)=>st.fights.map((f,fi)=>({...f,si,fi,last:fi===st.fights.length-1})));
 /* Trasa z wyborem: w każdym etapie walka otwierająca → wybór 1 z 2 węzłów → walka kończąca etap */
 const ACT_ELITES={1:['weteran','krolowa','rzeznik'],2:['techniczny','banshee','ogar']};
 const MAP_POS={1:[.21,.43,.65,.87],2:[.20,.425,.65,.87]};
-const NODE_INFO={fight:{ic:'⚔️',name:'Koncert',desc:'Walka – karta i bilety.'},
-  elite:{ic:'💀',name:'Elita',desc:'Trudna walka – relikt, +12 HP, więcej biletów.'},
-  rest:{ic:'🛋️',name:'Backstage',desc:'Kanapa, Stół albo Kosz.'},
-  shop:{ic:'🛒',name:'Sklep',desc:'Merch & Lombard: karty, relikty, usuwanie.'},
-  boss:{ic:'👑',name:'Boss',desc:'Gwiazda wieczoru.'},final:{ic:'🎸',name:'Finał etapu',desc:'Walka kończąca etap.'}};
+const NODE_INFO={fight:{ic:G('n_fight'),name:'Koncert',desc:'Walka – karta i bilety.'},
+  elite:{ic:G('n_elite'),name:'Elita',desc:'Trudna walka – relikt, +12 HP, więcej biletów.'},
+  rest:{ic:G('n_rest'),name:'Backstage',desc:'Kanapa, Stół albo Kosz.'},
+  shop:{ic:G('n_shop'),name:'Sklep',desc:'Merch & Lombard: karty, relikty, usuwanie.'},
+  boss:{ic:G('n_boss'),name:'Boss',desc:'Gwiazda wieczoru.'},final:{ic:G('n_final'),name:'Finał etapu',desc:'Walka kończąca etap.'}};
 function stageChoices(si){ const st=TRASA[si]; return [{type:'rest'},{type:'shop'},st.no%2?{type:'elite'}:{type:'fight'}]; }
 const ACT_ROMAN=['','I','II'];
 const isTrasa=()=>S&&S.mode==='trasa';
@@ -2997,7 +3003,7 @@ function showReward(){
   const heal=Math.min((F&&F.node==='elite'?12:5)+(hasRelic('kufel')?5:0),S.maxHp-S.hp); S.hp+=heal; renderStatus(); audio.play('stageClear');
   const rel=bigWin?grantRelic():null; if(rel) setTimeout(()=>audio.play('relic'),700);
   const relHTML=rel?`<div class="relic-gain"><div class="relic big">${relicIcon(rel)}</div><div><small>NOWY RELIKT!</small><b>${RELICS[rel].name}</b><span>${RELICS[rel].desc}</span></div></div>`:'';
-  showOverlay(`<div class="ov-box"><h2>KONCERT ZAGRANY!</h2>${relHTML}<p class="sub">+${heal} HP${gold?` · <b class="gold">+${gold} 🎟</b> (masz ${S.gold})`:''} · wybierz 1 z 3 kart do talii</p>
+  showOverlay(`<div class="ov-box"><h2>KONCERT ZAGRANY!</h2>${relHTML}<p class="sub">+${heal} HP${gold?` · <b class="gold">+${gold} ${G('bilet','tix')}</b> (masz ${S.gold})`:''} · wybierz 1 z 3 kart do talii</p>
   <div class="reward-row">${rewardOptions().map(id=>`<div class="${cardClass(id)} static" data-act="pick" data-id="${id}">${cardHTML(id)}</div>`).join('')}</div>
   <button class="btn ghost" data-act="skip">Pomiń (+6 maks. HP)</button></div>`);
 }
@@ -3065,7 +3071,7 @@ function showActIntro(){
         <div><b>${S.turns}</b><small>TURY</small></div><div><b>${S.dealt}</b><small>OBRAŻENIA</small></div><div><b>${S.played}</b><small>KARTY</small></div>
         <div><b>${S.gold||0}</b><small>BILETY</small></div><div><b>${S.deck.length}</b><small>TALIA</small></div><div><b>${S.relics.length}</b><small>RELIKTY</small></div>
       </div>
-      <div class="ai-bus">🚌 <b>Nocny bus:</b> wyspałeś się w trasie. ${healed?`<b class="heal">+${healed} HP</b> – `:''}pełne ${S.maxHp} HP.</div>
+      <div class="ai-bus">${G('bus','bus')}<span><b>Nocny bus:</b> wyspałeś się w trasie. ${healed?`<b class="heal">+${healed} HP</b> – `:''}pełne ${S.maxHp} HP.</span></div>
       <div class="ai-stages">${stages}</div>
       <button class="btn big" data-act="actgo">RUSZAMY 🤘</button>
     </div></div>`,'endscreen actintro');
@@ -3088,13 +3094,13 @@ function showShop(fresh){
     audio.play('select'); }
   const sh=S.shop,g=S.gold||0;
   let body;
-  if(sh.pawnMode){ body=`<p class="shop-sub">LOMBARD: wybierz kartę do usunięcia z talii (${PAWN_PRICE} 🎟)</p>
+  if(sh.pawnMode){ body=`<p class="shop-sub">LOMBARD: wybierz kartę do usunięcia z talii (${PAWN_PRICE} ${G('bilet','tix')})</p>
     <div class="shop-grid deck">${S.deck.map(c=>`<div class="${cardClass(c.id,isUp(c))} static" data-act="pawncard" data-uid="${c.uid}">${cardHTML(c.id,isUp(c))}</div>`).join('')}</div>
     <button class="btn ghost" data-act="pawnback">← WRÓĆ</button>`; }
-  else body=`<div class="shop-row">${sh.cards.map((c,k)=>`<div class="shop-item${c.sold?' sold':''}${g<c.price?' poor':''}"><div class="${cardClass(c.id)} static" data-act="buycard" data-k="${k}">${cardHTML(c.id)}</div><span class="price">${c.sale?'<s>'+cardPrice(c.id)+'</s> ':''}${c.price} 🎟</span>${c.sale?'<span class="sale">−50%</span>':''}</div>`).join('')}</div>
-    <div class="shop-rel">${sh.relics.length?sh.relics.map((r,k)=>`<button class="shop-relic${r.sold?' sold':''}${g<r.price?' poor':''}" data-act="buyrelic" data-k="${k}"><span class="relic big">${relicIcon(r.id)}</span><b>${RELICS[r.id].name}</b><small>${RELICS[r.id].desc}</small><span class="price">${r.price} 🎟</span></button>`).join(''):'<p class="shop-sub">Wszystkie relikty już masz!</p>'}</div>
-    <div class="shop-acts"><button class="btn ghost${sh.pawned||g<PAWN_PRICE?' off':''}" data-act="pawn">🗑️ Lombard: usuń kartę (${PAWN_PRICE} 🎟)</button><button class="btn big" data-act="shopout">WYCHODZĘ 🤘</button></div>`;
-  showOverlay(`<div class="shop-box"><div class="shop-head"><h2>MERCH &amp; LOMBARD</h2><div class="shop-gold">🎟 <b>${g}</b> biletów</div></div>${body}</div>`,'shop');
+  else body=`<div class="shop-row">${sh.cards.map((c,k)=>`<div class="shop-item${c.sold?' sold':''}${g<c.price?' poor':''}"><div class="${cardClass(c.id)} static" data-act="buycard" data-k="${k}">${cardHTML(c.id)}</div><span class="price">${c.sale?'<s>'+cardPrice(c.id)+'</s> ':''}${c.price} ${G('bilet','tix')}</span>${c.sale?'<span class="sale">−50%</span>':''}</div>`).join('')}</div>
+    <div class="shop-rel">${sh.relics.length?sh.relics.map((r,k)=>`<button class="shop-relic${r.sold?' sold':''}${g<r.price?' poor':''}" data-act="buyrelic" data-k="${k}"><span class="relic big">${relicIcon(r.id)}</span><b>${RELICS[r.id].name}</b><small>${RELICS[r.id].desc}</small><span class="price">${r.price} ${G('bilet','tix')}</span></button>`).join(''):'<p class="shop-sub">Wszystkie relikty już masz!</p>'}</div>
+    <div class="shop-acts"><button class="btn ghost${sh.pawned||g<PAWN_PRICE?' off':''}" data-act="pawn">${G('kosz','tix')} Lombard: usuń kartę (${PAWN_PRICE} ${G('bilet','tix')})</button><button class="btn big" data-act="shopout">WYCHODZĘ 🤘</button></div>`;
+  showOverlay(`<div class="shop-box"><div class="shop-head"><h2>MERCH &amp; LOMBARD</h2><div class="shop-gold">${G('bilet','tix')} <b>${g}</b> biletów</div></div>${body}</div>`,'shop');
   overlayEl.style.backgroundImage="linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.8)),url('assets/bg-sklep.webp')";
 }
 function shopAct(a,t){
@@ -3121,7 +3127,7 @@ function showTourMap(){
     panel=`<div class="tm-q">${S.step===0?'Koncert otwierający':boss?'Boss etapu':'Finał etapu'}</div><div class="tm-nodes"><button class="tm-node ${boss?'boss':'fight'} solo" data-act="stagefight"><span class="tm-ic">${I.ic}</span><b>${boss?boss.name:f.elite?'Elita Rzeźni':S.step===0?'Koncert':'Finał etapu'}</b><small>${boss?PASSIVES[boss.passive].ic+' '+PASSIVES[boss.passive].name+' – '+PASSIVES[boss.passive].desc:f.elite?'Weterani sceny – trudna walka.':`Grupa ${f.n} przeciwników.`}</small></button></div>`; }
   showOverlay(`<div class="tm-wrap"><div class="tm-head"><b>AKT ${ACT_ROMAN[act]} · ETAP ${st.no}/4</b><span>${st.name}</span></div>
     <div class="tm-map"><div class="tm-img" style="--map:url('assets/mapa-akt${act}.webp');--ar:${act===1?'864/1152':'756/1344'};--sl:${act===1?30:24}%;--sr:${act===1?30:26}%;--sh:${act===1?19:21}%">${marks}</div></div>
-    <div class="tm-panel">${modTxt}<div class="tm-stats">${withIcons(`❤️ ${S.hp}/${S.maxHp}`)} · 🎟 ${S.gold||0} · 🃏 ${S.deck.length} kart · krok ${S.step+1}/3</div>${panel}</div></div>`,'tourmap');
+    <div class="tm-panel">${modTxt}<div class="tm-stats">${withIcons(`❤️ ${S.hp}/${S.maxHp}`)} · ${G('bilet','tix')} ${S.gold||0} · 🃏 ${S.deck.length} kart · krok ${S.step+1}/3</div>${panel}</div></div>`,'tourmap');
   fitMap(act);
 }
 /* ramka mapy = dokładnie obrazek (pozycje etapów w % obrazka) */
