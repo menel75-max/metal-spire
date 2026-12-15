@@ -224,6 +224,8 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 #overlay{position:absolute;inset:0;z-index:100;background:rgba(5,4,6,.88);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:20px}
 #overlay.show{display:flex;animation:fadeIn .35s}
 @keyframes fadeIn{from{opacity:0}}
+/* ekran ładowania: widoczny od pierwszej klatki (bez animacji, która na zajętym telefonie potrafi utknąć na opacity 0) i nieprzezroczysty – nie prześwituje pusta plansza */
+#overlay.boot{animation:none;opacity:1;background:#050407;backdrop-filter:none}
 .ov-box{width:100%;max-width:400px;text-align:center}
 .logo{font-family:var(--metal);font-size:64px;line-height:.85;color:#fff;text-shadow:0 0 22px var(--red),0 4px 0 #500;letter-spacing:2px;transform:rotate(-3deg);margin-bottom:10px}
 .logo span{color:var(--red);font-size:80px;text-shadow:0 0 25px #f00,0 4px 0 #000}
@@ -1111,9 +1113,10 @@ html:fullscreen,html:-webkit-full-screen{background:#000}
           <div class="tut-head"><button class="rh-back" data-rt="home" aria-label="Wróć">‹</button><h2>KARTY</h2></div>
           <div class="card-gallery" id="cardGallery"></div>
         </div>
+      </div>
     </div>
   </div>
-  <div id="overlay" class="show"><div class="ov-box"><h1 class="logo">METAL<br><span>SPIRE</span></h1><p class="sub" id="loadTxt">Strojenie gitar…</p><div id="loadBar"><div></div></div></div></div>
+  <div id="overlay" class="show boot"><div class="ov-box"><h1 class="logo">METAL<br><span>SPIRE</span></h1><p class="sub" id="loadTxt">Strojenie gitar…</p><div id="loadBar"><div></div></div></div></div>
 </div>
 
 <script>
