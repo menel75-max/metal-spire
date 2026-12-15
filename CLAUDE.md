@@ -1,4 +1,29 @@
 # Metal Spire – zasady pracy
 
+Karcianka w stylu Slay the Spire z motywem heavy metalu, po polsku, na telefon. Cała gra w `index.html`, zasoby w `assets/`.
+
+## Git i publikacja
+- Commity po polsku.
+- Każda większa faza na osobnej gałęzi (np. `faza6-grafiki`). Po zrzutach ekranu i akceptacji użytkownika: fast-forward na `main`.
+- Drobne poprawki, podmiany grafik i poprawki zgłoszone przez użytkownika idą prosto na `main`, chyba że poprosi inaczej.
+- Nigdy nie nadpisuj historii (bez `push --force`).
+
+## Gra
+- Dwa tryby: nowa „Trasa Koncertowa” (2 akty, walka z grupami 2–3 wrogów) i „STARA TRASA (5 BOSSÓW)”. Hype, Riff, Solo, Podpalenie, bilety i sklep działają tylko w nowej trasie (`isTrasa()`).
+- Testuj zmiany zrzutami z Playwright na rozmiarach telefonu (390×844 i 360×640) i sprawdzaj błędy konsoli i brakujące pliki. Skrypty testowe nie są w repo.
+
+## Grafiki
+- Wszyscy wrogowie patrzą w lewo, w stronę metalowca. Odbijając postać z napisem, przywróć sam napis do czytelnej postaci.
+- Grafiki od użytkownika przychodzą na zielonym tle: wycinaj je z miękką krawędzią i bez zielonej poświaty.
+  - Wrogowie: `assets/foes/<id>.webp`, przycięci, wysokość 620 px.
+  - Ikony: `assets/gfx/`.
+  - Ilustracje ruchów bossów: `assets/ruchy/`.
+- Karty: okienko ilustracji 1,6:1. Arkusze 3×2, kratka 432×270 (`cards-<grupa>.webp`).
+- Bez prawdziwych marek i logo (np. Marshall, AC/DC) i bez wizerunków prawdziwych osób (Król Popu to oryginalna postać).
+
+## Dźwięk
+- Efekty w `assets/sfx/`, rejestrowane w `AUDIO_FILES` z głośnością w `AUDIO_VOL`. Brak pliku = synteza zastępcza.
+- Kwestie mówione (lektor, okrzyki) robimy później. Na nowej trasie przy wejściu reaguje tylko tłum.
+
 ## Generowanie w ElevenLabs
 - Generuj zawsze tylko **jeden wariant** na zasób (`generations_count: 1`), nie domyślne cztery.
