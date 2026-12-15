@@ -384,6 +384,80 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .rules-box{max-width:440px;margin:0 auto;position:relative;padding-top:34px}
 .rules-box h2{font-family:var(--metal);font-size:30px;color:#fff;text-shadow:0 0 14px var(--red);text-align:center;margin:6px 0 10px}
 .rules-x{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:max(12px,calc(50% - 228px));box-shadow:0 2px 10px #000;width:40px;height:40px;border-radius:50%;background:#1a1a1e;border:2px solid #666;font-size:18px;z-index:2}
+.rpage.hidden{display:none}
+.rh-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.rh-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-height:min(62vh,470px);padding:12px 8px 16px;border-radius:16px;border:2px solid #5a1520;background:#140a0e;overflow:hidden;color:#fff;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.6)}
+.rh-tile:active{transform:scale(.97)}
+.rh-tile .rh-art{position:absolute;inset:0;background:center/cover no-repeat}
+.rh-tile.tut .rh-art{background-image:url('assets/mapa-akt1.webp')}
+.rh-tile .rh-art::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(10,4,6,.95) 78%)}
+.rh-tile>b{position:relative;font:400 30px/1 var(--metal);letter-spacing:1px;text-shadow:0 0 12px var(--red),0 2px 4px #000}
+.rh-tile>small{position:relative;font:500 12px/1.25 var(--ui);color:#d9c9b0;letter-spacing:.5px}
+.rh-fan{position:absolute;left:50%;top:14%;width:0;height:0}
+.rh-tile.cards .rh-art{background:radial-gradient(circle at 50% 35%,#4a1020,#140a0e 70%)}
+.rh-fan .card.static{position:absolute;width:82px;height:118px;font-size:7.7px;left:-41px;top:0;transform-origin:50% 120%;pointer-events:none}
+.rh-back{width:40px;height:40px;border-radius:50%;background:#1a1a1e;border:2px solid #666;color:#fff;font-size:26px;line-height:34px;flex:none}
+.tut-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding-right:48px}
+.tut-head h2{margin:0!important}
+.tut-dots{display:flex;gap:6px;flex-wrap:wrap}
+.tut-dots i{width:10px;height:10px;border-radius:50%;background:#3a2a2e;border:1px solid #6a4a50}
+.tut-dots i.on{background:var(--gold);border-color:#fff;box-shadow:0 0 8px var(--gold)}.tut-dots i.done{background:#a33}
+.tut-step{background:linear-gradient(#1a0d12,#0d080a);border:2px solid #4a1a22;border-radius:16px;padding:12px 12px 14px;animation:tutIn .3s both}
+@keyframes tutIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.tut-num{font:600 11px/1 var(--ui);letter-spacing:3px;color:var(--gold)}
+.tut-step h3{font:400 26px/1.05 var(--metal);color:#fff;text-shadow:0 0 10px var(--red);margin:4px 0 8px}
+.tut-demo{position:relative;background:rgba(0,0,0,.45);border:1px solid #3a2228;border-radius:12px;padding:10px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.tut-txt{font:400 14px/1.45 var(--ui);color:#e8dccb;margin:10px 2px 0}
+.tut-txt b{color:#fff}
+.tut-try{margin-top:8px;font:600 12.5px/1.3 var(--ui);color:#ffd34d;letter-spacing:.5px}
+.tut-try.ok{color:#7dff8a}
+.tut-cap{min-height:34px;font:500 12.5px/1.35 var(--ui);color:#fff;text-align:center;padding:0 4px}
+.tut-cap b{color:var(--gold)}
+.tut-nav{display:flex;justify-content:space-between;gap:10px;margin:12px 0 18px}
+.tut-nav .btn{flex:1;padding:11px 10px;font-size:15px}
+.tut-nav .btn.ghost{flex:.7}
+.tut-nav .btn[disabled]{opacity:.35}
+.t-row{display:flex;gap:8px;justify-content:center;align-items:flex-end;flex-wrap:wrap}
+.t-node{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 4px;border-radius:10px;border:2px solid #3a2a2e;background:#1a1014;width:62px;color:#fff;font:600 10px/1.1 var(--ui)}
+.t-node .gic{height:34px}.t-node.sel{border-color:var(--gold);box-shadow:0 0 10px rgba(245,183,0,.6)}
+.t-arrow{color:#a66;font-size:18px;align-self:center}
+.t-choice{display:flex;gap:5px;padding:4px;border:1px dashed #6a4a50;border-radius:12px}
+.t-energy{display:flex;align-items:center;gap:8px;font:700 13px var(--ui);color:#fff}
+.t-orb{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:400 22px/1 var(--metal);color:#fff;background:radial-gradient(circle at 40% 35%,#ff5a6a,#8a0614 70%);border:3px solid #000;box-shadow:0 0 0 2px #a33}
+.t-orb.low{filter:grayscale(.8)}
+.t-hand{display:flex;gap:6px;justify-content:center;height:128px;align-items:flex-end}
+.t-hand .card.static{position:relative;width:78px;height:113px;font-size:7.4px;transition:transform .2s,opacity .3s;flex:none}
+.t-hand .card.static.lift{transform:translateY(-14px) scale(1.06);box-shadow:0 0 0 2px var(--gold),0 8px 18px #000}
+.t-hand .card.static.gone{transform:translateY(-90px) scale(.6);opacity:0}
+.t-hand .card.static.nope{animation:nope .35s}
+.t-mini{font:600 11px var(--ui);padding:6px 12px;border-radius:8px;background:#2a1a1e;border:1px solid #6a4a50;color:#fff}
+.t-foes{display:flex;gap:14px;justify-content:center;align-items:flex-end}
+.t-foe{position:relative;width:104px;display:flex;flex-direction:column;align-items:center}
+.t-foe img.fo{height:108px;width:auto;filter:drop-shadow(0 3px 4px #000)}
+.t-foe.tg::after{content:'CEL';position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font:700 10px/1 var(--ui);letter-spacing:2px;color:#fff;background:var(--red);padding:2px 6px;border-radius:6px}
+.t-foe.tg img.fo{filter:drop-shadow(0 0 6px #ff3b4d) drop-shadow(0 0 2px #ff3b4d)}
+.t-int{display:flex;align-items:center;gap:3px;padding:2px 7px 2px 3px;border-radius:12px;background:rgba(0,0,0,.8);border:1px solid #777;color:#fff;font:700 12px var(--ui);margin-bottom:2px}
+.t-int img{height:20px}
+.t-hp{width:92px;height:8px;border-radius:4px;background:#300;border:1px solid #000;overflow:hidden;margin-top:2px}.t-hp i{display:block;height:100%;width:100%;background:linear-gradient(#ff5b5b,#a40d0d)}
+.t-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}
+.t-chip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:10px;border:1px solid #4a2a30;background:#1a1014;color:#fff;font:600 9.5px/1.1 var(--ui);letter-spacing:.3px}
+.t-chip img{height:28px}.t-chip .em{font-size:22px;line-height:28px}.t-chip.sel{border-color:var(--gold);box-shadow:0 0 8px rgba(245,183,0,.6)}
+.t-gig{width:100%;display:flex;gap:8px;align-items:center}
+.t-gigbar{flex:1;height:30px;border-radius:9px;border:2px solid #000;background:#1d1d22;position:relative;overflow:hidden;font:700 12px/26px var(--ui);color:#fff;text-align:center;letter-spacing:1px}
+.t-gigbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#8a6a00,#f5b700);transition:width .3s}
+.t-gigbar span{position:relative}
+.t-gigbar.ready{box-shadow:0 0 14px var(--gold);animation:gigPulse .8s infinite alternate}
+.t-boom{font:400 28px/1 var(--metal);color:#ffd34d;text-shadow:0 0 14px #f60;animation:tutIn .3s both}
+.t-hype{width:100%;height:18px;border:2px solid #000;border-radius:9px;background:#1a1a1f;position:relative;overflow:hidden}
+.t-hype i{position:absolute;top:0;bottom:0;transition:width .3s}
+.t-hype .p{left:50%;background:linear-gradient(90deg,#ff8a00,#ffd34d)}.t-hype .n{right:50%;background:linear-gradient(270deg,#3fa9f5,#1d4f8a)}
+.t-hype::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff}
+.t-hype .tk{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.5)}
+.t-hlv{font:400 20px/1 var(--metal);color:#fff;text-shadow:0 0 10px #f80}
+.t-btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.t-btns button{font:600 11.5px var(--ui);padding:7px 9px;border-radius:8px;border:1px solid #6a4a50;background:#2a1a1e;color:#fff}
+.t-btns button.bad{border-color:#3fa9f5;background:#0f1d2a}
+.t-big{font:400 30px/1.1 var(--metal);color:#fff;text-shadow:0 0 14px var(--red);text-align:center}
 .card-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;justify-items:center}
 .card-gallery .card.static{width:100%;max-width:120px;height:auto;aspect-ratio:1/1.45;font-size:clamp(9px,2.7vw,12.5px)}
 .card-gallery .card.static:active{transform:none}
@@ -1004,26 +1078,22 @@ html:fullscreen,html:-webkit-full-screen{background:#000}
     <div id="rules" class="hidden">
       <div class="rules-box">
         <button class="rules-x" data-menu="close" aria-label="Zamknij">✕</button>
-        <h2>ZASADY</h2>
-        <ul class="rules">
-          <li>🎸 Trasa ma <b>5 etapów</b>, a w każdym walczysz z jednym potworem. Finałem jest Bestia Pełni Księżyca.</li>
-          <li>🔁 Po finale wybierz <b>BIS</b>: tryb bez końca z losowymi, coraz silniejszymi przeciwnikami.</li>
-          <li>🔊 Co turę masz <b>3 Decybele</b> (energię) i dobierasz <b>5 kart</b>. Liczba w czerwonym kółku to koszt karty.</li>
-          <li>👆 Dotknij kartę i dotknij ponownie <b>albo przeciągnij ją w górę</b>, żeby zagrać.</li>
-          <li>⏭️ Gdy skończą Ci się Decybele i karty za 0, tura kończy się sama. „Koniec tury” kończy ją wcześniej.</li>
-          <li>🃏 Wróg ma własne <b>Decybele</b> (2–4) i w swojej turze zagrywa kilka kart po kolei.</li>
-          <li>👹 Każdy wróg ma <b>umiejętność</b> – dotknij jej nazwy pod paskiem HP wroga.</li>
-          <li>🩸 Wrogowie potrafią nałożyć na Ciebie <b>Podatność</b> (+50% obrażeń), <b>Krwawienie</b> (tracisz HP na koniec tury) i spalić kartę z talii.</li>
-          <li>☠️ <b>Klątwy</b> (np. Fałszywa Nuta) trafiają do Twojej talii na czas walki. Zapychają rękę – zagraj je, by się ich pozbyć.</li>
-          <li>⚡ 4 zagrane karty ataku ładują <b>GIG</b>: darmowe solo za 22 obrażeń i +2 Decybele.</li>
-          <li>🛡️ Pancerz pochłania obrażenia i znika na początku Twojej tury.</li>
-          <li>🎯 <b>Podatność</b>: wróg otrzymuje +50% obrażeń. 💫 <b>Ogłuszenie</b>: wróg traci turę. 😵 <b>Osłabienie</b>: zadajesz 25% mniej.</li>
-          <li>🏆 Po każdej wygranej walce wybierasz 1 z 3 kart do talii.</li>
-          <li>💀 <b>Relikty</b>: zaczynasz z jednym, kolejny dostajesz po każdym etapie. Dotknij ikony na górnym pasku, żeby zobaczyć, co daje.</li>
-        </ul>
-        <h2>KARTY</h2>
-        <div class="card-gallery" id="cardGallery"></div>
-      </div>
+        <div id="rulesHome" class="rpage">
+          <h2>ZASADY I KARTY</h2>
+          <div class="rh-tiles">
+            <button class="rh-tile tut" data-rt="tut"><span class="rh-art"></span><b>ZASADY</b><small>Samouczek krok po kroku – z ćwiczeniami</small></button>
+            <button class="rh-tile cards" data-rt="cards"><span class="rh-art"></span><b>KARTY</b><small>Wszystkie karty gry</small></button>
+          </div>
+        </div>
+        <div id="rulesTut" class="rpage hidden">
+          <div class="tut-head"><button class="rh-back" data-rt="home" aria-label="Wróć">‹</button><div class="tut-dots" id="tutDots"></div></div>
+          <div class="tut-step" id="tutStep"></div>
+          <div class="tut-nav"><button class="btn ghost" data-tut="prev">‹ Wstecz</button><button class="btn" data-tut="next">Dalej ›</button></div>
+        </div>
+        <div id="rulesCards" class="rpage hidden">
+          <div class="tut-head"><button class="rh-back" data-rt="home" aria-label="Wróć">‹</button><h2>KARTY</h2></div>
+          <div class="card-gallery" id="cardGallery"></div>
+        </div>
     </div>
   </div>
   <div id="overlay" class="show"><div class="ov-box"><h1 class="logo">METAL<br><span>SPIRE</span></h1><p class="sub" id="loadTxt">Strojenie gitar…</p><div id="loadBar"><div></div></div></div></div>
@@ -3174,6 +3244,96 @@ const MenuFx={
     requestAnimationFrame(()=>this.loop());
   }
 };
+/* ================= ZASADY: plansza (Zasady | Karty) i samouczek ================= */
+const TUT_DONE='metalSpireTut_v1';
+let tutI=0;
+function showRulesPage(p){ ['Home','Tut','Cards'].forEach(k=>$('rules'+k).classList.toggle('hidden',k.toLowerCase()!==p)); $('rules').scrollTop=0;
+  if(p==='cards') buildGallery(); if(p==='tut') renderTut(); if(p==='home') renderRulesHome(); }
+function renderRulesHome(){ const t=document.querySelector('.rh-tile.cards .rh-art'); if(!t||t.dataset.ok) return; t.dataset.ok=1;
+  t.innerHTML='<div class="rh-fan">'+['statyw','gig','kabel'].filter(id=>CARDS[id]).map((id,k)=>`<div class="${cardClass(id)} static" style="transform:rotate(${(k-1)*10}deg) translateX(${(k-1)*6}px)">${cardHTML(id)}</div>`).join('')+'</div>'; }
+const tCard=(id,extra='')=>`<div class="${cardClass(id)} static${extra}" data-c="${id}">${cardHTML(id)}</div>`;
+const tryLine=(t)=>`<div class="tut-try">👆 ${t}</div>`;
+const TUT=[
+ {t:'Trasa koncertowa',demo:()=>`<div class="t-row">
+    <button class="t-node" data-n="fight">${NODE_INFO.fight.ic}Koncert</button><span class="t-arrow">›</span>
+    <div class="t-choice">${['rest','shop','event','elite'].map(n=>`<button class="t-node" data-n="${n}">${NODE_INFO[n].ic}${NODE_INFO[n].name}</button>`).join('')}</div></div>
+    <div class="t-row"><span class="t-arrow">›</span><button class="t-node" data-n="final">${NODE_INFO.final.ic}Finał</button><span class="t-mini">lub</span><button class="t-node" data-n="boss">${NODE_INFO.boss.ic}Boss</button></div>
+    <div class="tut-cap">Dotknij przystanku, żeby zobaczyć, co daje.</div>`,
+  txt:'Grasz metalowcem w trasie: <b>2 akty po 4 etapy</b>. Każdy etap to koncert otwierający, potem <b>wybierasz jeden przystanek</b>, a na końcu walka kończąca etap. W I akcie boss czeka w ostatnim etapie, w II akcie – w każdym.',
+  init(el,done){ el.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{ el.querySelectorAll('.t-node').forEach(x=>x.classList.toggle('sel',x===b)); const N=NODE_INFO[b.dataset.n];
+    el.querySelector('.tut-cap').innerHTML=`<b>${N.name}</b> – ${N.desc}`; audio.play('select'); done(); }); }},
+ {t:'Karty i Decybele',demo:()=>`<div class="t-energy"><div class="t-orb" id="tOrb">3</div><span>DECYBELE (energia)</span><button class="t-mini" id="tTurn">Nowa tura</button></div>
+    <div class="t-hand">${tCard('statyw')}${tCard('slizg')}${tCard('wall')}</div><div class="tut-cap">Dotknij karty, a potem dotknij jej ponownie.</div>`,
+  txt:'Na start tury masz <b>3 Decybele</b> i dobierasz <b>5 kart</b>. Liczba w czerwonym kółku to koszt karty. Zagrywasz, dotykając karty dwa razy <b>albo przeciągając ją w górę</b>. Gdy nie masz już czym zagrać, tura kończy się sama, a przycisk „Koniec tury” kończy ją wcześniej.',
+  init(el,done){ let e=3,sel=null; const orb=el.querySelector('#tOrb'),cap=el.querySelector('.tut-cap'),cards=[...el.querySelectorAll('.t-hand .card')];
+    const upd=()=>{ orb.textContent=e; orb.classList.toggle('low',e===0); };
+    cards.forEach(c=>c.onclick=()=>{ if(c.classList.contains('gone')) return; const cost=costOf(c.dataset.c,false);
+      if(sel!==c){ cards.forEach(x=>x.classList.remove('lift')); sel=c; c.classList.add('lift'); audio.play('select'); cap.innerHTML=`<b>${CARDS[c.dataset.c].name}</b> wybrana – dotknij jeszcze raz, żeby zagrać.`; return; }
+      if(cost>e){ c.classList.remove('nope'); void c.offsetWidth; c.classList.add('nope'); audio.play('noMoney'); cap.innerHTML=`Za mało Decybeli – ta karta kosztuje <b>${cost}</b>.`; return; }
+      e-=cost; upd(); c.classList.remove('lift'); c.classList.add('gone'); sel=null; audio.play(CARDS[c.dataset.c].type==='attack'?'attack':'shield');
+      cap.innerHTML=`Zagrane! Zostało <b>${e}</b> dB.`+(e===0?' Tura się kończy.':''); done(); });
+    el.querySelector('#tTurn').onclick=()=>{ e=3; upd(); sel=null; cards.forEach(c=>c.classList.remove('gone','lift')); cap.textContent='Nowa tura: znowu 3 Decybele.'; audio.play('draw'); }; }},
+ {t:'Wrogowie i ich zamiary',demo:()=>`<div class="t-foes">
+    <div class="t-foe" data-f="0"><button class="t-int" data-i="atak">${INT_IC('atak')}7</button><img class="fo" src="assets/foes/sasiad.webp" alt=""><div class="t-hp"><i></i></div></div>
+    <div class="t-foe" data-f="1"><button class="t-int" data-i="obrona">${INT_IC('obrona')}+6</button><img class="fo" src="assets/foes/basista.webp" alt=""><div class="t-hp"><i></i></div></div></div>
+    <div class="tut-cap">Dotknij wroga albo ikony nad nim.</div>`,
+  txt:'Walczysz z grupą <b>2–3 wrogów</b>. <b>Dotknij wroga</b>, żeby wybrać, kogo atakujesz. Ikony nad wrogiem to jego <b>zamiar</b> – co zrobi w swojej turze (atak, obrona, klątwa…). Dotknij ikony, żeby zobaczyć szczegóły. Bossowie i elity mają też <b>umiejętność</b> – jej nazwa jest pod paskiem HP.',
+  init(el,done){ const cap=el.querySelector('.tut-cap'),INF={atak:'<b>Atak</b> – w swojej turze zada tyle obrażeń. Zbierz Pancerz albo pokonaj go wcześniej.',obrona:'<b>Obrona</b> – w swojej turze zyska tyle Pancerza.'};
+    el.querySelectorAll('.t-foe').forEach(f=>f.onclick=ev=>{ const ib=ev.target.closest('.t-int'); if(ib){ cap.innerHTML=INF[ib.dataset.i]; audio.play('select'); done(); return; }
+      el.querySelectorAll('.t-foe').forEach(x=>x.classList.toggle('tg',x===f)); audio.play('target'); cap.innerHTML=`Cel wybrany – Twoje ataki trafią <b>${f.dataset.f==='0'?'Sąsiada':'Basistę'}</b>.`; done(); }); }},
+ {t:'Obrona i efekty',demo:()=>`<div class="t-chips">${[['obrona','Pancerz'],['podatnosc','Podatność'],['oslabienie','Osłabienie'],['ogluszenie','Ogłuszenie'],['krwawienie','Krwawienie'],['podpalenie','Podpalenie'],['zatrucie','Zatrucie'],['klatwa','Klątwa']].map(([k,n])=>`<button class="t-chip" data-k="${k}">${INT_IC(k)}${n}</button>`).join('')}</div><div class="tut-cap">Dotknij efektu.</div>`,
+  txt:'Na Ciebie i na wrogów działają efekty – widać je jako plakietki przy pasku HP. Każdą można dotknąć w walce, żeby przypomnieć sobie, co robi.',
+  init(el,done){ const D={obrona:'<b>Pancerz</b> pochłania obrażenia. Znika na początku Twojej następnej tury.',podatnosc:'<b>Podatność</b> – cel dostaje <b>+50%</b> obrażeń.',oslabienie:'<b>Osłabienie</b> – cel zadaje <b>25% mniej</b> obrażeń.',
+      ogluszenie:'<b>Ogłuszenie</b> – wróg traci swoją turę.',krwawienie:'<b>Krwawienie</b> – na koniec tury tracisz tyle HP, a krwawienie słabnie o 1.',podpalenie:'<b>Podpalenie</b> – na początku swojej tury wróg traci tyle HP, potem ogień słabnie o połowę.',
+      zatrucie:'<b>Zatrucie</b> – na początku swojej tury wróg traci tyle HP, potem trucizna słabnie o 1.',klatwa:'<b>Klątwy</b> (np. Fałszywa Nuta) wróg wkłada Ci do talii. Zapychają rękę – zagraj je albo wyrzuć do Kosza na backstage’u.'};
+    el.querySelectorAll('.t-chip').forEach(b=>b.onclick=()=>{ el.querySelectorAll('.t-chip').forEach(x=>x.classList.toggle('sel',x===b)); el.querySelector('.tut-cap').innerHTML=D[b.dataset.k]; audio.play('select'); done(); }); }},
+ {t:'GIG – fala dźwięku',demo:()=>`<div class="t-gig"><div class="t-gigbar" id="tGig"><i style="width:0"></i><span>GIG 0/4 ATAKÓW</span></div></div>
+    <div class="t-hand">${tCard('statyw')}</div><div class="tut-cap">Zagraj 4 ataki (dotknij karty 4 razy), a potem wciśnij GIG.</div>`,
+  txt:'Każdy zagrany <b>Atak</b> ładuje pasek <b>GIG</b>. Po 4 atakach dotknij paska: GIG uderza <b>wszystkich wrogów za 22</b>, oddaje Ci <b>2 Decybele</b> i podkręca tłum (Hype +3). Ładuje się od nowa w każdej walce.',
+  init(el,done){ let n=0; const bar=el.querySelector('#tGig'),cap=el.querySelector('.tut-cap'),card=el.querySelector('.t-hand .card');
+    const upd=()=>{ bar.querySelector('i').style.width=n*25+'%'; bar.querySelector('span').textContent=n>=4?'GIG GOTOWY – DOTKNIJ!':`GIG ${n}/4 ATAKÓW`; bar.classList.toggle('ready',n>=4); };
+    card.onclick=()=>{ if(n>=4) return; n++; upd(); card.classList.remove('nope'); void card.offsetWidth; card.classList.add('nope'); audio.play('attack'); if(n>=4){ audio.play('select'); cap.innerHTML='<b>GIG naładowany!</b> Dotknij paska.'; } };
+    bar.onclick=()=>{ if(n<4) return; n=0; upd(); audio.play('gig'); cap.innerHTML='<div class="t-boom">22 obrażeń wszystkim! +2 dB</div>'; done(); }; }},
+ {t:'Hype tłumu',demo:()=>`<div class="t-hlv" id="tHl">HYPE 0</div><div class="t-hype"><i class="p" style="width:0"></i><i class="n" style="width:0"></i>${[3,6,9].map(t=>`<span class="tk" style="left:${50+t*5}%"></span>`).join('')}</div>
+    <div class="t-btns"><button data-h="1">Mocny cios 15+ (+1)</button><button data-h="1">3. karta w turze (+1)</button><button data-h="2">Pokonany wróg (+2)</button><button data-h="3">GIG (+3)</button>
+    <button class="bad" data-h="-1">Cios 6+ w Ciebie (−1)</button><button class="bad" data-h="-1">Zagrana klątwa (−1)</button></div><div class="tut-cap">Podkręć tłum do 3, 6 i 9.</div>`,
+  txt:'Tłum pod sceną ma nastrój od <b>−10 do +10</b> i zaczyna każdą walkę od zera. Progi dają premie: <b>3 Rozgrzewka</b> – Ataki +1 obr., <b>6 Moshpit</b> – +1 karta na start tury, <b>9 BIS</b> – pierwsza karta w turze za 0 dB.',
+  init(el,done){ let h=0; const L=[[9,'BIS','pierwsza karta w turze za 0 dB'],[6,'MOSHPIT','+1 karta na start tury'],[3,'ROZGRZEWKA','Ataki +1 obr.']];
+    el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{ const before=L.find(x=>h>=x[0]); h=Math.max(-10,Math.min(10,h+ +b.dataset.h)); const lv=L.find(x=>h>=x[0]);
+      el.querySelector('.p').style.width=Math.max(0,h)*5+'%'; el.querySelector('.n').style.width=Math.max(0,-h)*5+'%';
+      el.querySelector('#tHl').textContent=`HYPE ${h>0?'+':''}${h}${lv?' · '+lv[1]:h<=-5?' · BUCZENIE':''}`;
+      el.querySelector('.tut-cap').innerHTML=lv?`<b>${lv[1]}</b>: ${lv[2]}`:h<0?'Tłum stygnie…':'Podkręć tłum do 3, 6 i 9.';
+      if(lv&&lv!==before){ audio.play('hype'+(3-L.indexOf(lv))); crowdHype(3-L.indexOf(lv)); } else audio.play(+b.dataset.h>0?'crowdCheer':'crowdBoo');
+      if(h>=3) done(); }); }},
+ {t:'Riff i Solo',demo:()=>`<div class="t-hand">${tCard('riffGalop')}${tCard('soloOgniste')}</div><div class="tut-cap">Dotknij karty.</div>`,
+  txt:'Dwa specjalne rodzaje kart. <b>Riff</b> zostaje na scenie i działa sam na początku każdej Twojej tury przez 3 tury (naraz grają najwyżej 2 riffy). <b>Solo</b> jest mocne, ale da się je zagrać dopiero po spełnieniu warunku w tej turze – karta zaświeci, gdy będzie gotowa.',
+  init(el,done){ const cap=el.querySelector('.tut-cap'); el.querySelectorAll('.t-hand .card').forEach(c=>c.onclick=()=>{ el.querySelectorAll('.t-hand .card').forEach(x=>x.classList.toggle('lift',x===c)); audio.play('select');
+    cap.innerHTML=CARDS[c.dataset.c].riff?'<b>RIFF</b>: zagrasz raz, a karta gra sama przez kolejne 3 tury.':`<b>SOLO</b>: ${CARDS[c.dataset.c].soloTxt}, potem dopiero można je zagrać.`; done(); }); }},
+ {t:'Między koncertami',demo:()=>`<div class="t-chips">${[['bilet','Bilety'],['n_shop','Sklep'],['n_rest','Backstage'],['kosz','Kosz'],['n_event','Wydarzenie'],['pot_piwo','Napoje'],['r_kufel','Relikty'],['n_elite','Elita']].map(([k,n])=>`<button class="t-chip" data-k="${k}">${G(k)}${n}</button>`).join('')}</div><div class="tut-cap">Dotknij ikony.</div>`,
+  txt:'Po każdej wygranej wybierasz <b>1 z 3 kart</b> do talii (albo pomijasz za +6 maks. HP) i dostajesz <b>bilety</b>. Na mapie planujesz przystanki: sklep, backstage, wydarzenia i elity.',
+  init(el,done){ const D={bilet:'<b>Bilety</b> to waluta trasy – dostajesz je za walki, wydajesz w sklepie.',n_shop:'<b>Sklep</b> – karty, relikty, napoje i usuwanie kart z talii.',n_rest:'<b>Backstage</b> – Kanapa (leczy 30% HP), Stół (ulepsza kartę) albo Kosz.',
+      kosz:'<b>Kosz</b> – trwale wyrzucasz jedną kartę lub klątwę z talii. Chudsza talia = częściej dobierasz najlepsze karty.',n_event:'<b>Wydarzenie</b> – niespodzianka z wyborem: okazja albo kłopoty.',pot_piwo:'<b>Napoje</b> – nosisz najwyżej 3. Dotknij napoju na pasku w walce, żeby go użyć.',
+      r_kufel:'<b>Relikty</b> działają przez całą trasę. Dotknij ikony na górnym pasku, żeby zobaczyć, co daje.',n_elite:'<b>Elita</b> – trudniejsza walka, ale nagroda to relikt i więcej biletów.'};
+    el.querySelectorAll('.t-chip').forEach(b=>b.onclick=()=>{ el.querySelectorAll('.t-chip').forEach(x=>x.classList.toggle('sel',x===b)); el.querySelector('.tut-cap').innerHTML=D[b.dataset.k]; audio.play('select'); done(); }); }},
+ {t:'Na scenę!',demo:()=>`<div class="t-big">GOTOWY<br>NA TRASĘ?</div><button class="btn big" data-tut="end">🤘 ZACZYNAMY</button>`,
+  txt:'Gra zapisuje się sama na mapie – „Kontynuuj trasę” w menu wraca do miejsca, w którym skończyłeś. Po wygranym finale możesz grać dalej w trybie <b>BIS</b>. Powodzenia!',
+  init(el,done){ done(); }}
+];
+function renderTut(){ const st=TUT[tutI],box=$('tutStep');
+  $('tutDots').innerHTML=TUT.map((_,k)=>`<i class="${k===tutI?'on':k<tutI?'done':''}"></i>`).join('');
+  box.innerHTML=`<div class="tut-num">KROK ${tutI+1}/${TUT.length}</div><h3>${st.t}</h3><div class="tut-demo">${st.demo()}</div>${tutI<TUT.length-1?tryLine('Spróbuj w okienku powyżej'):''}<p class="tut-txt">${st.txt}</p>`;
+  box.style.animation='none'; void box.offsetWidth; box.style.animation='';
+  const tl=box.querySelector('.tut-try'); st.init(box.querySelector('.tut-demo'),()=>{ if(tl){ tl.textContent='✓ Świetnie!'; tl.classList.add('ok'); } });
+  document.querySelector('[data-tut="prev"]').disabled=tutI===0;
+  const nx=document.querySelector('[data-tut="next"]'); nx.textContent=tutI===TUT.length-1?'Koniec ✓':'Dalej ›'; }
+function tutGo(d){ const n=tutI+d; if(n<0) return; if(n>=TUT.length){ try{ localStorage.setItem(TUT_DONE,'1'); }catch(e){} return showRulesPage('home'); } tutI=n; audio.play('select'); renderTut(); $('rules').scrollTop=0; }
+$('rules').addEventListener('click',e=>{ const rt=e.target.closest('[data-rt]'); if(rt){ e.stopPropagation(); audio.play('select'); if(rt.dataset.rt==='tut') tutI=0; return showRulesPage(rt.dataset.rt); }
+  const tb=e.target.closest('[data-tut]'); if(tb){ e.stopPropagation(); const a=tb.dataset.tut;
+    if(a==='end'){ try{ localStorage.setItem(TUT_DONE,'1'); }catch(e){} $('rules').classList.add('hidden'); audio.play('crowdCheer'); return; }
+    tutGo(a==='next'?1:-1); } });
+// przesunięcie palcem w samouczku: lewo = dalej, prawo = wstecz
+{ let sx=null,sy=0; const tz=$('rulesTut'); tz.addEventListener('touchstart',e=>{ const t=e.touches[0]; sx=t.clientX; sy=t.clientY; },{passive:true});
+  tz.addEventListener('touchend',e=>{ if(sx==null) return; const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy; sx=null; if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6&&!e.target.closest('.tut-demo')) tutGo(dx<0?1:-1); },{passive:true}); }
 function buildGallery(){
   $('cardGallery').innerHTML=Object.keys(CARDS).map(id=>`<div class="${cardClass(id)} static">${cardHTML(id)}</div>`).join('');
 }
@@ -3211,7 +3371,7 @@ menuEl.addEventListener('click',e=>{
   if(a==='continue') continueTour();
   else if(a==='start'){ if(loadSave()&&!t.dataset.sure){ t.dataset.sure=1; t.textContent='NA PEWNO? ZAPIS PRZEPADNIE'; audio.init(); audio.play('noMoney'); return; } startTour('trasa'); }
   else if(a==='classic') startTour('classic');
-  else if(a==='rules'){ buildGallery(); $('rules').classList.remove('hidden'); $('rules').scrollTop=0; audio.init(); audio.play('select'); }
+  else if(a==='rules'){ showRulesPage('home'); $('rules').classList.remove('hidden'); $('rules').scrollTop=0; audio.init(); audio.play('select'); }
   else if(a==='close') $('rules').classList.add('hidden');
 });
 $('recReset').addEventListener('click',e=>{
