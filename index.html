@@ -1102,6 +1102,17 @@ const AUDIO_FILES = {
   boss3Spawn:'vox/boss-3-spawn.mp3', boss3Death:'vox/boss-3-death.mp3',
   boss4Spawn:'vox/boss-4-spawn.mp3', boss4Death:'vox/boss-4-death.mp3',
   boss5Spawn:'vox/boss-5-spawn.mp3', boss5Death:'vox/boss-5-death.mp3',
+  // --- nowa trasa: lektor (t-) i bossowie (b-) ---
+  annT1:'vox/t-etap-1.mp3', annT2:'vox/t-etap-2.mp3', annT3:'vox/t-etap-3.mp3', annT4:'vox/t-etap-4.mp3',
+  annT5:'vox/t-etap-5.mp3', annT6:'vox/t-etap-6.mp3', annT7:'vox/t-etap-7.mp3', annT8:'vox/t-etap-8.mp3',
+  annTBossRzeznia:'vox/t-boss-1.mp3', annTBossBlota:'vox/t-boss-2.mp3', annTBossPerkusista:'vox/t-boss-3.mp3',
+  annTBossPop:'vox/t-boss-4.mp3', annTBossCisza:'vox/t-boss-5.mp3',
+  annTAkt2:'vox/t-akt2.mp3', annTElite:'vox/t-elita.mp3', annTWin:'vox/t-win.mp3', annTLose:'vox/t-lose.mp3',
+  bRzezniaSpawn:'vox/b-rzeznia-spawn.mp3', bRzezniaHalf:'vox/b-rzeznia-half.mp3', bRzezniaDeath:'vox/b-rzeznia-death.mp3',
+  bBlotaSpawn:'vox/b-blota-spawn.mp3', bBlotaHalf:'vox/b-blota-half.mp3', bBlotaDeath:'vox/b-blota-death.mp3',
+  bPerkusistaSpawn:'vox/b-perkusista-spawn.mp3', bPerkusistaHalf:'vox/b-perkusista-half.mp3', bPerkusistaDeath:'vox/b-perkusista-death.mp3',
+  bPopSpawn:'vox/b-pop-spawn.mp3', bPopHalf:'vox/b-pop-half.mp3', bPopDeath:'vox/b-pop-death.mp3',
+  bCiszaSpawn:'vox/b-cisza-spawn.mp3', bCiszaHalf:'vox/b-cisza-half.mp3', bCiszaDeath:'vox/b-cisza-death.mp3',
   // --- tłum ---
   crowdCheer:'vox/crowd-cheer.mp3', crowdRoar:'vox/crowd-roar.mp3', crowdBoo:'vox/crowd-boo.mp3',
   crowdChant:'vox/crowd-chant.mp3', crowdWhistle:'vox/crowd-whistle.mp3',
@@ -2232,7 +2243,12 @@ function setBackground(def){
 }
 
 /* ---------- RENDER ---------- */
-function renderStatus(){
+function bossHalfCheck(){
+  if(!isTrasa()||S.over) return;
+  for(const f of S.foes||[]){ const bk=f.def&&f.def.boss&&BOSS_SFX[f.def.img];
+    if(bk&&!f.halfSaid&&f.hp>0&&f.hp<=f.maxHp/2){ f.halfSaid=true; audio.say('b'+bk+'Half',350); } }
+}
+function renderStatus(){ bossHalfCheck();
   if(S.enemy&&S.enemy.hp>0){ enemyEl.classList.toggle('elow',S.enemy.hp<=S.enemy.maxHp*.25); enemyEl.classList.toggle('frenzy',ekind()==='beast'&&S.enemy.hp<=S.enemy.maxHp/2); }
   const low=S.hp>0&&S.hp<=S.maxHp*.3; heroEl.classList.toggle('lowhp',low); gameEl.classList.toggle('danger',low&&!S.over); $('crowd').classList.toggle('tense',low);
   $('heroHpFill').style.width=(S.hp/S.maxHp*100)+'%'; $('heroHpTxt').textContent=`${S.hp}/${S.maxHp}`;
@@ -2594,6 +2610,8 @@ function hitPlayer(dmg){
   renderStatus();
 }
 /* Solo: własny dźwięk przy zagraniu, sygnał gdy Solo w ręce staje się gotowe */
+const STAGE_ANN_LEN=[5.1,6.0,4.2,3.8,6.8,5.4,4.6,4.2];
+const BOSS_ANN_LEN={Rzeznia:4.7,Blota:5.4,Perkusista:5.5,Pop:3.4,Cisza:4.6};
 const BOSS_SFX={wladcaRzezni:'Rzeznia',wladcaBlota:'Blota',perkusista:'Perkusista',krolPopu:'Pop',wladcaCiszy:'Cisza'};
 function checkSoloReady(){ if(!isTrasa()||!S.hand) return; const n=S.hand.filter(c=>{ const d=CARDS[c.id]; return d&&d.solo&&soloReady(d); }).length;
   if(S._srTurn!==S.turns){ S._srTurn=S.turns; S._srN=0; } if(n>S._srN) audio.play('soloReady'); S._srN=n; }
@@ -2763,7 +2781,7 @@ async function checkEnemyDead(){
   fresh.filter(f=>f!==last).forEach(f=>{ f.dead=true; f.el.classList.add('dying','dead'); });
   useFoe(last); S.enemy.dead=true; const deadWave=S.wave;
   S.busy=true; S.enemy.vuln=0; S.enemy.stun=0; S.weak=0; renderStatus(); $('intent').style.display='none';
-  if(isTrasa()){ const bk=S.enemy.def.boss&&BOSS_SFX[S.enemy.def.img]; audio.play(bk?'boss'+bk+'Death':'foeDeath'); }
+  if(isTrasa()){ const bk=S.enemy.def.boss&&BOSS_SFX[S.enemy.def.img]; audio.play(bk?'boss'+bk+'Death':'foeDeath'); if(bk) audio.say('b'+bk+'Death',250); }
   await killCam(!!S.enemy.def.boss); stopEmitter(); enemyDeathFX(); enemyEl.classList.add('dying'); shake(true); await sleep(S.enemy.def.boss?1300:950);
   endKillCam(); heroCheerFX(); await sleep(600);
   [...S.hand].forEach(c=>{ const el=cardEls.get(c.uid); if(el) el.remove(); cardEls.delete(c.uid); });
@@ -2880,8 +2898,12 @@ async function startWave(i){
   S.wave=i; const def=stageDef(i); statStage(i+1); const ei=def.bgm??ENEMIES.findIndex(e=>e.name===def.name); audio.playStageBgm(ei,!!def.endless);
   const intro=Math.max(0,(audio.introUntil||0)-performance.now()); // po START z menu: najpierw wybrzmiewa wejście
   const firstOfStage=!def.fight||(def.fight.fi===0&&!def.fight.node);
-  // nagrania lektora dotyczą starej trasy (nazwy dawnych bossów) – w nowej trasie na razie tylko tłum
-  if(def.img&&!def.endless){ if(firstOfStage) setTimeout(()=>audio.play('crowdCheer'),400+intro); }
+  // nowa trasa: lektor zapowiada etap, elitę i bossa; boss odzywa się po zapowiedzi
+  if(def.img&&!def.endless){ const si=def.fight?def.fight.si:0; let t=900+intro;
+    if(firstOfStage){ setTimeout(()=>audio.play('crowdCheer'),400+intro); audio.say('annT'+(si+1),t); t+=STAGE_ANN_LEN[si]*1000+300; }
+    const bk=def.boss&&BOSS_SFX[def.img];
+    if(bk){ audio.say('annTBoss'+bk,300+intro); audio.say('b'+bk+'Spawn',300+intro+BOSS_ANN_LEN[bk]*1000+250); }
+    else if(def.elite) audio.say('annTElite',t); }
   else if(firstOfStage||def.endless) audio.say(def.endless?'annBis':'annStage'+(i+1),250+intro);
   if(!def.img||def.boss) setTimeout(()=>audio.play(def.img?'crowdRoar':'boss'+(ei+1)+'Spawn'),(def.endless?1500:2100)+intro);
   if(def.img&&def.boss&&BOSS_SFX[def.img]) setTimeout(()=>audio.play('boss'+BOSS_SFX[def.img]+'Spawn'),700+intro);
@@ -3133,7 +3155,7 @@ function showReward(){
 }
 function showVictory(){
   if(S.mode==='trasa') clearSave(); S.over=true; const rec=finishTourStats(true); audio.jingle('jingleVictory'); if(!audio.has('jingleVictory')) setTimeout(()=>audio.play('gig'),900);
-  audio.play('crowdRoar'); if(S.newRecord){ audio.say('annRecord',1200); audio.say('annVictory',3600); } else audio.say('annVictory',1200);
+  audio.play('crowdRoar'); if(S.mode==='trasa') audio.say('annTWin',1200); else if(S.newRecord){ audio.say('annRecord',1200); audio.say('annVictory',3600); } else audio.say('annVictory',1200);
   showOverlay(`<div class="victory-box end-box">
     <div class="vic-title"><div class="vic-top">TRASA PODBITA!</div><h1 class="logo">LEGENDA<br><span>METALU</span></h1></div>
     <div class="vic-panel end-panel">
@@ -3150,7 +3172,7 @@ function showVictory(){
   if(Assets.victory) overlayEl.style.backgroundImage=`url('${Assets.victory}')`;
 }
 function gameOver(){
-  if(S.mode==='trasa') clearSave(); S.over=true; heroEl.classList.add('dying'); audio.jingle('jingleDefeat'); setTimeout(()=>audio.play('crowdBoo'),300); audio.say('annDefeat',900); buzz([300,100,300]);
+  if(S.mode==='trasa') clearSave(); S.over=true; heroEl.classList.add('dying'); audio.jingle('jingleDefeat'); setTimeout(()=>audio.play('crowdBoo'),300); audio.say(S.mode==='trasa'?'annTLose':'annDefeat',900); buzz([300,100,300]);
   const rec=finishTourStats(false);
   setTimeout(()=>{
     showOverlay(`<div class="end-box">
@@ -3184,7 +3206,7 @@ const ACT_NAMES=['','KLUBY','WIELKIE SCENY'];
 function showActIntro(){
   const prev=TRASA[S.si-1],st=TRASA[S.si],act=st.act,bossOf=t=>FOES[t.fights[1].boss];
   const healed=S.maxHp-S.hp; S.hp=S.maxHp; renderStatus(); saveGame();
-  audio.playStageBgm(st.bgm,false); audio.play('bus'); setTimeout(()=>audio.play('crowdRoar'),1600); buzz([80,60,160]);
+  audio.playStageBgm(st.bgm,false); audio.play('bus'); setTimeout(()=>audio.play('crowdRoar'),1600); if(act===2) audio.say('annTAkt2',2300); buzz([80,60,160]);
   const stages=TRASA.filter(t=>t.act===act).map(t=>{ const b=bossOf(t);
     return `<div class="ai-stage"><img src="assets/foes/${b.img}.webp" alt=""${b.filter?` style="filter:${b.filter}"`:''}><div><small>ETAP ${t.no}</small><b>${t.name}</b><span>${b.name}</span></div></div>`; }).join('');
   showOverlay(`<div class="end-box act-box">
