@@ -1,5 +1,5 @@
 {
-"version": "7992d6c4e7",
+"version": "655ec4f042",
 "files": {
 "assets/archetypes-2.webp": "f118e03d9e",
 "assets/archetypes-3.webp": "8c706bb6a1",
@@ -92,6 +92,7 @@
 "assets/gfx/m_wilgoc.webp": "d64cdd2d9c",
 "assets/gfx/n_boss.webp": "845206b165",
 "assets/gfx/n_elite.webp": "42a369f508",
+"assets/gfx/n_event.webp": "5e016a3229",
 "assets/gfx/n_fight.webp": "0322fcb6a6",
 "assets/gfx/n_final.webp": "f0a3079715",
 "assets/gfx/n_rest.webp": "234b8ceca4",
@@ -101,6 +102,12 @@
 "assets/gfx/p_playback.webp": "792bfa605d",
 "assets/gfx/p_wet.webp": "8d91d9fa82",
 "assets/gfx/p_zeroBan.webp": "2d664b42f9",
+"assets/gfx/pot_eliksir.webp": "d8864e5690",
+"assets/gfx/pot_energetyk.webp": "75a97743fc",
+"assets/gfx/pot_herbata.webp": "8ea16b5339",
+"assets/gfx/pot_izotonik.webp": "384baae458",
+"assets/gfx/pot_molotow.webp": "a0a9bd5a54",
+"assets/gfx/pot_piwo.webp": "353827d92b",
 "assets/gfx/r_fuzz.webp": "cc225c735b",
 "assets/gfx/r_kufel.webp": "59fe23c359",
 "assets/gfx/r_setlista.webp": "a677243d40",
@@ -223,7 +230,15 @@
 "assets/vox/hero-gig-4.mp3": "3d341aaee4",
 "assets/vox/hero-gig-5.mp3": "ccc4fb6c4f",
 "assets/vox/hero-gig-6.mp3": "59e57b73d2",
-"index.html": "2673e7efe1",
+"assets/wydarzenia/akustyk.webp": "2ec5cd2ce0",
+"assets/wydarzenia/automat.webp": "429053ee54",
+"assets/wydarzenia/fan.webp": "0907aa16c3",
+"assets/wydarzenia/fani.webp": "15bbf4da4d",
+"assets/wydarzenia/garaz.webp": "8a0d796036",
+"assets/wydarzenia/lombard.webp": "9ec641c688",
+"assets/wydarzenia/menedzer.webp": "bb2676157d",
+"assets/wydarzenia/wrzask.webp": "a2f6fe5dfc",
+"index.html": "bb81896c93",
 "manifest.webmanifest": "823f7750b9"
 }
 }

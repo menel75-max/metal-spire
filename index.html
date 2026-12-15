@@ -411,6 +411,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .potion{width:32px;height:32px;padding:0;border-radius:50%;border:2px solid #5ad1ff;background:radial-gradient(circle at 35% 30%,#173248,#05080c);box-shadow:0 0 8px rgba(90,209,255,.45);font-size:17px;line-height:1;display:grid;place-items:center;cursor:pointer}
 .potion.empty{border-style:dashed;border-color:#4f8aa6;background:rgba(0,0,0,.45);box-shadow:none;opacity:.7;cursor:default}
 .potion.big{width:48px;height:48px;font-size:26px;flex:none}
+.pot-img{width:78%;height:78%;object-fit:contain;display:block;filter:drop-shadow(0 1px 2px #000)}#potPop b .pot-img,.tm-deck .pot-img,.ev-stats .pot-img{width:1.3em;height:1.3em;display:inline-block;vertical-align:-.3em}
 #potPop{position:absolute;z-index:97;width:230px;padding:9px 11px;border-radius:12px;background:rgba(6,12,18,.96);border:2px solid #5ad1ff;box-shadow:0 6px 18px #000;font-family:var(--ui);color:#ddd;font-size:12.5px;line-height:1.3;display:none}
 #potPop.show{display:block}#potPop b{display:block;color:#9fe6ff;font-size:15px;margin-bottom:2px}#potPop small{display:block;color:#8aa;font-size:10.5px;margin-top:5px}
 .pp-btns{display:flex;gap:6px;margin-top:8px}.pp-btns .btn{flex:1;padding:8px 4px;font-size:14px}.pp-btns .btn.off{opacity:.4}
@@ -429,7 +430,8 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 /* ---------- WYDARZENIA ---------- */
 #overlay.event{align-items:center}
 .ev-box{width:min(92%,420px);margin:auto;padding:16px 16px 12px;border-radius:16px;background:rgba(14,9,20,.9);border:2px solid #7d4fb8;box-shadow:0 10px 30px #000;text-align:center;font-family:var(--ui);color:#eee}
-.ev-ic{font-size:44px;line-height:1;margin-bottom:2px}.ev-top{font-size:11px;letter-spacing:3px;color:#b98cff}
+.ev-art{width:150px;height:150px;margin:-2px auto 6px;border-radius:10px;overflow:hidden;border:3px solid #4a4a52;box-shadow:0 0 0 2px #000,0 6px 16px #000}.ev-art img{width:100%;height:100%;display:block;object-fit:cover}
+@media (max-height:700px){.ev-art{width:110px;height:110px}}.ev-top{font-size:11px;letter-spacing:3px;color:#b98cff}
 .ev-box h2{font-family:var(--metal);font-size:30px;margin:2px 0 8px;color:#fff;text-shadow:0 2px 0 #000,0 0 14px #7d4fb8}
 .ev-txt{font-size:14.5px;line-height:1.4;color:#ddd;margin:0 0 12px}.ev-txt.res{font-size:15.5px;color:#fff}.ev-txt b{color:#ffcf5a}
 .ev-opts{display:flex;flex-direction:column;gap:8px}
@@ -2837,7 +2839,7 @@ const NODE_INFO={fight:{ic:G('n_fight'),name:'Koncert',desc:'Walka – karta i b
   elite:{ic:G('n_elite'),name:'Elita',desc:'Trudna walka – relikt, +12 HP, więcej biletów.'},
   rest:{ic:G('n_rest'),name:'Backstage',desc:'Kanapa, Stół albo Kosz.'},
   shop:{ic:G('n_shop'),name:'Sklep',desc:'Merch & Lombard: karty, relikty, usuwanie.'},
-  event:{ic:'<span class="ev-q">?</span>',name:'Wydarzenie',desc:'Niespodzianka – okazja albo kłopoty.'},
+  event:{ic:G('n_event'),name:'Wydarzenie',desc:'Niespodzianka – okazja albo kłopoty.'},
   boss:{ic:G('n_boss'),name:'Boss',desc:'Gwiazda wieczoru.'},final:{ic:G('n_final'),name:'Finał etapu',desc:'Walka kończąca etap.'}};
 function stageChoices(si){ const st=TRASA[si]; return [{type:'rest'},{type:'shop'},{type:'event'},st.no%2?{type:'elite'}:{type:'fight'}]; }
 const ACT_ROMAN=['','I','II'];
@@ -3208,13 +3210,14 @@ function startStageFight(){ const st=TRASA[S.si],f=st.fights[S.step===0?0:1];
 
 /* ================= NAPOJE (jednorazówki, tylko nowa trasa) ================= */
 const POTION_MAX=3, POTION_PRICE=45;
+const PIC=k=>`<img class="pot-img" src="assets/gfx/pot_${k}.webp" alt="">`;
 const POTIONS={
-  energetyk:{name:'Energetyk',ic:'🥫',desc:'+2 Decybele w tej turze.',async use(){ S.energy+=2; floatText(energyEl,'+2 dB','info'); audio.play('buff'); }},
-  piwo:{name:'Piwo na Odwagę',ic:'🍺',desc:'Twoje Ataki zadają +2 obr. do końca walki.',async use(){ S.pStr=(S.pStr||0)+2; floatText(heroEl,'💪 ATAKI +2','info'); audio.play('buff'); }},
-  herbata:{name:'Herbata z Miodem',ic:'🍵',desc:'Leczy 15 HP.',async use(){ const h=Math.min(15,S.maxHp-S.hp); S.hp+=h; floatText(heroEl,'+'+h+' HP','heal'); audio.play('heal'); }},
-  molotow:{name:'Koktajl Mołotowa',ic:'🍾',desc:'Zadaje 8 obr. wszystkim wrogom i nakłada 3 Podpalenia.',async use(){ await hitAll(8); await burnAll(3); }},
-  izotonik:{name:'Izotonik',ic:'🧃',desc:'Dobierz 3 karty.',async use(){ audio.play('draw'); await drawCards(3); }},
-  eliksir:{name:'Eliksir Sceniczny',ic:'🧪',desc:'+12 Pancerza.',async use(){ S.armor+=12; floatText(heroEl,'+12 🛡','block'); audio.play('shield'); }}
+  energetyk:{name:'Energetyk',ic:PIC('energetyk'),desc:'+2 Decybele w tej turze.',async use(){ S.energy+=2; floatText(energyEl,'+2 dB','info'); audio.play('buff'); }},
+  piwo:{name:'Piwo na Odwagę',ic:PIC('piwo'),desc:'Twoje Ataki zadają +2 obr. do końca walki.',async use(){ S.pStr=(S.pStr||0)+2; floatText(heroEl,'💪 ATAKI +2','info'); audio.play('buff'); }},
+  herbata:{name:'Herbata z Miodem',ic:PIC('herbata'),desc:'Leczy 15 HP.',async use(){ const h=Math.min(15,S.maxHp-S.hp); S.hp+=h; floatText(heroEl,'+'+h+' HP','heal'); audio.play('heal'); }},
+  molotow:{name:'Koktajl Mołotowa',ic:PIC('molotow'),desc:'Zadaje 8 obr. wszystkim wrogom i nakłada 3 Podpalenia.',async use(){ await hitAll(8); await burnAll(3); }},
+  izotonik:{name:'Izotonik',ic:PIC('izotonik'),desc:'Dobierz 3 karty.',async use(){ audio.play('draw'); await drawCards(3); }},
+  eliksir:{name:'Eliksir Sceniczny',ic:PIC('eliksir'),desc:'+12 Pancerza.',async use(){ S.armor+=12; floatText(heroEl,'+12 🛡','block'); audio.play('shield'); }}
 };
 const potRoom=()=>(S.potions||[]).length<POTION_MAX;
 function givePotion(id){ S.potions=S.potions||[]; if(!potRoom()) return null; id=id||Object.keys(POTIONS)[Math.random()*Object.keys(POTIONS).length|0]; S.potions.push(id); renderPotions(); return id; }
@@ -3225,7 +3228,7 @@ function showPotionPop(btn){ const i=+btn.dataset.pot,id=S.potions[i]; if(!id) r
   pop.innerHTML=`<b>${P.ic} ${P.name}</b><span>${P.desc}</span><div class="pp-btns"><button class="btn${ok?'':' off'}" data-pp="drink" data-i="${i}">WYPIJ</button><button class="btn ghost" data-pp="toss" data-i="${i}">WYRZUĆ</button></div>${ok?'':'<small>Napoje pijesz w swojej turze w walce.</small>'}`;
   pop.style.left=Math.max(8,Math.min(g.width-240,b.left-g.left-8))+'px'; pop.style.top=(b.bottom-g.top+8)+'px'; pop.classList.add('show'); }
 async function drinkPotion(i){ const id=S.potions[i]; $('potPop').classList.remove('show'); if(!id||!canDrink()) return;
-  S.potions.splice(i,1); renderPotions(); S.busy=true; floatText(heroEl,POTIONS[id].ic+' '+POTIONS[id].name.toUpperCase(),'info');
+  S.potions.splice(i,1); renderPotions(); S.busy=true; floatText(heroEl,POTIONS[id].name.toUpperCase()+'!','info');
   try{ await POTIONS[id].use(); }finally{ S.busy=false; } renderStatus(); layoutHand(); await checkEnemyDead(); }
 document.addEventListener('click',e=>{
   const pb=e.target.closest('.potion[data-pot]'); if(pb){ e.stopPropagation(); audio.play('select'); return showPotionPop(pb); }
@@ -3277,7 +3280,7 @@ function showEvent(){ S.seenEv=S.seenEv||[]; let pool=EVENTS.filter(e=>!S.seenEv
 function renderEvent(ev,res){
   const body=res?`<p class="ev-txt res">${res}</p><button class="btn big" data-act="evdone">DALEJ 🤘</button>`
     :`<p class="ev-txt">${ev.text}</p><div class="ev-opts">${ev.opts.map((o,k)=>{ const ok=!o.ok||o.ok(); return `<button class="ev-opt${ok?'':' off'}" data-act="evopt" data-k="${k}"${ok?'':' disabled'}><b>${o.t}</b><small>${o.d}</small></button>`; }).join('')}</div>`;
-  showOverlay(`<div class="ev-box"><div class="ev-ic">${ev.ic}</div><div class="ev-top">WYDARZENIE</div><h2>${ev.title}</h2>${body}
+  showOverlay(`<div class="ev-box"><div class="ev-art"><img src="assets/wydarzenia/${ev.id}.webp" alt=""></div><div class="ev-top">WYDARZENIE</div><h2>${ev.title}</h2>${body}
     <div class="ev-stats">${withIcons(`❤️ ${S.hp}/${S.maxHp}`)} · ${G('bilet','tix')} ${S.gold||0} · ${(S.potions||[]).map(id=>POTIONS[id].ic).join('')||'brak napojów'}</div></div>`,'event');
   overlayEl.style.backgroundImage=`linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.85)),url('assets/bg-${TRASA[S.si].bg}.webp')`; }
 function eventChoice(k){ const ev=EVENTS.find(e=>e.id===S.event); if(!ev) return; const o=ev.opts[k]; if(!o||(o.ok&&!o.ok())) return;
