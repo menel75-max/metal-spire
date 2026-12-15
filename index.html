@@ -406,6 +406,45 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .logo.def span{color:#b3101f;text-shadow:0 0 20px #600,0 4px 0 #000}
 #overlay.defeat .end-panel{border-color:rgba(200,40,40,.4)}
 #overlay.defeat .end-panel .sub{color:#ffb3b3}
+/* ---------- NAPOJE ---------- */
+#potionBar{display:flex;gap:5px;margin-top:5px}
+.potion{width:32px;height:32px;padding:0;border-radius:50%;border:2px solid #5ad1ff;background:radial-gradient(circle at 35% 30%,#173248,#05080c);box-shadow:0 0 8px rgba(90,209,255,.45);font-size:17px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.potion.empty{border-style:dashed;border-color:#4f8aa6;background:rgba(0,0,0,.45);box-shadow:none;opacity:.7;cursor:default}
+.potion.big{width:48px;height:48px;font-size:26px;flex:none}
+#potPop{position:absolute;z-index:97;width:230px;padding:9px 11px;border-radius:12px;background:rgba(6,12,18,.96);border:2px solid #5ad1ff;box-shadow:0 6px 18px #000;font-family:var(--ui);color:#ddd;font-size:12.5px;line-height:1.3;display:none}
+#potPop.show{display:block}#potPop b{display:block;color:#9fe6ff;font-size:15px;margin-bottom:2px}#potPop small{display:block;color:#8aa;font-size:10.5px;margin-top:5px}
+.pp-btns{display:flex;gap:6px;margin-top:8px}.pp-btns .btn{flex:1;padding:8px 4px;font-size:14px}.pp-btns .btn.off{opacity:.4}
+.relic-gain.pot{border-color:#5ad1ff}
+.shop-pots{display:flex;gap:8px;width:100%}
+.shop-pot{flex:1;display:flex;align-items:center;gap:7px;text-align:left;padding:7px 8px;border-radius:12px;border:2px solid #2f6f8a;background:rgba(6,14,20,.85);color:#fff;font-family:var(--ui)}
+.shop-pot .sp-txt{flex:1;min-width:0}.shop-pot b{display:block;font-size:13px}.shop-pot small{display:block;font-size:10px;color:#aab;line-height:1.2}.shop-pot .price{font-size:13px}
+.shop-pot.sold{opacity:.25;pointer-events:none}
+.shop-pot .potion.big{width:40px;height:40px;font-size:22px}@media (max-width:400px){.shop-pots{flex-direction:column}}.shop-pot.poor .price{color:#ff6a6a}
+/* ---------- MAPA: 4 węzły, przycisk talii ---------- */
+.tm-nodes.four{gap:5px}.tm-nodes.four .tm-node{padding:8px 3px}.tm-nodes.four .tm-ic{font-size:24px}.tm-nodes.four .tm-ic .gic{height:38px;max-width:46px}
+.tm-nodes.four .tm-node b{font-size:12.5px;letter-spacing:.5px}.tm-nodes.four .tm-node small{font-size:9.5px}
+.tm-node.event{border-color:#b98cff}.ev-q{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:radial-gradient(#5b2a8a,#1d0b30);border:2px solid #b98cff;font-family:var(--metal);font-size:30px;color:#e6d4ff;text-shadow:0 0 8px #b98cff}
+.tm-nodes.four .ev-q{width:36px;height:36px;font-size:26px}
+.tm-deck{font:inherit;color:#ffd78a;background:rgba(255,200,90,.1);border:1px solid rgba(255,200,90,.45);border-radius:8px;padding:1px 7px;cursor:pointer}
+/* ---------- WYDARZENIA ---------- */
+#overlay.event{align-items:center}
+.ev-box{width:min(92%,420px);margin:auto;padding:16px 16px 12px;border-radius:16px;background:rgba(14,9,20,.9);border:2px solid #7d4fb8;box-shadow:0 10px 30px #000;text-align:center;font-family:var(--ui);color:#eee}
+.ev-ic{font-size:44px;line-height:1;margin-bottom:2px}.ev-top{font-size:11px;letter-spacing:3px;color:#b98cff}
+.ev-box h2{font-family:var(--metal);font-size:30px;margin:2px 0 8px;color:#fff;text-shadow:0 2px 0 #000,0 0 14px #7d4fb8}
+.ev-txt{font-size:14.5px;line-height:1.4;color:#ddd;margin:0 0 12px}.ev-txt.res{font-size:15.5px;color:#fff}.ev-txt b{color:#ffcf5a}
+.ev-opts{display:flex;flex-direction:column;gap:8px}
+.ev-opt{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:2px solid #6b4a94;background:linear-gradient(#2a1d38,#160e20);color:#fff;font-family:var(--ui);box-shadow:0 4px 0 #000}
+.ev-opt b{display:block;font-size:15.5px}.ev-opt small{display:block;font-size:12px;color:#c9b6e6;margin-top:2px}
+.ev-opt.off{opacity:.38;filter:grayscale(.6)}.ev-opt:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+.ev-stats{margin-top:12px;font-size:12px;color:#aaa}
+/* ---------- PODGLĄD TALII ---------- */
+.deck-box{width:min(96%,460px);margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:10px 0 18px}
+.dv-sec{font-family:var(--ui);font-size:11px;letter-spacing:3px;color:#ffcf5a;margin-top:4px;text-align:left}
+.dv-list{display:flex;flex-direction:column;gap:6px}
+.dv-item{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid #3a2a1a;font-family:var(--ui);color:#fff}
+.dv-item b{display:block;font-size:14px}.dv-item small{display:block;font-size:11.5px;color:#bbb;line-height:1.25}
+.dv-none{font-family:var(--ui);font-size:12px;color:#888;margin:0;text-align:left}
+#overlay.deckview{overflow-y:auto}
 /* ---------- IKONY Z assets/gfx ---------- */
 .gic{height:1.3em;width:auto;vertical-align:-.32em;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
 .gic.tix{height:1.15em;vertical-align:-.25em}
@@ -865,7 +904,7 @@ html:fullscreen,html:-webkit-full-screen{background:#000}
     <div id="bgTint"></div>
     <canvas id="weather"></canvas>
     <div id="lightning"></div>
-    <div id="topbar"><div class="tb-left"><div id="waveLabel">ETAP 1/3<small>Cmentarz w deszczu</small></div><div id="relicBar"></div></div><div class="tb-right"><button id="fsBtn" class="fs-btn" aria-label="Pełny ekran">⛶</button><button id="muteBtn" aria-label="Wycisz / Graj">🔊</button></div></div>
+    <div id="topbar"><div class="tb-left"><div id="waveLabel">ETAP 1/3<small>Cmentarz w deszczu</small></div><div id="relicBar"></div><div id="potionBar"></div></div><div class="tb-right"><button id="fsBtn" class="fs-btn" aria-label="Pełny ekran">⛶</button><button id="muteBtn" aria-label="Wycisz / Graj">🔊</button></div></div>
     <div class="fighter" id="hero"></div>
     <div class="fighter foe" id="foe0"></div>
     <div id="crowd"><div class="crowd-l back"></div><div class="crowd-l mid"></div><div class="crowd-l front"></div></div>
@@ -900,6 +939,7 @@ html:fullscreen,html:-webkit-full-screen{background:#000}
   <div id="combo"></div>
   <div id="picker" class="hidden"><div class="pk-box"><div class="pk-title" id="pkTitle"></div><div class="pk-grid" id="pkGrid"></div><button class="btn ghost" id="pkSkip">Pomiń</button></div></div>
   <div id="relicTip"></div>
+  <div id="potPop"></div>
   <div id="banner"></div>
 
   <!-- ================= BACKSTAGE / WZMACNIACZ ================= -->
@@ -2797,8 +2837,9 @@ const NODE_INFO={fight:{ic:G('n_fight'),name:'Koncert',desc:'Walka – karta i b
   elite:{ic:G('n_elite'),name:'Elita',desc:'Trudna walka – relikt, +12 HP, więcej biletów.'},
   rest:{ic:G('n_rest'),name:'Backstage',desc:'Kanapa, Stół albo Kosz.'},
   shop:{ic:G('n_shop'),name:'Sklep',desc:'Merch & Lombard: karty, relikty, usuwanie.'},
+  event:{ic:'<span class="ev-q">?</span>',name:'Wydarzenie',desc:'Niespodzianka – okazja albo kłopoty.'},
   boss:{ic:G('n_boss'),name:'Boss',desc:'Gwiazda wieczoru.'},final:{ic:G('n_final'),name:'Finał etapu',desc:'Walka kończąca etap.'}};
-function stageChoices(si){ const st=TRASA[si]; return [{type:'rest'},{type:'shop'},st.no%2?{type:'elite'}:{type:'fight'}]; }
+function stageChoices(si){ const st=TRASA[si]; return [{type:'rest'},{type:'shop'},{type:'event'},st.no%2?{type:'elite'}:{type:'fight'}]; }
 const ACT_ROMAN=['','I','II'];
 const isTrasa=()=>S&&S.mode==='trasa';
 const tourLen=()=>isTrasa()?TRASA_FIGHTS.length:TOUR_LEN;
@@ -2855,7 +2896,7 @@ async function startWave(i){
   setHeroBeat([110,140,120,150,130][def.frame??def.bgm??0]||120); Weather.setMode(def.weather); const fr=def.frame??def.bgm??0; audio.setTrack(Math.min(2,fr===4?2:fr%3));
   cardEls.forEach(el=>el.remove()); cardEls.clear();
   S.hand=[]; S.discard=[]; S.exhaust=[]; S.bturn=0; S.cardBonus={}; S.spikes=0; S.gigDouble=false; S.gigPlayed=false; S.tempUp={}; S.plating=0; S.energyDebt=0; S.atkBonus=0; S.pStr=0; S.hitsTaken=0; S.costMod={}; S.exhaustOnce={}; S.freeTurn={}; S.keepArmor=false; S.forceEnd=false; S.vulnP=0; S.bleed=0; S.draw=shuffle(S.deck.map(c=>c)); S.gig=0; S.weak=0; S.armor=0; S.busy=true; S.wet=false; S.pbUid=null;
-  S.hype=0; S.riffs=[]; S.bisFree=false; renderHype();
+  S.hype=0; S.riffs=[]; S.bisFree=false; renderHype(); renderPotions();
   S.stageMod=def.mod||null; if(def.mod==='sciana') S.atkBonus=2; if(def.mod==='wilgoc') addCurseCards('zlamana',1,true);
   if(hasRelic('fuzz')) S.atkBonus=(S.atkBonus||0)+1; if(hasRelic('smok')) S.gig=Math.ceil(S.gigMax/2);
   renderStatus();
@@ -2886,7 +2927,7 @@ async function continueTour(){ const d=loadSave(); if(!d||menuEl.classList.conta
   gameMode='trasa'; enterFullscreen(); audio.init(); audio.startBGM(); audio.fadeInBgm(2000); audio.play('startGig');
   menuEl.classList.add('fade'); bsEl.classList.add('hidden'); newState();
   Object.assign(S,d.S); S.over=false; S.busy=true; S.foes=[]; S.riffs=[]; S.shop=null;
-  uidC=Math.max(uidC,...S.deck.map(c=>+c.uid||0)); setHeroSprite(); renderRelics(); hideOverlay();
+  uidC=Math.max(uidC,...S.deck.map(c=>+c.uid||0)); S.potions=S.potions||[]; setHeroSprite(); renderRelics(); renderPotions(); hideOverlay();
   audio.playStageBgm(TRASA[S.si].bgm,false); showTourMap();
   await sleep(800); menuEl.classList.add('hidden'); MenuFx.stop(); }
 /* ================= REKORDY (localStorage) ================= */
@@ -3080,8 +3121,10 @@ function showReward(){
   const gold=isTrasa()?fightGold(F):0; if(gold){ S.gold=(S.gold||0)+gold; setTimeout(()=>audio.play('coins'),450); }
   const heal=Math.min((F&&F.node==='elite'?12:5)+(hasRelic('kufel')?5:0),S.maxHp-S.hp); S.hp+=heal; renderStatus(); audio.play('stageClear');
   const rel=bigWin?grantRelic():null; if(rel) setTimeout(()=>audio.play('relic'),700);
+  const pot=trasa&&potRoom()&&Math.random()<(bigWin?1:.4)?givePotion():null;
+  const potHTML=pot?`<div class="relic-gain pot"><div class="potion big">${POTIONS[pot].ic}</div><div><small>NOWY NAPÓJ!</small><b>${POTIONS[pot].name}</b><span>${POTIONS[pot].desc}</span></div></div>`:'';
   const relHTML=rel?`<div class="relic-gain"><div class="relic big">${relicIcon(rel)}</div><div><small>NOWY RELIKT!</small><b>${RELICS[rel].name}</b><span>${RELICS[rel].desc}</span></div></div>`:'';
-  showOverlay(`<div class="ov-box"><h2>KONCERT ZAGRANY!</h2>${relHTML}<p class="sub">+${heal} HP${gold?` · <b class="gold">+${gold} ${G('bilet','tix')}</b> (masz ${S.gold})`:''} · wybierz 1 z 3 kart do talii</p>
+  showOverlay(`<div class="ov-box"><h2>KONCERT ZAGRANY!</h2>${relHTML}${potHTML}<p class="sub">+${heal} HP${gold?` · <b class="gold">+${gold} ${G('bilet','tix')}</b> (masz ${S.gold})`:''} · wybierz 1 z 3 kart do talii</p>
   <div class="reward-row">${rewardOptions().map(id=>`<div class="${cardClass(id)} static" data-act="pick" data-id="${id}">${cardHTML(id)}</div>`).join('')}</div>
   <button class="btn ghost" data-act="skip">Pomiń (+6 maks. HP)</button></div>`);
 }
@@ -3158,9 +3201,100 @@ function showActIntro(){
 function chooseNode(k){ const n=stageChoices(S.si)[k]; S.choice=n.type; audio.play('stamp');
   if(n.type==='rest'){ hideOverlay(); return showBackstage(); }
   if(n.type==='shop') return showShop(true);
+  if(n.type==='event') return showEvent();
   playFight({si:S.si,fi:1,node:n.type,n:n.type==='fight'?2:0,elite:false,last:false}); }
 function startStageFight(){ const st=TRASA[S.si],f=st.fights[S.step===0?0:1];
   playFight({...f,si:S.si,fi:S.step===0?0:1,last:S.step!==0}); }
+
+/* ================= NAPOJE (jednorazówki, tylko nowa trasa) ================= */
+const POTION_MAX=3, POTION_PRICE=45;
+const POTIONS={
+  energetyk:{name:'Energetyk',ic:'🥫',desc:'+2 Decybele w tej turze.',async use(){ S.energy+=2; floatText(energyEl,'+2 dB','info'); audio.play('buff'); }},
+  piwo:{name:'Piwo na Odwagę',ic:'🍺',desc:'Twoje Ataki zadają +2 obr. do końca walki.',async use(){ S.pStr=(S.pStr||0)+2; floatText(heroEl,'💪 ATAKI +2','info'); audio.play('buff'); }},
+  herbata:{name:'Herbata z Miodem',ic:'🍵',desc:'Leczy 15 HP.',async use(){ const h=Math.min(15,S.maxHp-S.hp); S.hp+=h; floatText(heroEl,'+'+h+' HP','heal'); audio.play('heal'); }},
+  molotow:{name:'Koktajl Mołotowa',ic:'🍾',desc:'Zadaje 8 obr. wszystkim wrogom i nakłada 3 Podpalenia.',async use(){ await hitAll(8); await burnAll(3); }},
+  izotonik:{name:'Izotonik',ic:'🧃',desc:'Dobierz 3 karty.',async use(){ audio.play('draw'); await drawCards(3); }},
+  eliksir:{name:'Eliksir Sceniczny',ic:'🧪',desc:'+12 Pancerza.',async use(){ S.armor+=12; floatText(heroEl,'+12 🛡','block'); audio.play('shield'); }}
+};
+const potRoom=()=>(S.potions||[]).length<POTION_MAX;
+function givePotion(id){ S.potions=S.potions||[]; if(!potRoom()) return null; id=id||Object.keys(POTIONS)[Math.random()*Object.keys(POTIONS).length|0]; S.potions.push(id); renderPotions(); return id; }
+function renderPotions(){ const bar=$('potionBar'); if(!bar) return; const on=S&&S.mode==='trasa',p=on?(S.potions||[]):[];
+  bar.innerHTML=on?p.map((id,i)=>`<button class="potion" data-pot="${i}" aria-label="${POTIONS[id].name}">${POTIONS[id].ic}</button>`).join('')+'<span class="potion empty"></span>'.repeat(POTION_MAX-p.length):''; }
+const canDrink=()=>!!(S&&!S.over&&!S.busy&&S.foes&&S.foes.length&&anyAlive()&&!overlayEl.classList.contains('show'));
+function showPotionPop(btn){ const i=+btn.dataset.pot,id=S.potions[i]; if(!id) return; const P=POTIONS[id],pop=$('potPop'),g=gameEl.getBoundingClientRect(),b=btn.getBoundingClientRect(),ok=canDrink();
+  pop.innerHTML=`<b>${P.ic} ${P.name}</b><span>${P.desc}</span><div class="pp-btns"><button class="btn${ok?'':' off'}" data-pp="drink" data-i="${i}">WYPIJ</button><button class="btn ghost" data-pp="toss" data-i="${i}">WYRZUĆ</button></div>${ok?'':'<small>Napoje pijesz w swojej turze w walce.</small>'}`;
+  pop.style.left=Math.max(8,Math.min(g.width-240,b.left-g.left-8))+'px'; pop.style.top=(b.bottom-g.top+8)+'px'; pop.classList.add('show'); }
+async function drinkPotion(i){ const id=S.potions[i]; $('potPop').classList.remove('show'); if(!id||!canDrink()) return;
+  S.potions.splice(i,1); renderPotions(); S.busy=true; floatText(heroEl,POTIONS[id].ic+' '+POTIONS[id].name.toUpperCase(),'info');
+  try{ await POTIONS[id].use(); }finally{ S.busy=false; } renderStatus(); layoutHand(); await checkEnemyDead(); }
+document.addEventListener('click',e=>{
+  const pb=e.target.closest('.potion[data-pot]'); if(pb){ e.stopPropagation(); audio.play('select'); return showPotionPop(pb); }
+  const pp=e.target.closest('[data-pp]'); if(pp){ e.stopPropagation(); const i=+pp.dataset.i;
+    if(pp.dataset.pp==='drink'){ if(canDrink()) drinkPotion(i); else audio.play('noMoney'); }
+    else { S.potions.splice(i,1); renderPotions(); $('potPop').classList.remove('show'); audio.play('trash'); } return; }
+  if(!e.target.closest('#potPop')) $('potPop').classList.remove('show');
+},true);
+
+/* ================= WYDARZENIA „?” NA MAPIE ================= */
+const evHurt=n=>{ S.hp=Math.max(1,S.hp-n); }, evHeal=n=>{ const h=Math.min(n,S.maxHp-S.hp); S.hp+=h; return h; };
+const evUpgradable=()=>S.deck.filter(c=>!c.up&&CARDS[c.id].type!=='curse');
+function evUpgrade(n){ const l=shuffle(evUpgradable()).slice(0,n); l.forEach(c=>c.up=true); return l.map(c=>'<b>'+CARDS[c.id].name+'+</b>').join(', ')||'nic'; }
+function evRare(){ const o=rewardOptions(12); return o.find(id=>CARDS[id].rare)||o[0]; }
+const evCurseIdx=()=>S.deck.findIndex(c=>CARDS[c.id].type==='curse');
+const EVENTS=[
+  {id:'fan',ic:'🍻',title:'Pijany Fan',text:'Za kulisami zaczepia cię fan z kuflem. „Stary, mam dla ciebie coś ekstra… ale najpierw się ze mną napijesz!”',opts:[
+    {t:'Wypij z nim',d:'Losowa rzadka karta · −8 HP',ok:()=>S.hp>8,run(){ evHurt(8); const id=evRare(); S.deck.push(makeCard(id)); return `Głowa pęka, ale w kieszeni ląduje karta <b>${CARDS[id].name}</b>.`; }},
+    {t:'Postaw mu kolejkę',d:'−20 biletów · +1 napój',ok:()=>S.gold>=20&&potRoom(),run(){ S.gold-=20; const p=givePotion(); return `Fan się wzrusza i wciska ci <b>${POTIONS[p].name}</b>.`; }},
+    {t:'Odejdź',d:'Nic się nie dzieje',run:()=>'Fan zasypia na wzmacniaczu. Idziesz dalej.'}]},
+  {id:'akustyk',ic:'🎛️',title:'Akustyk z Zaplecza',text:'„Dam ci brzmienie jak na płycie. Tylko nie pytaj, skąd mam te kable.”',opts:[
+    {t:'Pełne przestrojenie',d:'Ulepsz 2 losowe karty · klątwa Fałszywa Nuta do talii',ok:()=>evUpgradable().length>0,run(){ const u=evUpgrade(2); S.deck.push(makeCard('nuta')); return `Brzmi potężnie: ${u}. Gdzieś jednak fałszuje jedna nuta…`; }},
+    {t:'Szybka poprawka',d:'−35 biletów · ulepsz 1 losową kartę',ok:()=>S.gold>=35&&evUpgradable().length>0,run(){ S.gold-=35; return `Akustyk kręci gałkami: ${evUpgrade(1)}.`; }},
+    {t:'Podziękuj',d:'Nic się nie dzieje',run:()=>'Akustyk wzrusza ramionami i wraca do kabli.'}]},
+  {id:'automat',ic:'🥤',title:'Automat z Napojami',text:'W korytarzu brzęczy stary automat. Szyba pęknięta, w środku coś się świeci.',opts:[
+    {t:'Wrzuć bilety',d:'−25 biletów · +1 napój',ok:()=>S.gold>=25&&potRoom(),run(){ S.gold-=25; const p=givePotion(); return `Brzęk! Wypada <b>${POTIONS[p].name}</b>.`; }},
+    {t:'Kopnij automat',d:'50%: darmowy napój · 50%: −6 HP',ok:()=>potRoom(),run(){ if(Math.random()<.5){ const p=givePotion(); return `Łup! Automat wypluwa <b>${POTIONS[p].name}</b>.`; } evHurt(6); return 'Automat oddaje kopniaka. −6 HP.'; }},
+    {t:'Odejdź',d:'Nic się nie dzieje',run:()=>'Zostawiasz automat w spokoju.'}]},
+  {id:'wrzask',ic:'🎤',title:'Konkurs Wrzasku',text:'Klub urządza konkurs na najgłośniejszy wrzask. Nagroda: gruba koperta z biletami.',opts:[
+    {t:'Wystartuj',d:'−10 HP · +60 biletów',ok:()=>S.hp>10,run(){ evHurt(10); S.gold+=60; audio.play('crowdRoar'); return 'Zdzierasz gardło, ale tłum szaleje. +60 biletów!'; }},
+    {t:'Kibicuj z baru',d:'+8 HP',run(){ const h=evHeal(8); return `Odpoczywasz przy barze. +${h} HP.`; }}]},
+  {id:'lombard',ic:'💍',title:'Lombard pod Mostem',text:'Właściciel ogląda twoje rzeczy przez lupę. „Kupię wszystko. No, prawie wszystko.”',opts:[
+    {t:'Sprzedaj relikt',d:'Losowy relikt · +120 biletów',ok:()=>S.relics.length>0,run(){ const i=Math.random()*S.relics.length|0,id=S.relics.splice(i,1)[0]; renderRelics(); S.gold+=120; return `Sprzedajesz <b>${RELICS[id].name}</b>. +120 biletów.`; }},
+    {t:'Oddaj klątwę',d:'Usuń 1 klątwę z talii',ok:()=>evCurseIdx()>=0,run(){ const c=S.deck.splice(evCurseIdx(),1)[0]; return `Lombard bierze <b>${CARDS[c.id].name}</b>. Ulga!`; }},
+    {t:'Wyjdź',d:'Nic się nie dzieje',run:()=>'Wychodzisz z pustymi rękami.'}]},
+  {id:'garaz',ic:'🛋️',title:'Garaż Kumpla',text:'Kumpel zostawia ci klucze do garażu. Możesz ćwiczyć do rana albo w końcu się wyspać.',opts:[
+    {t:'Ćwicz do rana',d:'Ulepsz 1 losową kartę · −6 HP',ok:()=>S.hp>6&&evUpgradable().length>0,run(){ evHurt(6); return `Palce krwawią, ale opanowujesz: ${evUpgrade(1)}.`; }},
+    {t:'Wyśpij się',d:'+15 HP',run(){ const h=evHeal(15); return `Kanapa w garażu to luksus. +${h} HP.`; }}]},
+  {id:'menedzer',ic:'📜',title:'Tajemniczy Menedżer',text:'Facet w złotym garniturze podsuwa kontrakt. „Podpisz, a załatwię ci sprzęt marzeń.”',opts:[
+    {t:'Podpisz',d:'Losowy relikt · klątwa Zerwana Struna do talii',ok:()=>Object.keys(RELICS).some(id=>!S.relics.includes(id)),run(){ const id=grantRelic(); S.deck.push(makeCard('struna')); audio.play('relic'); return `Dostajesz <b>${RELICS[id].name}</b>. Drobnym drukiem: jedna struna zawsze pęka.`; }},
+    {t:'Zażądaj zaliczki',d:'+40 biletów · −5 maks. HP',ok:()=>S.maxHp>30,run(){ S.gold+=40; S.maxHp-=5; S.hp=Math.min(S.hp,S.maxHp); return 'Zaliczka w kieszeni, ale stres zżera zdrowie. +40 biletów, −5 maks. HP.'; }},
+    {t:'Odrzuć',d:'Nic się nie dzieje',run:()=>'Menedżer chowa kontrakt i znika w dymie.'}]},
+  {id:'fani',ic:'🤘',title:'Fani pod Sceną',text:'Tłum skanduje twoje imię i napiera na barierki.',opts:[
+    {t:'Rozdaj autografy',d:'+30 biletów',run(){ S.gold+=30; return 'Fani wciskają ci bilety na następne koncerty. +30!'; }},
+    {t:'Skocz w tłum',d:'Ulepszony Stage Dive do talii · −5 HP',ok:()=>S.hp>5,run(){ evHurt(5); S.deck.push(makeCard('stagedive',true)); audio.play('crowdRoar'); return 'Tłum cię niesie! Do talii trafia <b>Stage Dive+</b>.'; }}]}
+];
+function showEvent(){ S.seenEv=S.seenEv||[]; let pool=EVENTS.filter(e=>!S.seenEv.includes(e.id)); if(!pool.length){ S.seenEv=[]; pool=EVENTS; }
+  const ev=pool[Math.random()*pool.length|0]; S.seenEv.push(ev.id); S.event=ev.id; renderEvent(ev); }
+function renderEvent(ev,res){
+  const body=res?`<p class="ev-txt res">${res}</p><button class="btn big" data-act="evdone">DALEJ 🤘</button>`
+    :`<p class="ev-txt">${ev.text}</p><div class="ev-opts">${ev.opts.map((o,k)=>{ const ok=!o.ok||o.ok(); return `<button class="ev-opt${ok?'':' off'}" data-act="evopt" data-k="${k}"${ok?'':' disabled'}><b>${o.t}</b><small>${o.d}</small></button>`; }).join('')}</div>`;
+  showOverlay(`<div class="ev-box"><div class="ev-ic">${ev.ic}</div><div class="ev-top">WYDARZENIE</div><h2>${ev.title}</h2>${body}
+    <div class="ev-stats">${withIcons(`❤️ ${S.hp}/${S.maxHp}`)} · ${G('bilet','tix')} ${S.gold||0} · ${(S.potions||[]).map(id=>POTIONS[id].ic).join('')||'brak napojów'}</div></div>`,'event');
+  overlayEl.style.backgroundImage=`linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.85)),url('assets/bg-${TRASA[S.si].bg}.webp')`; }
+function eventChoice(k){ const ev=EVENTS.find(e=>e.id===S.event); if(!ev) return; const o=ev.opts[k]; if(!o||(o.ok&&!o.ok())) return;
+  audio.play('select'); const r=o.run(); renderStatus(); renderEvent(ev,r); }
+
+/* ================= PODGLĄD TALII (z mapy) ================= */
+function showDeckView(){
+  const ord={attack:0,skill:1,power:2,curse:3},g={};
+  S.deck.forEach(c=>{ const k=c.id+(c.up?'+':''); (g[k]=g[k]||{c,n:0}).n++; });
+  const list=Object.values(g).sort((a,b)=>(ord[CARDS[a.c.id].type]??2)-(ord[CARDS[b.c.id].type]??2)||CARDS[a.c.id].name.localeCompare(CARDS[b.c.id].name,'pl'));
+  const pots=S.potions||[];
+  showOverlay(`<div class="deck-box"><div class="shop-head"><h2>TWOJA TALIA</h2><div class="shop-gold">${S.deck.length} kart · ${S.deck.filter(c=>c.up).length} ulepsz.</div></div>
+    <div class="dv-sec">RELIKTY (${S.relics.length})</div><div class="dv-list">${S.relics.map(id=>`<div class="dv-item"><span class="relic big">${relicIcon(id)}</span><span><b>${RELICS[id].name}</b><small>${RELICS[id].desc}</small></span></div>`).join('')||'<p class="dv-none">Brak reliktów</p>'}</div>
+    <div class="dv-sec">NAPOJE (${pots.length}/${POTION_MAX})</div><div class="dv-list">${pots.map(id=>`<div class="dv-item"><span class="potion big">${POTIONS[id].ic}</span><span><b>${POTIONS[id].name}</b><small>${POTIONS[id].desc}</small></span></div>`).join('')||'<p class="dv-none">Brak napojów – zdobywasz je po walkach, w sklepie i w wydarzeniach</p>'}</div>
+    <div class="dv-sec">KARTY</div><div class="shop-grid deck">${list.map(x=>`<div class="${cardClass(x.c.id,x.c.up)} static">${cardHTML(x.c.id,x.c.up)}${x.n>1?`<span class="bs-count">×${x.n}</span>`:''}</div>`).join('')}</div>
+    <button class="btn big" data-act="deckback">WRÓĆ NA MAPĘ</button></div>`,'shop deckview');
+  overlayEl.style.backgroundImage="linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.88)),url('assets/backstage-bg.webp')"; }
 
 /* ---------- SKLEP: MERCH & LOMBARD ---------- */
 const cardPrice=id=>CARDS[id].rare?110:(CARDS[id].cost||0)>=2?75:55;
@@ -3168,7 +3302,7 @@ const RELIC_PRICE=140, PAWN_PRICE=70;
 function showShop(fresh){
   if(fresh){ const ids=rewardOptions(5),sale=Math.random()*5|0;
     const rel=shuffle(Object.keys(RELICS).filter(id=>!S.relics.includes(id))).slice(0,3);
-    S.shop={cards:ids.map((id,k)=>({id,price:k===sale?Math.ceil(cardPrice(id)/2):cardPrice(id),sale:k===sale,sold:false})),relics:rel.map(id=>({id,price:RELIC_PRICE,sold:false})),pawned:false,pawnMode:false};
+    S.shop={cards:ids.map((id,k)=>({id,price:k===sale?Math.ceil(cardPrice(id)/2):cardPrice(id),sale:k===sale,sold:false})),relics:rel.map(id=>({id,price:RELIC_PRICE,sold:false})),pots:shuffle(Object.keys(POTIONS)).slice(0,2).map(id=>({id,price:POTION_PRICE,sold:false})),pawned:false,pawnMode:false};
     audio.play('select'); }
   const sh=S.shop,g=S.gold||0;
   let body;
@@ -3177,6 +3311,7 @@ function showShop(fresh){
     <button class="btn ghost" data-act="pawnback">← WRÓĆ</button>`; }
   else body=`<div class="shop-row">${sh.cards.map((c,k)=>`<div class="shop-item${c.sold?' sold':''}${g<c.price?' poor':''}"><div class="${cardClass(c.id)} static" data-act="buycard" data-k="${k}">${cardHTML(c.id)}</div><span class="price">${c.sale?'<s>'+cardPrice(c.id)+'</s> ':''}${c.price} ${G('bilet','tix')}</span>${c.sale?'<span class="sale">−50%</span>':''}</div>`).join('')}</div>
     <div class="shop-rel">${sh.relics.length?sh.relics.map((r,k)=>`<button class="shop-relic${r.sold?' sold':''}${g<r.price?' poor':''}" data-act="buyrelic" data-k="${k}"><span class="relic big">${relicIcon(r.id)}</span><b>${RELICS[r.id].name}</b><small>${RELICS[r.id].desc}</small><span class="price">${r.price} ${G('bilet','tix')}</span></button>`).join(''):'<p class="shop-sub">Wszystkie relikty już masz!</p>'}</div>
+    <div class="shop-pots">${(sh.pots||[]).map((q,k)=>`<button class="shop-pot${q.sold?' sold':''}${g<q.price||!potRoom()?' poor':''}" data-act="buypot" data-k="${k}"><span class="potion big">${POTIONS[q.id].ic}</span><span class="sp-txt"><b>${POTIONS[q.id].name}</b><small>${POTIONS[q.id].desc}</small></span><span class="price">${q.price} ${G('bilet','tix')}</span></button>`).join('')}</div>
     <div class="shop-acts"><button class="btn ghost${sh.pawned||g<PAWN_PRICE?' off':''}" data-act="pawn">${G('kosz','tix')} Lombard: usuń kartę (${PAWN_PRICE} ${G('bilet','tix')})</button><button class="btn big" data-act="shopout">WYCHODZĘ 🤘</button></div>`;
   showOverlay(`<div class="shop-box"><div class="shop-head"><h2>MERCH &amp; LOMBARD</h2><div class="shop-gold">${G('bilet','tix')} <b>${g}</b> biletów</div></div>${body}</div>`,'shop');
   overlayEl.style.backgroundImage="linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.8)),url('assets/bg-sklep.webp')";
@@ -3188,6 +3323,8 @@ function shopAct(a,t){
     S.gold-=c.price; c.sold=true; S.deck.push(makeCard(c.id)); audio.play('buy'); return showShop(); }
   if(a==='buyrelic'){ const r=sh.relics[+t.dataset.k]; if(r.sold) return; if(S.gold<r.price) return nope('Za mało biletów!');
     S.gold-=r.price; r.sold=true; giveRelic(r.id); audio.play('buy'); setTimeout(()=>audio.play('relic'),350); return showShop(); }
+  if(a==='buypot'){ const q=sh.pots[+t.dataset.k]; if(q.sold) return; if(!potRoom()) return nope('Masz już '+POTION_MAX+' napoje!'); if(S.gold<q.price) return nope('Za mało biletów!');
+    S.gold-=q.price; q.sold=true; givePotion(q.id); audio.play('buy'); return showShop(); }
   if(a==='pawn'){ if(sh.pawned) return nope('Lombard: jedna karta na wizytę'); if(S.gold<PAWN_PRICE) return nope('Za mało biletów!'); sh.pawnMode=true; return showShop(); }
   if(a==='pawnback'){ sh.pawnMode=false; return showShop(); }
   if(a==='pawncard'){ const i=S.deck.findIndex(c=>c.uid==t.dataset.uid); if(i<0) return; S.deck.splice(i,1); S.gold-=PAWN_PRICE; sh.pawned=true; sh.pawnMode=false; audio.play('trash'); return showShop(); }
@@ -3201,12 +3338,12 @@ function showTourMap(){
   let panel;
   const modTxt=st.mod?`<div class="tm-mod">${STAGE_MODS[st.mod].ic} <b>${STAGE_MODS[st.mod].name}:</b> ${STAGE_MODS[st.mod].desc}</div>`:'';
   if(S.step===1){ const ch=stageChoices(S.si);
-    panel=`<div class="tm-q">Dokąd teraz?</div><div class="tm-nodes">${ch.map((n,k)=>{ const I=NODE_INFO[n.type]; return `<button class="tm-node ${n.type}" data-act="node" data-k="${k}"><span class="tm-ic">${I.ic}</span><b>${I.name}</b><small>${I.desc}</small></button>`; }).join('')}</div>`; }
+    panel=`<div class="tm-q">Dokąd teraz?</div><div class="tm-nodes${ch.length>3?' four':''}">${ch.map((n,k)=>{ const I=NODE_INFO[n.type]; return `<button class="tm-node ${n.type}" data-act="node" data-k="${k}"><span class="tm-ic">${I.ic}</span><b>${I.name}</b><small>${I.desc}</small></button>`; }).join('')}</div>`; }
   else { const f=st.fights[S.step===0?0:1],boss=f.boss&&FOES[f.boss],I=NODE_INFO[S.step===0?'fight':boss?'boss':(f.elite?'elite':'final')];
     panel=`<div class="tm-q">${S.step===0?'Koncert otwierający':boss?'Boss etapu':'Finał etapu'}</div><div class="tm-nodes"><button class="tm-node ${boss?'boss':'fight'} solo" data-act="stagefight"><span class="tm-ic">${I.ic}</span><b>${boss?boss.name:f.elite?'Elita Rzeźni':S.step===0?'Koncert':'Finał etapu'}</b><small>${boss?PASSIVES[boss.passive].ic+' '+PASSIVES[boss.passive].name+' – '+PASSIVES[boss.passive].desc:f.elite?'Weterani sceny – trudna walka.':`Grupa ${f.n} przeciwników.`}</small></button></div>`; }
   showOverlay(`<div class="tm-wrap"><div class="tm-head"><b>AKT ${ACT_ROMAN[act]} · ETAP ${st.no}/4</b><span>${st.name}</span></div>
     <div class="tm-map"><div class="tm-img" style="--map:url('assets/mapa-akt${act}.webp');--ar:${act===1?'864/1152':'756/1344'};--sl:${act===1?30:24}%;--sr:${act===1?30:26}%;--sh:${act===1?19:21}%">${marks}</div></div>
-    <div class="tm-panel">${modTxt}<div class="tm-stats">${withIcons(`❤️ ${S.hp}/${S.maxHp}`)} · ${G('bilet','tix')} ${S.gold||0} · 🃏 ${S.deck.length} kart · krok ${S.step+1}/3</div>${panel}</div></div>`,'tourmap');
+    <div class="tm-panel">${modTxt}<div class="tm-stats">${withIcons(`❤️ ${S.hp}/${S.maxHp}`)} · ${G('bilet','tix')} ${S.gold||0} · <button class="tm-deck" data-act="deck">🃏 Talia ${S.deck.length}${(S.potions||[]).length?' · '+S.potions.map(id=>POTIONS[id].ic).join(''):''} ▸</button> · krok ${S.step+1}/3</div>${panel}</div></div>`,'tourmap');
   fitMap(act);
 }
 /* ramka mapy = dokładnie obrazek (pozycje etapów w % obrazka) */
@@ -3215,7 +3352,7 @@ function fitMap(act){ const m=overlayEl.querySelector('.tm-map'),im=overlayEl.qu
   im.style.width=w+'px'; im.style.height=h+'px'; }
 window.addEventListener('resize',()=>{ if(overlayEl.classList.contains('tourmap')&&S&&S.si!=null) fitMap(TRASA[S.si].act); });
 function newGame(mode=gameMode){ gameMode=mode; bsEl.classList.add('hidden'); newState(); S.mode=mode; S.recordsBefore=Stats.load(); grantRelic(); setHeroSprite(); hideOverlay();
-  if(mode==='trasa'){ S.gold=50; S.si=0; S.step=0; S.wave=-1; S.started=false; audio.playStageBgm(0,false); return showTourMap(); }
+  if(mode==='trasa'){ S.gold=50; S.potions=[]; renderPotions(); S.si=0; S.step=0; S.wave=-1; S.started=false; audio.playStageBgm(0,false); return showTourMap(); }
   startWave(0); }
 overlayEl.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]'); if(!t) return;
@@ -3225,7 +3362,11 @@ overlayEl.addEventListener('click',e=>{
   else if(a==='bis'){ audio.play('crowdChant'); S.over=false; S.endless=true; S.recordsBefore=Stats.load(); S.hp=Math.min(S.maxHp,S.hp+Math.round(S.maxHp*.3)); hideOverlay(); showReward(); }
   else if(a==='menu') showMenu();
   else if(a==='node') chooseNode(+t.dataset.k);
-  else if(['buycard','buyrelic','pawn','pawnback','pawncard','shopout'].includes(a)) shopAct(a,t);
+  else if(['buycard','buyrelic','buypot','pawn','pawnback','pawncard','shopout'].includes(a)) shopAct(a,t);
+  else if(a==='deck'){ audio.play('select'); showDeckView(); }
+  else if(a==='deckback'){ audio.play('select'); showTourMap(); }
+  else if(a==='evopt') eventChoice(+t.dataset.k);
+  else if(a==='evdone'){ audio.play('stamp'); S.event=null; hideOverlay(); routeNext(); }
   else if(a==='actgo'){ audio.play('select'); showTourMap(); }
   else if(a==='stagefight'){ audio.play('stamp'); startStageFight(); }
   else if(a==='pick'){ audio.play('cardPick'); S.deck.push(makeCard(t.dataset.id)); hideOverlay(); afterReward(); }
