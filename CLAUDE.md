@@ -12,6 +12,10 @@ Karcianka w stylu Slay the Spire z motywem heavy metalu, po polsku, na telefon. 
 - Dwa tryby: nowa „Trasa Koncertowa” (2 akty, walka z grupami 2–3 wrogów) i „STARA TRASA (5 BOSSÓW)”. Hype, Riff, Solo, Podpalenie, bilety i sklep działają tylko w nowej trasie (`isTrasa()`).
 - Testuj zmiany zrzutami z Playwright na rozmiarach telefonu (390×844 i 360×640) i sprawdzaj błędy konsoli i brakujące pliki. Skrypty testowe nie są w repo.
 
+## Tryb offline
+- `sw.js` (service worker): strona i zasoby najpierw z sieci, bez sieci z pamięci telefonu. W tle pobiera wszystkie pliki z `precache.json`, po aktualizacji tylko zmienione.
+- **Po każdej zmianie `index.html` lub plików w `assets/` uruchom `python3 tools/precache.py` i dodaj `precache.json` do commita.** Bez tego zmienione pliki nie odświeżą się w kopii offline.
+
 ## Grafiki
 - Wszyscy wrogowie patrzą w lewo, w stronę metalowca. Odbijając postać z napisem, przywróć sam napis do czytelnej postaci.
 - Grafiki od użytkownika przychodzą na zielonym tle: wycinaj je z miękką krawędzią i bez zielonej poświaty.
