@@ -9,7 +9,8 @@ Karcianka w stylu Slay the Spire z motywem heavy metalu, po polsku, na telefon. 
 - Nigdy nie nadpisuj historii (bez `push --force`).
 
 ## Gra
-- Tryb gry: „Trasa Koncertowa” (2 akty, walka z grupami 2–3 wrogów). Hype, Riff, Solo, Podpalenie, bilety i sklep działają w trasie (`isTrasa()`).
+- Tryb gry: „Trasa Koncertowa” (2 akty, walka z grupami 2–3 wrogów).
+- Każdy etap ma własnych wrogów (`TRASA[].pool`); nie mieszaj postaci między etapami. Trudność rośnie z etapem: HP ×(1+0,08·etap), siła ataków round(0,6·etap); Garaż bez zmian. Hype, Riff, Solo, Podpalenie, bilety i sklep działają w trasie (`isTrasa()`).
 - Po wygranej trasie ekran zwycięstwa daje wybór: **ukryty etap** (`S.bonus`, „Stara Trasa”: 5 dawnych bossów z `ENEMIES` po kolei, HP ×1,4–1,6, pierwsi czterej z jednym pomocnikiem z II aktu; nie ma go na mapie; porażka nie odbiera wygranej trasy) albo BIS. Dawny tryb „STARA TRASA” nie jest już w menu (kod `startTour('classic')` został).
 - Testuj zmiany zrzutami z Playwright na rozmiarach telefonu (390×844 i 360×640) i sprawdzaj błędy konsoli i brakujące pliki. Skrypty testowe nie są w repo.
 

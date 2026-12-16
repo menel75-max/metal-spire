@@ -61,6 +61,9 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .clouds{animation:drift 40s linear infinite alternate}
 @keyframes drift{to{transform:translateX(-40px)}}
 #weather{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+.wx{position:absolute;left:-256px;top:-256px;right:0;bottom:0;pointer-events:none;z-index:6;background-repeat:repeat;background-size:256px 256px;will-change:transform;animation:wxfall .4s linear infinite}
+#menu{overflow:hidden}.wx.menu{z-index:1}
+@keyframes wxfall{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,256px,0)}}
 #lightning{position:absolute;inset:0;background:#dfe8ff;opacity:0;pointer-events:none;z-index:7;mix-blend-mode:screen}
 #lightning.on{animation:bolt .6s}
 @keyframes bolt{0%{opacity:0}5%{opacity:.85}12%{opacity:.1}20%{opacity:.6}100%{opacity:0}}
@@ -3097,6 +3100,8 @@ function trasaDef(F){
   else if(F.node==='elite'){ ids=shuffle([...st.pool]).slice(0,2); }   // elita w trakcie etapu = wzmocnieni wrogowie TEGO etapu (elity z pubu i amfiteatru zostają na swoich etapach)
   else ids=shuffle([...st.pool]).slice(0,F.n);
   const defs=ids.map(id=>foeDef(id,st));
+  /* Stopniowanie trudności: Garaż bez zmian, każdy kolejny etap o stopień trudniejszy (więcej HP i mocniejsze ataki) */
+  const STEP=F.si; if(STEP) defs.forEach(d=>{ d.hp=Math.round(d.hp*(1+.08*STEP)); d.bisStr=Math.round(STEP*.6); });
   if(F.node==='elite'&&!st.fights.some(f=>f.elite)) defs.forEach((d,i)=>{ d.hp=Math.round(d.hp*(i?1.3:1.7)); if(!i) d.elite=true; });
   const lead=defs[0];
   return {...lead,adds:defs.slice(1),mod:st.mod,stage:st,fight:F,final:!!(F.last&&st.act===2&&st.no===4),
@@ -3122,7 +3127,7 @@ function bonusDef(k){
 function stageDef(i){
   if(isTrasa()&&S.bonus) return bonusDef(S.bonusIdx||0);
   if(isTrasa()){ if(!S.endless) return trasaDef(S.curFight);
-    S.bisLvl=(S.bisLvl||0)+1; const lvl=S.bisLvl,d=trasaDef(TRASA_FIGHTS[TRASA_FIGHTS.length-1-(Math.random()*8|0)]),up=x=>({...x,hp:Math.round(x.hp*(1+.15*lvl)),bisStr:lvl,final:false});
+    S.bisLvl=(S.bisLvl||0)+1; const lvl=S.bisLvl,d=trasaDef(TRASA_FIGHTS[TRASA_FIGHTS.length-1-(Math.random()*8|0)]),up=x=>({...x,hp:Math.round(x.hp*(1+.15*lvl)),bisStr:(x.bisStr||0)+lvl,final:false});
     return {...up(d),adds:d.adds.map(up),endless:true,final:false,loc:'BIS · '+d.stage.name}; }
   if(i<TOUR_LEN) return TEST_GROUP?{...ENEMIES[i],adds:testAdds(i)}:ENEMIES[i];
   // BIS: losowy przeciwnik z tłem swojego etapu, coraz silniejszy
@@ -3274,23 +3279,22 @@ bsEl.addEventListener('click',async e=>{
 /* ================= MENU GŁÓWNE ================= */
 const menuEl=$('menu');
 const MenuFx={
-  c:$('menuFx'),on:false,parts:[],
-  start(){ this.ctx=this.c.getContext('2d'); this.resize(); this.parts=[]; for(let i=0;i<90;i++) this.parts.push(this.spawn(true,'r')); for(let i=0;i<28;i++) this.parts.push(this.spawn(true,'e')); if(!this.on){ this.on=true; this.loop(); } },
-  stop(){ this.on=false; },
-  resize(){ const dpr=Math.min(2,window.devicePixelRatio||1); this.W=menuEl.clientWidth; this.H=menuEl.clientHeight; this.c.width=this.W*dpr; this.c.height=this.H*dpr; this.ctx.setTransform(dpr,0,0,dpr,0,0); },
-  spawn(init,k){ const W=this.W,H=this.H;
-    return k==='e'?{k,x:Math.random()*W,y:init?Math.random()*H:H+10,vx:Math.random()-.5,vy:-(.5+Math.random()*1.2),r:.8+Math.random()*2.2,ph:Math.random()*6}
-                  :{k,x:Math.random()*W*1.3,y:init?Math.random()*H:-20,len:10+Math.random()*16,v:9+Math.random()*7}; },
-  loop(){
-    if(!this.on) return;
-    const c=this.ctx,W=this.W,H=this.H; c.clearRect(0,0,W,H);
-    c.strokeStyle='rgba(175,195,225,.32)'; c.lineWidth=1; c.beginPath();
-    this.parts.forEach((p,i)=>{ if(p.k!=='r') return; p.y+=p.v; p.x-=p.v*.22; if(p.y>H){ this.parts[i]=this.spawn(false,'r'); return; } c.moveTo(p.x,p.y); c.lineTo(p.x+p.len*.22,p.y-p.len); });
-    c.stroke(); c.globalCompositeOperation='lighter';
-    this.parts.forEach((p,i)=>{ if(p.k!=='e') return; p.ph+=.05; p.x+=p.vx+Math.sin(p.ph)*.5; p.y+=p.vy; if(p.y<-10){ this.parts[i]=this.spawn(false,'e'); return; }
+  c:$('menuFx'),on:false,parts:[],last:0,
+  /* deszcz w menu: warstwy CSS jak w walce; canvas tylko dla iskier, 30 kl./s, bez podwójnej rozdzielczości */
+  start(){ this.ctx=this.c.getContext('2d'); this.resize(); this.parts=[]; for(let i=0;i<28;i++) this.parts.push(this.spawn(true));
+    if(!this.wx){ this.wx=['far','near'].map((k,i)=>{ const d=document.createElement('div'); d.className='wx menu '+k; d.style.backgroundImage=Weather.tile(i?.36:.24,i?16:28,i?14:8,i?26:16,i?29:31); d.style.animationDuration=(i?.4:.6)+'s'; this.c.after(d); return d; }); }
+    this.wx.forEach(d=>d.style.animationPlayState='running');
+    if(!this.on){ this.on=true; requestAnimationFrame(t=>this.loop(t)); } },
+  stop(){ this.on=false; if(this.wx) this.wx.forEach(d=>d.style.animationPlayState='paused'); },
+  resize(){ this.W=menuEl.clientWidth; this.H=menuEl.clientHeight; this.c.width=this.W; this.c.height=this.H; },
+  spawn(init){ const W=this.W,H=this.H; return {x:Math.random()*W,y:init?Math.random()*H:H+10,vx:Math.random()-.5,vy:-(.5+Math.random()*1.2),r:.8+Math.random()*2.2,ph:Math.random()*6}; },
+  loop(t){
+    if(!this.on) return; requestAnimationFrame(t=>this.loop(t));
+    if(t-this.last<32) return; this.last=t;
+    const c=this.ctx,W=this.W,H=this.H; c.clearRect(0,0,W,H); c.globalCompositeOperation='lighter';
+    this.parts.forEach((p,i)=>{ p.ph+=.1; p.x+=(p.vx+Math.sin(p.ph)*.5)*2; p.y+=p.vy*2; if(p.y<-10){ this.parts[i]=this.spawn(false); return; }
       c.fillStyle=`rgba(255,${110+Math.random()*90|0},20,${.45+Math.sin(p.ph)*.3})`; c.beginPath(); c.arc(p.x,p.y,p.r,0,7); c.fill(); });
     c.globalCompositeOperation='source-over';
-    requestAnimationFrame(()=>this.loop());
   }
 };
 /* ================= ZASADY: plansza (Zasady | Karty) i samouczek ================= */
@@ -3843,31 +3847,33 @@ document.addEventListener('visibilitychange',()=>{
 
 /* ---------- POGODA (deszcz / mgła / żar) ---------- */
 const Weather={
-  c:$('weather'),mode:'rain',parts:[],
-  init(){ this.ctx=this.c.getContext('2d'); this.resize(); this.loop=this.loop.bind(this); requestAnimationFrame(this.loop); this.scheduleBolt(); },
-  resize(){ const dpr=Math.min(2,window.devicePixelRatio||1); this.W=sceneEl.clientWidth; this.H=sceneEl.clientHeight; this.c.width=this.W*dpr; this.c.height=this.H*dpr; this.ctx.setTransform(dpr,0,0,dpr,0,0); },
-  /* Krople deszczu/mgły jako gotowy obrazek (drawImage), a nie jedna długa ścieżka stroke(): na niektórych telefonach
-     karta graficzna rzadko „wypełniała” taką ścieżkę i nad postacią pojawiał się jasny klin w kształcie kropli. */
-  makeSprite(){ const L=24,dpr=2,w=Math.ceil(L*.22)+3,h=L+3,cv=document.createElement('canvas'); cv.width=w*dpr; cv.height=h*dpr;
-    const g=cv.getContext('2d'); g.scale(dpr,dpr); g.lineCap='round'; g.lineWidth=1; g.strokeStyle=this.mode==='rain'?'rgba(175,195,225,.38)':'rgba(170,190,200,.25)';
-    g.beginPath(); g.moveTo(1.5,L+1.5); g.lineTo(1.5+L*.22,1.5); g.stroke(); this.sprite=cv; this.sL=L; this.sw=w; this.sh=h; },
-  setMode(m){ this.mode=m; this.parts=[]; if(m!=='embers') this.makeSprite(); const n=m==='rain'?120:m==='mist'?60:45; for(let i=0;i<n;i++) this.parts.push(this.spawn(true)); },
-  spawn(init){ const W=this.W,H=this.H;
-    if(this.mode==='embers') return {x:Math.random()*W,y:init?Math.random()*H:H+10,vx:Math.random()-.5,vy:-(.4+Math.random()*1.1),r:.8+Math.random()*2,ph:Math.random()*6};
-    return {x:Math.random()*W*1.3,y:init?Math.random()*H:-20,len:9+Math.random()*14,v:this.mode==='rain'?9+Math.random()*6:6+Math.random()*4}; },
-  loop(){
-    const c=this.ctx,W=this.W,H=this.H; c.clearRect(0,0,W,H);
-    if(this.mode==='embers'){
-      c.globalCompositeOperation='lighter';
-      this.parts.forEach((p,i)=>{ p.ph+=.05; p.x+=p.vx+Math.sin(p.ph)*.4; p.y+=p.vy; if(p.y<-10) this.parts[i]=this.spawn(false);
-        c.fillStyle=`rgba(255,${120+Math.random()*80|0},20,${.5+Math.sin(p.ph)*.3})`; c.beginPath(); c.arc(p.x,p.y,p.r,0,7); c.fill(); });
-      c.globalCompositeOperation='source-over';
-    } else {
-      const sp=this.sprite; if(!sp) this.makeSprite();
-      this.parts.forEach((p,i)=>{ p.y+=p.v; p.x-=p.v*.22; if(p.y>H){ this.parts[i]=this.spawn(false); return; }
-        const k=p.len/this.sL; c.drawImage(this.sprite,p.x-1.5*k,p.y-p.len-1.5*k,this.sw*k,this.sh*k); });
-    }
-    requestAnimationFrame(this.loop);
+  c:$('weather'),mode:'rain',parts:[],running:false,last:0,
+  /* Deszcz i mgła to dwie warstwy CSS z gotowym kafelkiem kropli przesuwane przez kartę graficzną (bez rysowania klatka po klatce).
+     Rysowanie kropli na canvasie dawało na niektórych telefonach (też iOS) jasny klin nad postacią i mocno grzało telefon.
+     Canvas zostaje tylko dla żaru, w 30 kl./s i w zwykłej rozdzielczości. */
+  init(){ this.ctx=this.c.getContext('2d'); this.resize(); this.loop=this.loop.bind(this);
+    const mk=cls=>{ const d=document.createElement('div'); d.className='wx '+cls; this.c.after(d); return d; }; this.far=mk('far'); this.near=mk('near'); this.scheduleBolt(); },
+  resize(){ this.W=sceneEl.clientWidth; this.H=sceneEl.clientHeight; this.c.width=this.W; this.c.height=this.H; },
+  tile(alpha,n,lmin,lmax,seed){ const T=256,cv=document.createElement('canvas'); cv.width=cv.height=T; const g=cv.getContext('2d');
+    g.strokeStyle=`rgba(175,195,225,${alpha})`; g.lineWidth=1; g.lineCap='round'; let r=seed; const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+    for(let i=0;i<n;i++){ const x=rnd()*T,y=rnd()*T,l=lmin+rnd()*(lmax-lmin);
+      for(const ox of [-T,0,T]) for(const oy of [-T,0,T]){ g.beginPath(); g.moveTo(x+ox,y+oy); g.lineTo(x+ox+l*.22,y+oy-l); g.stroke(); } }
+    return 'url('+cv.toDataURL()+')'; },
+  setMode(m){ this.mode=m; const wet=m!=='embers';
+    if(wet){ const rain=m==='rain';
+      this.far.style.backgroundImage=this.tile(rain?.28:.18,rain?26:12,8,16,7); this.near.style.backgroundImage=this.tile(rain?.4:.25,rain?14:7,14,24,13);
+      this.far.style.animationDuration=(rain?.55:1.1)+'s'; this.near.style.animationDuration=(rain?.38:.75)+'s'; }
+    this.far.style.display=this.near.style.display=wet?'':'none';
+    this.parts=[]; if(!wet){ for(let i=0;i<45;i++) this.parts.push(this.spawn(true)); if(!this.running){ this.running=true; requestAnimationFrame(this.loop); } }
+    else { this.running=false; this.ctx.clearRect(0,0,this.W,this.H); } },
+  spawn(init){ const W=this.W,H=this.H; return {x:Math.random()*W,y:init?Math.random()*H:H+10,vx:Math.random()-.5,vy:-(.4+Math.random()*1.1),r:.8+Math.random()*2,ph:Math.random()*6}; },
+  loop(t){
+    if(!this.running) return; requestAnimationFrame(this.loop);
+    if(t-this.last<32) return; this.last=t;
+    const c=this.ctx,W=this.W,H=this.H; c.clearRect(0,0,W,H); c.globalCompositeOperation='lighter';
+    this.parts.forEach((p,i)=>{ p.ph+=.1; p.x+=(p.vx+Math.sin(p.ph)*.4)*2; p.y+=p.vy*2; if(p.y<-10) this.parts[i]=this.spawn(false);
+      c.fillStyle=`rgba(255,${120+Math.random()*80|0},20,${.5+Math.sin(p.ph)*.3})`; c.beginPath(); c.arc(p.x,p.y,p.r,0,7); c.fill(); });
+    c.globalCompositeOperation='source-over';
   },
   scheduleBolt(){ setTimeout(()=>{ if(this.mode!=='embers'&&!document.hidden){ const l=$('lightning'); l.classList.remove('on'); void l.offsetWidth; l.classList.add('on'); setTimeout(()=>audio.play('thunder'),300); } this.scheduleBolt(); },9000+Math.random()*12000); }
 };
