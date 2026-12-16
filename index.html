@@ -3021,29 +3021,29 @@ const FOES={
   roadie:{name:'Zbuntowany Roadie',hp:58,img:'roadie',pattern:[A(12,'Rzut Wzmacniaczem',{art:'r_rzutWzmacniaczem'}),K('Plątanina Kabli',{art:'r_plataninaKabli',card:'splatany',cardN:2,block:6}),U('Szybka Naprawa',{art:'r_szybkaNaprawa',allyHeal:8})]},
   pirotechnik:{name:'Szalony Pirotechnik',hp:46,img:'pirotechnik',kind:'demon',pattern:[A(7,'Petarda pod Nogi',{art:'r_petardaPodNogi',burn:true}),A(14,'Słup Ognia',{art:'r_slupOgnia',selfDmg:4}),K('Chmura Sadzy',{art:'r_chmuraSadzy',card:'sadza',vulnP:1})]},
   // Rzeźnia Pub (elita + mini-boss)
-  weteran:{name:'Weteran Thrashu',hp:68,img:'weteran',elite:true,pattern:[A(6,'Thrashowy Riff',{times:2}),B(10,'Stary Wyga',{str:2}),A(14,'Headbang Weterana')]},
-  krolowa:{name:'Królowa Moshpitu',hp:62,img:'krolowa',elite:true,pattern:[A(8,'Smagnięcie Łańcuchem',{bleed:3}),A(5,'Królewskie Pogo',{times:3}),U('Rozkaz dla Pitu',{allyStr:2})]},
-  rzeznik:{name:'Rzeźnik z Zaplecza',hp:75,img:'rzeznik',elite:true,pattern:[A(16,'Tasak'),A(9,'Hak Rzeźnicki',{breakArmor:true,weakP:1}),B(14,'Zaplecze',{heal:6})]},
+  weteran:{name:'Weteran Thrashu',hp:68,img:'weteran',elite:true,pattern:[A(6,'Thrashowy Riff',{art:'r_thrashowyRiff',times:2}),B(10,'Stary Wyga',{art:'r_staryWyga',str:2}),A(14,'Headbang Weterana',{art:'r_headbangWeterana'})]},
+  krolowa:{name:'Królowa Moshpitu',hp:62,img:'krolowa',elite:true,pattern:[A(8,'Smagnięcie Łańcuchem',{art:'r_smagniecieLancuchem',bleed:3}),A(5,'Królewskie Pogo',{art:'r_krolewskiePogo',times:3}),U('Rozkaz dla Pitu',{art:'r_rozkazDlaPitu',allyStr:2})]},
+  rzeznik:{name:'Rzeźnik z Zaplecza',hp:75,img:'rzeznik',elite:true,pattern:[A(16,'Tasak',{art:'r_tasak'}),A(9,'Hak Rzeźnicki',{art:'r_hakRzeznicki',breakArmor:true,weakP:1}),B(14,'Zaplecze',{art:'r_zaplecze',heal:6})]},
   wladcaRzezni:{name:'Władca Rzeźni',hp:110,img:'wladcaRzezni',boss:true,big:true,energy:2,passive:'zeroBan',pattern:[A(12,'Riff Rzeźnika',{art:'r_riffRzeznika'}),A(6,'Krwawa Jatka',{art:'r_krwawaJatka',times:3,bleed:2,c:2}),B(15,'Ołtarz Pieców',{art:'r_oltarzPiecow',str:3}),K('Wrzask Rzeźni',{art:'r_wrzaskRzezni',vulnP:2,weakP:2})]},
   // AKT II · Scena Plenerowa
   pogo:{name:'Błotny Pogo-Maniak',hp:78,img:'pogo',pattern:[K('Błotna Fala',{art:'r_blotnaFala',dmg:9,card:'bloto'}),A(6,'Pogo w Błocie',{art:'r_pogoWBlocie',times:2}),B(8,'Ślizg',{art:'r_slizg',str:2})]},
-  fos:{name:'Festiwalowy Ochroniarz FOS',hp:85,img:'fos',pattern:[K('Komunikat z Megafonu',{art:'r_komunikatZMegafonu',dmg:5,weakP:2}),A(13,'Pałka'),B(10,'Barierki!',{allyBlock:10})]},
-  namiot:{name:'Weteran Pola Namiotowego',hp:80,img:'namiot',pattern:[A(12,'Rzut Krzesłem'),U('Ciepły Browar',{heal:10,str:2}),K('Ryk Wikinga',{dmg:4,vulnP:2})]},
+  fos:{name:'Festiwalowy Ochroniarz FOS',hp:85,img:'fos',pattern:[K('Komunikat z Megafonu',{art:'r_komunikatZMegafonu',dmg:5,weakP:2}),A(13,'Pałka',{art:'r_palka'}),B(10,'Barierki!',{art:'r_barierki',allyBlock:10})]},
+  namiot:{name:'Weteran Pola Namiotowego',hp:80,img:'namiot',pattern:[A(12,'Rzut Krzesłem',{art:'r_rzutKrzeslem'}),U('Ciepły Browar',{art:'r_cieplyBrowar',heal:10,str:2}),K('Ryk Wikinga',{art:'r_rykWikinga',dmg:4,vulnP:2})]},
   wladcaBlota:{name:'Władca Błota i Deszczu',hp:140,img:'wladcaBlota',kind:'kolos',boss:true,big:true,energy:2,passive:'wet',pattern:[A(15,'Błotny Cios',{art:'r_blotnyCios'}),A(5,'Ulewa',{art:'r_ulewa',times:3,c:2}),K('Bagno',{art:'r_bagno',card:'bloto',cardN:2,block:12}),K('Grzmot',{art:'r_grzmot',dmg:8,vulnP:2})]},
   // Cyber Arena
-  dj:{name:'Cyber-DJ',hp:85,img:'dj',pattern:[A(14,'Drop Basu'),K('Scratch',{dmg:6,drain:1}),U('Remix',{allyStr:2,block:6})]},
-  laser:{name:'Laserowy Ochroniarz',hp:95,img:'laser',pattern:[A(15,'Laserowa Pałka'),B(16,'Tarcza Plazmowa',{allyBlock:6}),K('Paraliż',{dmg:8,weakP:1})]},
-  raver:{name:'Neonowy Raver',hp:80,img:'raver',pattern:[A(5,'Neonowe Pogo',{times:3}),K('Glow Stick w Oko',{dmg:6,vulnP:2}),U('Energetyk',{heal:8,str:2})]},
+  dj:{name:'Cyber-DJ',hp:85,img:'dj',pattern:[A(14,'Drop Basu',{art:'r_dropBasu'}),K('Scratch',{art:'r_scratch',dmg:6,drain:1}),U('Remix',{art:'r_remix',allyStr:2,block:6})]},
+  laser:{name:'Laserowy Ochroniarz',hp:95,img:'laser',pattern:[A(15,'Laserowa Pałka',{art:'r_laserowaPalka'}),B(16,'Tarcza Plazmowa',{art:'r_tarczaPlazmowa',allyBlock:6}),K('Paraliż',{art:'r_paraliz',dmg:8,weakP:1})]},
+  raver:{name:'Neonowy Raver',hp:80,img:'raver',pattern:[A(5,'Neonowe Pogo',{art:'r_neonowePogo',times:3}),K('Glow Stick w Oko',{art:'r_glowStickWOko',dmg:6,vulnP:2}),U('Energetyk',{art:'r_energetyk',heal:8,str:2})]},
   perkusista:{name:'Mechaniczny Perkusista',hp:165,img:'perkusista',kind:'kolos',boss:true,big:true,energy:2,passive:'bpm',pattern:[A(4,'Blast Beat',{art:'r_blastBeat',times:4,c:2}),A(9,'Podwójna Stopa',{art:'r_podwojnaStopa',times:2}),B(18,'Metronom',{art:'r_metronom',str:2}),U('Overclock',{art:'r_overclock',doubleNext:true,block:10})]},
   // Złote Koloseum
-  producent:{name:'Chciwy Producent',hp:95,img:'producent',pattern:[K('Złoty Kontrakt',{dmg:6,card:'nuta'}),K('Cięcie Budżetu',{dmg:8,drain:1}),U('Łapówka',{allyBlock:10,allyStr:1})]},
-  paparazzi:{name:'Natrętny Paparazzi',hp:82,img:'paparazzi',pattern:[K('Flesz w Oczy',{weakP:2,vulnP:1}),A(6,'Seria Zdjęć',{times:2}),A(12,'Skandal na Okładce')]},
-  vip:{name:'Ochroniarz VIP',hp:110,img:'vip',pattern:[B(14,'Osłona VIP-a',{allyBlock:14}),A(16,'Cios w Garniturze'),A(10,'Wyprowadzenie',{breakArmor:true})]},
+  producent:{name:'Chciwy Producent',hp:95,img:'producent',pattern:[K('Złoty Kontrakt',{art:'r_zlotyKontrakt',dmg:6,card:'nuta'}),K('Cięcie Budżetu',{art:'r_ciecieBudzetu',dmg:8,drain:1}),U('Łapówka',{art:'r_lapowka',allyBlock:10,allyStr:1})]},
+  paparazzi:{name:'Natrętny Paparazzi',hp:82,img:'paparazzi',pattern:[K('Flesz w Oczy',{art:'r_fleszWOczy',weakP:2,vulnP:1}),A(6,'Seria Zdjęć',{art:'r_seriaZdjec',times:2}),A(12,'Skandal na Okładce',{art:'r_skandalNaOkladce'})]},
+  vip:{name:'Ochroniarz VIP',hp:110,img:'vip',pattern:[B(14,'Osłona VIP-a',{art:'r_oslonaVipa',allyBlock:14}),A(16,'Cios w Garniturze',{art:'r_ciosWGarniturze'}),A(10,'Wyprowadzenie',{art:'r_wyprowadzenie',breakArmor:true})]},
   krolPopu:{name:'Król Popu',hp:180,img:'krolPopu',boss:true,big:true,energy:2,passive:'playback',pattern:[A(18,'Przebój Lata',{art:'r_przeboj'}),B(16,'Złoty Playback',{art:'r_zlotyPlayback',heal:10}),A(6,'Taneczny Krok',{art:'r_tanecznyKrok',times:3,c:2}),K('Autotune',{art:'r_autotune',weakP:2,vulnP:2})]},
   // Piekielny Amfiteatr (elita + boss finałowy)
-  techniczny:{name:'Piekielny Techniczny',hp:105,img:'techniczny',kind:'demon',elite:true,pattern:[K('Piekielny Kabel',{dmg:10,card:'splatany',cardN:2}),A(18,'Rzut Piecem'),A(9,'Lutownica',{burn:true,bleed:2})]},
-  banshee:{name:'Banshee Dysfunkcji',hp:95,img:'banshee',kind:'shadow',elite:true,pattern:[K('Wrzask Banshee',{dmg:6,weakP:2,vulnP:2}),A(7,'Lament',{times:2,drain:1}),U('Zawodzenie',{heal:12})]},
-  ogar:{name:'Trójgłowy Ogar Moshpitu',hp:120,img:'ogar',kind:'beast',elite:true,pattern:[A(7,'Trzy Paszcze',{times:3}),A(12,'Ogień z Pysków',{bleed:3}),B(10,'Warczenie',{str:3})]},
+  techniczny:{name:'Piekielny Techniczny',hp:105,img:'techniczny',kind:'demon',elite:true,pattern:[K('Piekielny Kabel',{art:'r_piekielnyKabel',dmg:10,card:'splatany',cardN:2}),A(18,'Rzut Piecem',{art:'r_rzutPiecem'}),A(9,'Lutownica',{art:'r_lutownica',burn:true,bleed:2})]},
+  banshee:{name:'Banshee Dysfunkcji',hp:95,img:'banshee',kind:'shadow',elite:true,pattern:[K('Wrzask Banshee',{art:'r_wrzaskBanshee',dmg:6,weakP:2,vulnP:2}),A(7,'Lament',{art:'r_lament',times:2,drain:1}),U('Zawodzenie',{art:'r_zawodzenie',heal:12})]},
+  ogar:{name:'Trójgłowy Ogar Moshpitu',hp:120,img:'ogar',kind:'beast',elite:true,pattern:[A(7,'Trzy Paszcze',{times:3}),A(12,'Ogień z Pysków',{art:'r_ogienZPyskow',bleed:3}),B(10,'Warczenie',{art:'r_warczenie',str:3})]},
   wladcaCiszy:{name:'Władca Ciszy',hp:220,img:'wladcaCiszy',kind:'shadow',boss:true,big:true,final:true,energy:2,passive:'cisza',pattern:[K('Cisza Absolutna',{art:'r_ciszaAbs',drain:2,block:15}),A(22,'Akord Zagłady',{art:'r_akordZaglady',c:2}),A(8,'Szept Pustki',{art:'r_szeptPustki',times:3}),K('Pustka',{art:'r_pustka',weakP:3,vulnP:3,card:'nuta'})]}
 };
 /* Etapy: pool = zwykli wrogowie, fights = walki etapu (n wrogów z puli / elita / boss + pomocnicy) */
