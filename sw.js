@@ -1,5 +1,6 @@
 /* Metal Spire – tryb offline.
    - Strona i zasoby: najpierw sieć (zawsze najnowsza wersja), bez sieci – kopia z pamięci telefonu.
+     Strona/skrypty/dane pobierane z cache:'no-cache', żeby nie czekać 10 min na wygaśnięcie pamięci przeglądarki.
    - W tle gra pobiera do pamięci wszystkie pliki z precache.json; po aktualizacji pobiera tylko zmienione (po skrócie).
    - Fonty Google: kopia w pamięci, odświeżana w tle. */
 const CACHE = 'ms-offline-v1';
@@ -61,7 +62,10 @@ function timeout(ms) { return new Promise((_, rej) => setTimeout(() => rej(new E
 async function netFirst(req, u) {
   const c = await caches.open(CACHE), key = cacheKey(req, u), range = req.headers.get('range');
   try {
-    const r = await Promise.race([fetch(req), timeout(NET_TIMEOUT)]);
+    // strona, skrypty i dane: zawsze sprawdź na serwerze (pomija 10-minutową pamięć przeglądarki z GitHub Pages);
+    // niezmieniony plik serwer potwierdza krótką odpowiedzią 304
+    const fresh = req.mode === 'navigate' || /\.(html|js|json|css)$/.test(u.pathname) || u.pathname.endsWith('/');
+    const r = await Promise.race([fresh ? fetch(u.href, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req), timeout(NET_TIMEOUT)]);
     if (r.ok && r.status === 200 && !range) c.put(key, r.clone()).catch(() => {});
     return r;
   } catch (e) {
