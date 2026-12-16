@@ -1320,6 +1320,7 @@ const AUDIO_VOL={potCan:1,potBeer:1,potTea:0.8,potMolotow:1,potElixir:0.89,evOpe
    ===================================================================== */
 /* Efekt dźwiękowy z pliku (Web Audio): bufor dekodowany raz, bez tworzenia odtwarzacza <audio> przy każdym dźwięku.
    Uchwyt ma volume, pause()/resume() (kanał głosowy) i onend. */
+const VOICE_BOOST=1.15;
 class SfxHandle{
   constructor(am,key,vol,maxWait){ this.am=am; this.key=key; this._vol=vol; this.off=0; this.src=null; this.buf=null; this.paused=false; this.done=false; this.onend=null; this.t0=performance.now();
     this.g=am.ctx.createGain(); this.g.gain.value=vol; this.g.connect(am.fileOut);
@@ -1404,7 +1405,8 @@ class AudioManager {
       if(!this.ctx) this.init(); if(!this.ctx) return null;
       if(this.ctx.state!=='running') this.ctx.resume().catch(()=>{});
       const vox=AUDIO_FILES[name].startsWith('vox/');
-      try{ return new SfxHandle(this,name,AUDIO_VOL[name]??.85,vox?2500:500); }catch(e){ return null; }
+      const speech=vox&&!/vox\/crowd-/.test(AUDIO_FILES[name]);   // kwestie mówione (lektor, wrogowie, metalowiec) +15%; tłum bez zmian
+      try{ return new SfxHandle(this,name,(AUDIO_VOL[name]??.85)*(speech?VOICE_BOOST:1),vox?2500:500); }catch(e){ return null; }
     }
     if(this.state[name]==='fail'||!AUDIO_FILES[name]) this.synth(name);
     return null;
