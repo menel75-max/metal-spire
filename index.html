@@ -3883,7 +3883,7 @@ const Weather={
   // napisy przy ładowaniu: zmieniają się na przemian, licznik plików zostaje
   const LOAD_TXT=['Ładowanie sprzętu…','Strojenie basu na oko…','Wnoszenie pieców po schodach…','Dolewanie paliwa do busa…','Rozplątywanie kabli…','Szukanie kostki do gitary…'];
   let ltI=0,ltN='',ltT=null; const ltShow=()=>{ $('loadTxt').textContent=LOAD_TXT[ltI]+(ltN?' '+ltN:''); };
-  ltShow(); ltT=setInterval(()=>{ ltI=(ltI+1)%LOAD_TXT.length; ltShow(); },2200);
+  ltShow(); ltT=setInterval(()=>{ ltI=(ltI+1)%LOAD_TXT.length; ltShow(); },1700);
   try{ await loadAssets((n,t)=>{ bar.style.width=(n/t*100)+'%'; ltN=`${n}/${t}`; ltShow(); }); }catch(e){ console.warn('Zasoby:',e); }
   await Promise.race([audioProbe,sleep(2500)]);
   setHeroSprite(); setEnemySprite(ENEMIES[0]); setBackground(ENEMIES[0]); setupCrowd(); setHeroBeat(110);
