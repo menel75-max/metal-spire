@@ -3094,9 +3094,11 @@ function foeDef(id,st){ const d=FOES[id]; return {...d,id,svg:'shadow',bgUrl:'as
 function trasaDef(F){
   const st=TRASA[F.si]; let ids;
   if(F.boss) ids=[F.boss,...shuffle(st.pool.filter(x=>x!==F.boss)).slice(0,F.adds||0)];
-  else if(F.node==='elite'){ const e=shuffle(ACT_ELITES[st.act].filter(x=>!st.pool.includes(x)||st.fights.some(f=>f.elite)))[0]||ACT_ELITES[st.act][0]; ids=[e,...shuffle(st.pool.filter(x=>x!==e)).slice(0,1)]; }
+  else if(F.node==='elite'){ ids=shuffle([...st.pool]).slice(0,2); }   // elita w trakcie etapu = wzmocnieni wrogowie TEGO etapu (elity z pubu i amfiteatru zostają na swoich etapach)
   else ids=shuffle([...st.pool]).slice(0,F.n);
-  const defs=ids.map(id=>foeDef(id,st)); const lead=defs[0];
+  const defs=ids.map(id=>foeDef(id,st));
+  if(F.node==='elite'&&!st.fights.some(f=>f.elite)) defs.forEach((d,i)=>{ d.hp=Math.round(d.hp*(i?1.3:1.7)); if(!i) d.elite=true; });
+  const lead=defs[0];
   return {...lead,adds:defs.slice(1),mod:st.mod,stage:st,fight:F,final:!!(F.last&&st.act===2&&st.no===4),
     loc:`${st.name}${F.boss?' · BOSS':(F.elite||F.node==='elite')?' · ELITA':''}`};
 }
