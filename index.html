@@ -380,12 +380,12 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .support:active{transform:translateY(2px)}
 .sup-logo{width:38px;height:38px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(245,183,0,.55),0 2px 6px #000}
 .sup-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;line-height:1.1}
-.sup-txt b{font:700 12px/1 var(--ui);letter-spacing:.6px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sup-txt small{font:500 11px/1.2 var(--ui);color:#c9b9a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:380px){.sup-txt{display:none}.support{justify-content:space-between}}
-@media (max-height:700px){.menu-btns{gap:8px}.support{padding:3px 6px 3px 4px}.sup-logo{width:32px;height:32px}.sup-txt small{display:none}.sup-btn{padding:4px 9px 4px 5px}}
-.sup-btn{flex:none;display:flex;align-items:center;gap:3px;padding:5px 8px 5px 4px;border-radius:20px;background:linear-gradient(#ffcf4a,#e88a00);color:#2a1200;font:700 12px/1 var(--ui);letter-spacing:0;box-shadow:0 2px 0 #7a3a00}
-.sup-btn img{height:24px;width:auto;margin:-4px 0}
+.sup-txt b{font:700 clamp(10px,3.1vw,12px)/1 var(--ui);letter-spacing:.3px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sup-txt small{font:500 clamp(9.5px,2.9vw,11px)/1.2 var(--ui);color:#c9b9a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+@media (max-height:700px){.menu-btns{gap:8px}.support{padding:3px 6px 3px 4px}.sup-logo{width:32px;height:32px}.sup-btn{padding:4px 9px 4px 5px}}
+.sup-btn{flex:none;display:flex;align-items:center;gap:3px;padding:5px 8px 5px 4px;border-radius:20px;background:linear-gradient(#ffcf4a,#e88a00);color:#2a1200;font:700 clamp(10.5px,3.15vw,12px)/1 var(--ui);letter-spacing:0;box-shadow:0 2px 0 #7a3a00}
+.sup-btn img{height:clamp(20px,6vw,24px);width:auto;margin:-4px 0}
 .sup-mini{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font:500 12.5px var(--ui);color:#e8d3a8;text-decoration:none;opacity:.9}
 .sup-mini img{height:22px}.sup-mini b{color:var(--gold)}
 .menu-offline{font-family:var(--ui);font-size:11px;color:#9a8a70;text-align:center;min-height:13px;text-shadow:0 1px 2px #000}.menu-offline.ok{color:#7dff9a}
