@@ -39,7 +39,7 @@ Zasady (od właściciela projektu):
 - hero-gig-1..3: okrzyki bohatera przy GIG („YEAAAH!”, „GŁOŚNIEJ!”, „ROCK AND ROLL!”)
 
 ## 4. Własna muzyka (`assets/bgm-*.mp3`, model muzyczny ElevenLabs, instrumentalnie)
-- bgm-menu.mp3 – mroczny, wolny heavy metal intro, ~60 s, zapętlalny
+- bgm-menu.mp3 – spokojna, zapętlona ballada: czyste gitary z pogłosem, deszcz, ~70 BPM, 41 s (2026-12-16; dawny ciężki intro zastąpiony). Gra próbuje zagrać ją od razu, a przy blokadzie przeglądarki – przy pierwszym dotknięciu menu.
 - bgm-backstage.mp3 – spokojny bluesowy riff na przesterowanej gitarze, ~45 s, pętla
 - bgm-bis.mp3 – szybki thrash, ~60 s, pętla
 - jingle-victory.mp3 – krótki triumfalny riff, ~6 s

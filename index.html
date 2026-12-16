@@ -1181,7 +1181,7 @@ const AUDIO_FILES = {
   gig:'sfx-gig.mp3',        // solo gitarowe przy karcie GIG
   shield:'sfx-shield.mp3',  // dźwięk obrony
   // --- muzyka scen (pętle) i dżingle ---
-  bgmMenu:'bgm-menu.mp3',           // menu główne
+  bgmMenu:'bgm-menu.mp3',           // menu główne: spokojna, zapętlona ballada (czyste gitary, deszcz), 41 s
   bgmBackstage:'bgm-backstage.mp3', // przystanek BACKSTAGE
   bgmBis:'bgm-bis.mp3',             // tryb BIS
   jingleVictory:'jingle-victory.mp3', // koniec trasy – zwycięstwo
@@ -1433,6 +1433,15 @@ class AudioManager {
   startBGM(){ this.ensurePlayer(); this.bgmWanted=true; this.playStageBgm(this.stage||0,this.endless,this.stageAlt); }
   // menu: tylko z pliku (bez pliku – cisza, jak dawniej)
   startMenuBGM(){ this.ensurePlayer(); this.bgmWanted=true; this.stage=0; this.endless=false; this.playBgm(['bgmMenu'],true); }
+  /* Po wczytaniu gry: spróbuj od razu zagrać spokojną muzykę menu. Telefony zwykle blokują dźwięk przed pierwszym
+     dotknięciem – wtedy nic się nie psuje, a muzyka rusza przy pierwszym dotknięciu menu (pointerdown niżej). */
+  tryMenuAutoplay(){
+    if(this.bgmWanted||this.muted||this.state.bgmMenu==='fail') return;
+    this.ensurePlayer(); const el=this.player; el.src=ASSET_DIR+AUDIO_FILES.bgmMenu; el.volume=.45; el.muted=false;
+    const p=el.play(); if(!p) return;
+    p.then(()=>{ if(this.bgmWanted){ return; } this.bgmWanted=true; this.stage=0; this.endless=false; this.bgmChain=['bgmMenu']; this.bgmNoSynth=true; this.bgmKey='bgmMenu'; this.bgmEl=el; })
+     .catch(()=>{ if(!this.bgmWanted){ try{ el.pause(); }catch(e){} } });
+  }
   playStageBgm(i,endless,alt){ this.stage=i; this.endless=!!endless; this.stageAlt=alt; this.playBgm([...(endless?['bgmBis']:[]),'bgm'+(i+1),...(alt!=null&&alt!==i?['bgm'+(alt+1)]:[])]); }
   playBackstageBgm(){ this.playBgm(['bgmBackstage',...(this.bgmChain||[])],this.bgmNoSynth); }
   /* Pierwszy dostępny plik z listy; brak wszystkich → synteza (albo cisza, gdy noSynth) */
@@ -3374,7 +3383,7 @@ function applyHudIcons(){
 }
 function showMenu(){
   applyHudIcons(); renderMenuRecords(); renderMenuSave();
-  hideOverlay(); if(audio.bgmWanted) audio.startMenuBGM();
+  hideOverlay(); if(audio.bgmWanted) audio.startMenuBGM(); else audio.tryMenuAutoplay();
   const miss=Object.keys(IMAGE_FILES).filter(k=>!Assets.loaded[k]).map(k=>IMAGE_FILES[k]);
   $('menuNote').textContent=miss.length?`Brak w ./assets/: ${miss.join(', ')} – używam grafik zastępczych.`:(!Assets.canvasOK?'Plik otwarty lokalnie – używam zapasowego filtra. Na GitHub Pages zadziała w pełni.':'');
   if(Assets.menuBg) $('menuBg').style.backgroundImage=`url('${Assets.menuBg}')`;
