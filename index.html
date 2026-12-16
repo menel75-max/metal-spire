@@ -3026,8 +3026,8 @@ const FOES={
   rzeznik:{name:'Rzeźnik z Zaplecza',hp:75,img:'rzeznik',elite:true,pattern:[A(16,'Tasak'),A(9,'Hak Rzeźnicki',{breakArmor:true,weakP:1}),B(14,'Zaplecze',{heal:6})]},
   wladcaRzezni:{name:'Władca Rzeźni',hp:110,img:'wladcaRzezni',boss:true,big:true,energy:2,passive:'zeroBan',pattern:[A(12,'Riff Rzeźnika',{art:'r_riffRzeznika'}),A(6,'Krwawa Jatka',{art:'r_krwawaJatka',times:3,bleed:2,c:2}),B(15,'Ołtarz Pieców',{art:'r_oltarzPiecow',str:3}),K('Wrzask Rzeźni',{art:'r_wrzaskRzezni',vulnP:2,weakP:2})]},
   // AKT II · Scena Plenerowa
-  pogo:{name:'Błotny Pogo-Maniak',hp:78,img:'pogo',pattern:[K('Błotna Fala',{dmg:9,card:'bloto'}),A(6,'Pogo w Błocie',{times:2}),B(8,'Ślizg',{str:2})]},
-  fos:{name:'Festiwalowy Ochroniarz FOS',hp:85,img:'fos',pattern:[K('Komunikat z Megafonu',{dmg:5,weakP:2}),A(13,'Pałka'),B(10,'Barierki!',{allyBlock:10})]},
+  pogo:{name:'Błotny Pogo-Maniak',hp:78,img:'pogo',pattern:[K('Błotna Fala',{art:'r_blotnaFala',dmg:9,card:'bloto'}),A(6,'Pogo w Błocie',{art:'r_pogoWBlocie',times:2}),B(8,'Ślizg',{art:'r_slizg',str:2})]},
+  fos:{name:'Festiwalowy Ochroniarz FOS',hp:85,img:'fos',pattern:[K('Komunikat z Megafonu',{art:'r_komunikatZMegafonu',dmg:5,weakP:2}),A(13,'Pałka'),B(10,'Barierki!',{allyBlock:10})]},
   namiot:{name:'Weteran Pola Namiotowego',hp:80,img:'namiot',pattern:[A(12,'Rzut Krzesłem'),U('Ciepły Browar',{heal:10,str:2}),K('Ryk Wikinga',{dmg:4,vulnP:2})]},
   wladcaBlota:{name:'Władca Błota i Deszczu',hp:140,img:'wladcaBlota',kind:'kolos',boss:true,big:true,energy:2,passive:'wet',pattern:[A(15,'Błotny Cios',{art:'r_blotnyCios'}),A(5,'Ulewa',{art:'r_ulewa',times:3,c:2}),K('Bagno',{art:'r_bagno',card:'bloto',cardN:2,block:12}),K('Grzmot',{art:'r_grzmot',dmg:8,vulnP:2})]},
   // Cyber Arena

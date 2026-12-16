@@ -1,5 +1,5 @@
 {
-"version": "0a6c72f8d1",
+"version": "263fecb742",
 "files": {
 "assets/archetypes-2.webp": "f118e03d9e",
 "assets/archetypes-3.webp": "8c706bb6a1",
@@ -141,6 +141,7 @@
 "assets/ruchy/r_autotune.webp": "39060bb5af",
 "assets/ruchy/r_bagno.webp": "e06802f37d",
 "assets/ruchy/r_blastBeat.webp": "9cb4557a76",
+"assets/ruchy/r_blotnaFala.webp": "5dac497883",
 "assets/ruchy/r_blotnyCios.webp": "e2af25076b",
 "assets/ruchy/r_chmuraSadzy.webp": "8daeb623a3",
 "assets/ruchy/r_ciosWBramce.webp": "910042f6b6",
@@ -152,6 +153,7 @@
 "assets/ruchy/r_grzmot.webp": "5c9a84c99d",
 "assets/ruchy/r_jeszczeKolejka.webp": "0ffbcb239f",
 "assets/ruchy/r_klangKlang.webp": "217dc956b3",
+"assets/ruchy/r_komunikatZMegafonu.webp": "d25d75e88f",
 "assets/ruchy/r_kradziezSceny.webp": "39b94d78cd",
 "assets/ruchy/r_krwawaJatka.webp": "6ae7c34e8f",
 "assets/ruchy/r_lokcie.webp": "2a22eed30a",
@@ -168,6 +170,7 @@
 "assets/ruchy/r_piskWOdsluchu.webp": "5683c05542",
 "assets/ruchy/r_plataninaKabli.webp": "2bdd6213f6",
 "assets/ruchy/r_podwojnaStopa.webp": "6add604cfc",
+"assets/ruchy/r_pogoWBlocie.webp": "b9d255bbf4",
 "assets/ruchy/r_pomiarDecybeli.webp": "379c179e25",
 "assets/ruchy/r_przeboj.webp": "f58df9d424",
 "assets/ruchy/r_pustka.webp": "a4c2216eb2",
@@ -176,6 +179,7 @@
 "assets/ruchy/r_rozstrojenie.webp": "94e214560f",
 "assets/ruchy/r_rzutButelka.webp": "b0833b668c",
 "assets/ruchy/r_rzutWzmacniaczem.webp": "df38693181",
+"assets/ruchy/r_slizg.webp": "aceabf3462",
 "assets/ruchy/r_slupOgnia.webp": "9d6e6e4a92",
 "assets/ruchy/r_szalPogo.webp": "c5935dd3e9",
 "assets/ruchy/r_szczurzyPisk.webp": "781f3b775f",
@@ -389,7 +393,7 @@
 "assets/wydarzenia/lombard.webp": "9ec641c688",
 "assets/wydarzenia/menedzer.webp": "bb2676157d",
 "assets/wydarzenia/wrzask.webp": "a2f6fe5dfc",
-"index.html": "4eadfaae24",
+"index.html": "5ce8e993c0",
 "manifest.webmanifest": "823f7750b9"
 }
 }
