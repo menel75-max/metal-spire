@@ -365,7 +365,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .menu-logo{text-align:center;line-height:.82;transform:rotate(-2deg);animation:logoIn 1s cubic-bezier(.2,.9,.3,1.3) both}
 @keyframes logoIn{from{opacity:0;transform:scale(1.8) rotate(-8deg)}}
 .ml-top{font-family:var(--metal);font-size:clamp(40px,12vw,58px);color:#eee;letter-spacing:2px;background:linear-gradient(#fff,#b9bec8 45%,#5b606a 55%,#e8eaee);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 10px rgba(255,90,0,.55))}
-.ml-main{font-family:var(--metal);font-size:clamp(74px,24vw,112px);letter-spacing:6px;background:linear-gradient(#fff6b0,#ffb300 30%,#ff4a00 60%,#8a0000);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 0 #2a0000) drop-shadow(0 0 16px rgba(255,80,0,.9)) drop-shadow(0 0 34px rgba(255,30,0,.6));animation:fire 1.6s ease-in-out infinite alternate}
+.ml-main{font-family:var(--metal);font-size:clamp(74px,24vw,112px);letter-spacing:6px;background:linear-gradient(#fff6b0,#ffb300 30%,#ff4a00 60%,#8a0000);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 0 #2a0000) drop-shadow(0 0 16px rgba(255,80,0,.9)) drop-shadow(0 0 34px rgba(255,30,0,.6));animation:none alternate}
 @keyframes fire{to{filter:drop-shadow(0 4px 0 #2a0000) drop-shadow(0 0 24px rgba(255,140,0,1)) drop-shadow(0 0 46px rgba(255,30,0,.8))}}
 .ml-sub{display:inline-block;margin-top:8px;font-weight:700;font-size:clamp(12px,3.7vw,15px);letter-spacing:clamp(2px,1.1vw,5px);white-space:nowrap;color:#ffd9a0;background:rgba(0,0,0,.6);border-top:2px solid #b3101f;border-bottom:2px solid #b3101f;padding:5px 14px;transform:rotate(2deg)}
 .ml-sub span{color:var(--gold);letter-spacing:0}
@@ -754,9 +754,9 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .foe[data-kind=marionette]>.sp-wrap{transform-origin:50% 0;animation:marIdle 3.2s infinite}
 @keyframes marIdle{0%{transform:rotate(-4deg)}18%{transform:rotate(3deg) translateY(-3px)}22%{transform:rotate(3deg) translateY(-3px)}26%{transform:rotate(-1deg) translateY(2px)}50%{transform:rotate(4deg)}62%{transform:rotate(4deg) translateY(-6px)}64%{transform:rotate(1deg) translateY(1px)}100%{transform:rotate(-4deg)}}
 .foe[data-kind=shadow]>.sp-wrap{animation:shIdle 3.4s ease-in-out infinite}
-@keyframes shIdle{0%,100%{transform:translateY(0) skewX(0);opacity:.94;filter:drop-shadow(0 0 6px rgba(255,90,0,.35))}50%{transform:translateY(-10px) skewX(-2deg);opacity:.82;filter:drop-shadow(0 0 16px rgba(255,120,0,.7))}}
+@keyframes shIdle{0%,100%{transform:translateY(0) skewX(0);opacity:.94}50%{transform:translateY(-10px) skewX(-2deg);opacity:.82}}
 .foe[data-kind=demon]>.sp-wrap{transform-origin:50% 100%;animation:dmIdle 2.4s ease-in-out infinite}
-@keyframes dmIdle{0%,100%{transform:scale(1);filter:drop-shadow(0 0 6px rgba(255,80,0,.4))}50%{transform:scale(1.035,1.02);filter:drop-shadow(0 0 16px rgba(255,80,0,.75))}}
+@keyframes dmIdle{0%,100%{transform:scale(1)}50%{transform:scale(1.035,1.02)}}
 .foe[data-kind=kolos]>.sp-wrap{transform-origin:50% 100%;animation:kolIdle 1.1s steps(1,end) infinite}
 @keyframes kolIdle{0%{transform:translateY(0)}25%{transform:translateY(3px) scaleY(.985)}50%{transform:translateY(0)}75%{transform:translateY(-2px) scaleY(1.01)}}
 .foe[data-kind=beast]>.sp-wrap{transform-origin:50% 100%;animation:bsIdle 1.6s ease-in-out infinite}
@@ -948,6 +948,18 @@ html:fullscreen,html:-webkit-full-screen{background:#000}
 #scene.multi2 #hero.sprite{height:47%;bottom:16%}
 #scene.multi3 #hero.sprite{height:42%;bottom:15%}
 .foe.dead{pointer-events:none}
+body.eco .window,body.eco .flame,body.eco .clouds,body.eco #hero,body.eco .hair,body.eco .m-body,body.eco .shadow-body,body.eco .eyes,body.eco .demon-body,body.eco .wingL,body.eco .wingR,body.eco .intent,body.eco #gigBtn.ready,body.eco #endBtn.nudge,body.eco .idle0,body.eco .idle1,body.eco .idle2,body.eco .idle3,body.eco .idle4,body.eco /* ---------- KARTA INTENCJI WROGA ---------- */
+.icard,body.eco #bsBg,body.eco #menuBg,body.eco .menu-hero img,body.eco .menu-hero svg,body.eco .mbtn.main,body.eco .t-gigbar.ready,body.eco .btn.bonus-btn,body.eco .new-record,body.eco /* ================= SMACZKI ================= */
+/* Bohater: headbanging w rytm (sp-wrap),body.eco akcje nadpisują go na chwilę */
+#hero.sprite>.sp-wrap,body.eco #hero.lowhp>.sp-wrap,body.eco /* Niebezpieczeństwo: pulsująca czerwona obwódka przy niskim HP */
+#game.danger #scene::after,body.eco .crowd-l.back,body.eco .crowd-l.mid,body.eco .crowd-l.front,body.eco /* ================= ANIMACJE POTWORÓW ================= */
+/* --- spoczynek --- */
+.foe[data-kind=marionette]>.sp-wrap,body.eco .foe[data-kind=shadow]>.sp-wrap,body.eco .foe[data-kind=demon]>.sp-wrap,body.eco .foe[data-kind=kolos]>.sp-wrap,body.eco .foe[data-kind=beast]>.sp-wrap,body.eco .foe.elow,body.eco #scene.multi .foe.target .foe-plate::before,body.eco .tm-stage.cur,body.eco .tm-pin,body.eco #hype.lv3{animation:none!important}
+body.eco .wx,body.eco #weather,body.eco #menuFx,body.eco .trail{display:none!important}
+.eco-btn{position:absolute;z-index:5;top:calc(env(safe-area-inset-top) + 8px);right:110px;width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.55);border:2px solid #555;font-size:19px;display:grid;place-items:center}
+#ecoTip{position:absolute;z-index:6;top:calc(env(safe-area-inset-top) + 58px);right:10px;padding:7px 11px;border-radius:9px;background:rgba(0,0,0,.8);border:1px solid #555;color:#eee;font:600 13px/1.2 var(--ui);opacity:0;pointer-events:none}
+#ecoTip.on{animation:ecoTip 2.2s ease forwards}@keyframes ecoTip{0%,80%{opacity:1}100%{opacity:0}}
+body.eco .eco-btn{border-color:#5fd35f;background:rgba(20,60,20,.7)}
 </style>
 </head>
 <body>
@@ -1072,6 +1084,7 @@ html:fullscreen,html:-webkit-full-screen{background:#000}
   <div id="menu" class="hidden">
     <div id="menuBg"></div>
     <canvas id="menuFx"></canvas>
+    <button id="menuEco" class="eco-btn" aria-label="Oszczędzanie baterii">🔋</button>
     <button id="menuFs" class="fs-btn menu-fs" aria-label="Pełny ekran">⛶</button>
     <button id="menuMute" class="mute-btn" aria-label="Wycisz / Graj">🔊</button>
     <div class="menu-col">
@@ -2709,7 +2722,7 @@ function trailStyle(id){ const d=CARDS[id]||{}; const a=d.arch;
   if(a==='def'||a==='barr'||a==='plat'||d.type==='skill') return 'ice';
   if(a==='mosh'||a==='chains') return 'blood';
   return 'fire'; }
-function runTrail(el,style,dur){ const g=gameEl.getBoundingClientRect(),t0=performance.now(); let last=0;
+function runTrail(el,style,dur){ if(document.body.classList.contains('eco')) return; const g=gameEl.getBoundingClientRect(),t0=performance.now(); let last=0;
   (function step(t){ if(t-t0>dur||!el.isConnected) return; if(t-last>16){ last=t; const r=el.getBoundingClientRect();
       for(let k=0;k<2;k++){ const p=document.createElement('div'); p.className='trail '+style; const sz=6+Math.random()*10;
         p.style.width=p.style.height=sz+'px'; p.style.left=(r.left-g.left+r.width/2+(Math.random()-.5)*r.width*.4)+'px'; p.style.top=(r.top-g.top+r.height/2+(Math.random()-.5)*r.height*.4)+'px';
@@ -3281,7 +3294,7 @@ const menuEl=$('menu');
 const MenuFx={
   c:$('menuFx'),on:false,parts:[],last:0,
   /* deszcz w menu: warstwy CSS jak w walce; canvas tylko dla iskier, 30 kl./s, bez podwójnej rozdzielczości */
-  start(){ this.ctx=this.c.getContext('2d'); this.resize(); this.parts=[]; for(let i=0;i<28;i++) this.parts.push(this.spawn(true));
+  start(){ if(document.body.classList.contains('eco')) return; this.ctx=this.c.getContext('2d'); this.resize(); this.parts=[]; for(let i=0;i<28;i++) this.parts.push(this.spawn(true));
     if(!this.wx){ this.wx=['far','near'].map((k,i)=>{ const d=document.createElement('div'); d.className='wx menu '+k; d.style.backgroundImage=Weather.tile(i?.36:.24,i?16:28,i?14:8,i?26:16,i?29:31); d.style.animationDuration=(i?.4:.6)+'s'; this.c.after(d); return d; }); }
     this.wx.forEach(d=>d.style.animationPlayState='running');
     if(!this.on){ this.on=true; requestAnimationFrame(t=>this.loop(t)); } },
@@ -3460,6 +3473,15 @@ document.addEventListener('fullscreenchange',updateFsIcons); document.addEventLi
 $('fsBtn').addEventListener('click',toggleFullscreen); $('menuFs').addEventListener('click',toggleFullscreen);
 updateFsIcons();
 function setMuteIcons(m){ $('muteBtn').textContent=$('menuMute').textContent=m?'🔇':'🔊'; }
+/* Oszczędzanie baterii: wyłącza ozdobne zapętlone animacje, deszcz, mgłę, iskry i smugi kart (rozgrywka i efekty ataków zostają).
+   Bez wyboru gracza włącza się samo, gdy telefon ma ustawione „Ogranicz ruch”. */
+const ECO_KEY='metalSpireEco';
+function ecoOn(){ let v=null; try{ v=localStorage.getItem(ECO_KEY); }catch(e){} return v===null?matchMedia('(prefers-reduced-motion: reduce)').matches:v==='1'; }
+function applyEco(on){ document.body.classList.toggle('eco',on); $('menuEco').title=on?'Oszczędzanie baterii: WŁ.':'Oszczędzanie baterii: WYŁ.';
+  Weather.paused=on; if(on){ Weather.running=false; MenuFx.stop(); } else { Weather.setMode(Weather.mode); if(!menuEl.classList.contains('hidden')) MenuFx.start(); } }
+$('menuEco').addEventListener('click',e=>{ e.stopPropagation(); const on=!document.body.classList.contains('eco'); try{ localStorage.setItem(ECO_KEY,on?'1':'0'); }catch(x){} applyEco(on);
+  let t=$('ecoTip'); if(!t){ t=document.createElement('div'); t.id='ecoTip'; menuEl.appendChild(t); }
+  t.textContent=on?'🔋 Oszczędzanie baterii: WŁĄCZONE':'Oszczędzanie baterii: wyłączone'; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); });
 $('menuMute').addEventListener('click',e=>{ e.stopPropagation(); audio.init(); setMuteIcons(audio.toggleMute()); });
 
 function showStart(){
@@ -3864,8 +3886,9 @@ const Weather={
       this.far.style.backgroundImage=this.tile(rain?.28:.18,rain?26:12,8,16,7); this.near.style.backgroundImage=this.tile(rain?.4:.25,rain?14:7,14,24,13);
       this.far.style.animationDuration=(rain?.55:1.1)+'s'; this.near.style.animationDuration=(rain?.38:.75)+'s'; }
     this.far.style.display=this.near.style.display=wet?'':'none';
-    this.parts=[]; if(!wet){ for(let i=0;i<45;i++) this.parts.push(this.spawn(true)); if(!this.running){ this.running=true; requestAnimationFrame(this.loop); } }
-    else { this.running=false; this.ctx.clearRect(0,0,this.W,this.H); } },
+    this.parts=[]; if(!wet){ for(let i=0;i<45;i++) this.parts.push(this.spawn(true)); if(!this.running&&!this.paused){ this.running=true; requestAnimationFrame(this.loop); } }
+    else { this.running=false; this.ctx.clearRect(0,0,this.W,this.H); }
+    if(this.paused){ this.running=false; } },
   spawn(init){ const W=this.W,H=this.H; return {x:Math.random()*W,y:init?Math.random()*H:H+10,vx:Math.random()-.5,vy:-(.4+Math.random()*1.1),r:.8+Math.random()*2,ph:Math.random()*6}; },
   loop(t){
     if(!this.running) return; requestAnimationFrame(this.loop);
@@ -3883,7 +3906,7 @@ const Weather={
 (async function boot(){
   newState();
   S.enemy={def:ENEMIES[0],hp:ENEMIES[0].hp,maxHp:ENEMIES[0].hp,block:0,str:0,vuln:0,stun:0,turn:0,intent:ENEMIES[0].pattern[0]};
-  Weather.init(); Weather.setMode('rain');
+  Weather.init(); Weather.setMode('rain'); applyEco(ecoOn());
   const bar=document.querySelector('#loadBar div');
   const audioProbe=audio.probeAll();
   // napisy przy ładowaniu: zmieniają się na przemian, licznik plików zostaje
