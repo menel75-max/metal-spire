@@ -3024,7 +3024,7 @@ const FOES={
   weteran:{name:'Weteran Thrashu',hp:68,img:'weteran',elite:true,pattern:[A(6,'Thrashowy Riff',{times:2}),B(10,'Stary Wyga',{str:2}),A(14,'Headbang Weterana')]},
   krolowa:{name:'Królowa Moshpitu',hp:62,img:'krolowa',elite:true,pattern:[A(8,'Smagnięcie Łańcuchem',{bleed:3}),A(5,'Królewskie Pogo',{times:3}),U('Rozkaz dla Pitu',{allyStr:2})]},
   rzeznik:{name:'Rzeźnik z Zaplecza',hp:75,img:'rzeznik',elite:true,pattern:[A(16,'Tasak'),A(9,'Hak Rzeźnicki',{breakArmor:true,weakP:1}),B(14,'Zaplecze',{heal:6})]},
-  wladcaRzezni:{name:'Władca Rzeźni',hp:110,img:'wladcaRzezni',boss:true,big:true,energy:2,passive:'zeroBan',pattern:[A(12,'Riff Rzeźnika'),A(6,'Krwawa Jatka',{times:3,bleed:2,c:2}),B(15,'Ołtarz Pieców',{str:3}),K('Wrzask Rzeźni',{vulnP:2,weakP:2})]},
+  wladcaRzezni:{name:'Władca Rzeźni',hp:110,img:'wladcaRzezni',boss:true,big:true,energy:2,passive:'zeroBan',pattern:[A(12,'Riff Rzeźnika',{art:'r_riffRzeznika'}),A(6,'Krwawa Jatka',{art:'r_krwawaJatka',times:3,bleed:2,c:2}),B(15,'Ołtarz Pieców',{art:'r_oltarzPiecow',str:3}),K('Wrzask Rzeźni',{art:'r_wrzaskRzezni',vulnP:2,weakP:2})]},
   // AKT II · Scena Plenerowa
   pogo:{name:'Błotny Pogo-Maniak',hp:78,img:'pogo',pattern:[K('Błotna Fala',{dmg:9,card:'bloto'}),A(6,'Pogo w Błocie',{times:2}),B(8,'Ślizg',{str:2})]},
   fos:{name:'Festiwalowy Ochroniarz FOS',hp:85,img:'fos',pattern:[K('Komunikat z Megafonu',{dmg:5,weakP:2}),A(13,'Pałka'),B(10,'Barierki!',{allyBlock:10})]},

@@ -1,5 +1,5 @@
 {
-"version": "92dcaefc54",
+"version": "0a6c72f8d1",
 "files": {
 "assets/archetypes-2.webp": "f118e03d9e",
 "assets/archetypes-3.webp": "8c706bb6a1",
@@ -153,6 +153,7 @@
 "assets/ruchy/r_jeszczeKolejka.webp": "0ffbcb239f",
 "assets/ruchy/r_klangKlang.webp": "217dc956b3",
 "assets/ruchy/r_kradziezSceny.webp": "39b94d78cd",
+"assets/ruchy/r_krwawaJatka.webp": "6ae7c34e8f",
 "assets/ruchy/r_lokcie.webp": "2a22eed30a",
 "assets/ruchy/r_machniecieMiotla.webp": "5b40f1934b",
 "assets/ruchy/r_metronom.webp": "a2b0b4cf2b",
@@ -160,6 +161,7 @@
 "assets/ruchy/r_nieWchodzisz.webp": "2223d2a59b",
 "assets/ruchy/r_notatki.webp": "6d8a367c08",
 "assets/ruchy/r_ochronaLokalu.webp": "e349a89599",
+"assets/ruchy/r_oltarzPiecow.webp": "633e12634f",
 "assets/ruchy/r_overclock.webp": "adf625e096",
 "assets/ruchy/r_petardaPodNogi.webp": "3976bdd8a1",
 "assets/ruchy/r_pijackiePogo.webp": "ce9a973a88",
@@ -170,6 +172,7 @@
 "assets/ruchy/r_przeboj.webp": "f58df9d424",
 "assets/ruchy/r_pustka.webp": "a4c2216eb2",
 "assets/ruchy/r_rachunekZaPrad.webp": "3ebe900f40",
+"assets/ruchy/r_riffRzeznika.webp": "c1dd561bcc",
 "assets/ruchy/r_rozstrojenie.webp": "94e214560f",
 "assets/ruchy/r_rzutButelka.webp": "b0833b668c",
 "assets/ruchy/r_rzutWzmacniaczem.webp": "df38693181",
@@ -185,6 +188,7 @@
 "assets/ruchy/r_walenieWSciane.webp": "d7a4823d46",
 "assets/ruchy/r_wallOfDeath.webp": "41dc6f659b",
 "assets/ruchy/r_wrzaskDoMikrofonu.webp": "bf68c6ff76",
+"assets/ruchy/r_wrzaskRzezni.webp": "6d2cf0e15e",
 "assets/ruchy/r_wyproszenie.webp": "8f185024a2",
 "assets/ruchy/r_wyrzucenieZKlubu.webp": "ea1a939b32",
 "assets/ruchy/r_zjadliwyKomentarz.webp": "7b431e0b80",
@@ -385,7 +389,7 @@
 "assets/wydarzenia/lombard.webp": "9ec641c688",
 "assets/wydarzenia/menedzer.webp": "bb2676157d",
 "assets/wydarzenia/wrzask.webp": "a2f6fe5dfc",
-"index.html": "b23d9d7b5c",
+"index.html": "4eadfaae24",
 "manifest.webmanifest": "823f7750b9"
 }
 }
