@@ -364,7 +364,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .ml-top{font-family:var(--metal);font-size:clamp(40px,12vw,58px);color:#eee;letter-spacing:2px;background:linear-gradient(#fff,#b9bec8 45%,#5b606a 55%,#e8eaee);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 10px rgba(255,90,0,.55))}
 .ml-main{font-family:var(--metal);font-size:clamp(74px,24vw,112px);letter-spacing:6px;background:linear-gradient(#fff6b0,#ffb300 30%,#ff4a00 60%,#8a0000);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 0 #2a0000) drop-shadow(0 0 16px rgba(255,80,0,.9)) drop-shadow(0 0 34px rgba(255,30,0,.6));animation:fire 1.6s ease-in-out infinite alternate}
 @keyframes fire{to{filter:drop-shadow(0 4px 0 #2a0000) drop-shadow(0 0 24px rgba(255,140,0,1)) drop-shadow(0 0 46px rgba(255,30,0,.8))}}
-.ml-sub{display:inline-block;margin-top:8px;font-weight:700;font-size:15px;letter-spacing:6px;color:#ffd9a0;background:rgba(0,0,0,.6);border-top:2px solid #b3101f;border-bottom:2px solid #b3101f;padding:5px 14px;transform:rotate(2deg)}
+.ml-sub{display:inline-block;margin-top:8px;font-weight:700;font-size:clamp(12px,3.7vw,15px);letter-spacing:clamp(2px,1.1vw,5px);white-space:nowrap;color:#ffd9a0;background:rgba(0,0,0,.6);border-top:2px solid #b3101f;border-bottom:2px solid #b3101f;padding:5px 14px;transform:rotate(2deg)}
 .ml-sub span{color:var(--gold);letter-spacing:0}
 .menu-hero{flex:1;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center;margin:6px 0 10px;position:relative}
 .menu-hero::before{content:'';position:absolute;bottom:2%;left:50%;width:70%;height:12%;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(255,80,0,.35),transparent 70%);filter:blur(4px)}
@@ -378,14 +378,13 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .mbtn.hidden,.menu-save.hidden{display:none}
 .support{display:flex;align-items:center;gap:9px;width:min(92%,360px);padding:6px 7px 6px 6px;border-radius:14px;background:rgba(12,6,8,.78);border:1px solid rgba(245,183,0,.32);box-shadow:0 3px 10px rgba(0,0,0,.5);text-decoration:none;color:#ddd}
 .support:active{transform:translateY(2px)}
-.sup-logo{width:42px;height:42px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(245,183,0,.55),0 2px 6px #000}
+.sup-logo{width:38px;height:38px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(245,183,0,.55),0 2px 6px #000}
 .sup-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;line-height:1.1}
 .sup-txt b{font:700 12px/1 var(--ui);letter-spacing:.6px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sup-txt small{font:500 11px/1.2 var(--ui);color:#c9b9a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:380px){.sup-txt b{font-size:11px;letter-spacing:0}}
-@media (max-width:340px){.sup-txt{display:none}.support{justify-content:space-between}}
+@media (max-width:380px){.sup-txt{display:none}.support{justify-content:space-between}}
 @media (max-height:700px){.menu-btns{gap:8px}.support{padding:3px 6px 3px 4px}.sup-logo{width:32px;height:32px}.sup-txt small{display:none}.sup-btn{padding:4px 9px 4px 5px}}
-.sup-btn{flex:none;display:flex;align-items:center;gap:4px;padding:5px 9px 5px 5px;border-radius:20px;background:linear-gradient(#ffcf4a,#e88a00);color:#2a1200;font:700 12.5px/1 var(--ui);letter-spacing:.5px;box-shadow:0 2px 0 #7a3a00}
+.sup-btn{flex:none;display:flex;align-items:center;gap:3px;padding:5px 8px 5px 4px;border-radius:20px;background:linear-gradient(#ffcf4a,#e88a00);color:#2a1200;font:700 12px/1 var(--ui);letter-spacing:0;box-shadow:0 2px 0 #7a3a00}
 .sup-btn img{height:24px;width:auto;margin:-4px 0}
 .sup-mini{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font:500 12.5px var(--ui);color:#e8d3a8;text-decoration:none;opacity:.9}
 .sup-mini img{height:22px}.sup-mini b{color:var(--gold)}
@@ -1074,9 +1073,9 @@ html:fullscreen,html:-webkit-full-screen{background:#000}
     <button id="menuMute" class="mute-btn" aria-label="Wycisz / Graj">🔊</button>
     <div class="menu-col">
       <div class="menu-logo">
-        <div class="ml-top">HEAVY METAL</div>
-        <div class="ml-main">DECK</div>
-        <div class="ml-sub"><span>⚡</span> WORLD TOUR <span>⚡</span></div>
+        <div class="ml-top">TALIA Z PIEKŁA</div>
+        <div class="ml-main">RODEM</div>
+        <div class="ml-sub"><span>⚡</span> NA CAŁY REGULATOR <span>⚡</span></div>
       </div>
       <div class="menu-hero" id="menuHero"></div>
       <div class="menu-btns">
@@ -1094,10 +1093,10 @@ html:fullscreen,html:-webkit-full-screen{background:#000}
           </div>
           <button class="rec-reset" id="recReset">Resetuj statystyki</button>
         </div>
-        <a class="support" id="menuSupport" href="https://buycoffee.to/menel-records" target="_blank" rel="noopener" aria-label="Wesprzyj autora na buycoffee.to – postaw kawę dla Menel Records">
+        <a class="support" id="menuSupport" href="https://buycoffee.to/menel-records" target="_blank" rel="noopener" aria-label="Wesprzyj autora na buycoffee.to – postaw browara dla Menel Records">
           <img class="sup-logo" src="assets/gfx/menel-records.webp" alt="Menel Records">
           <span class="sup-txt"><b>MENEL RECORDS</b><small>Wesprzyj autora gry</small></span>
-          <span class="sup-btn"><img src="assets/gfx/kawa.webp" alt="">Postaw kawę</span>
+          <span class="sup-btn"><img src="assets/gfx/kawa.webp" alt="">Postaw browara</span>
         </a>
         <div class="menu-note" id="menuNote"></div>
         <div class="menu-offline" id="menuOffline"></div>
@@ -1135,7 +1134,7 @@ html:fullscreen,html:-webkit-full-screen{background:#000}
       </div>
     </div>
   </div>
-  <div id="overlay" class="show boot"><div class="ov-box"><h1 class="logo">METAL<br><span>SPIRE</span></h1><p class="sub" id="loadTxt">Strojenie gitar…</p><div id="loadBar"><div></div></div></div></div>
+  <div id="overlay" class="show boot"><div class="ov-box"><h1 class="logo">METAL<br><span>SPIRE</span></h1><p class="sub" id="loadTxt">Ładowanie sprzętu…</p><div id="loadBar"><div></div></div></div></div>
 </div>
 
 <script>
@@ -3509,7 +3508,7 @@ function showVictory(again){
       ${S.mode==='trasa'&&!S.bonusDone?`<button class="btn big bonus-btn" data-act="bonus">🎁 ??? UKRYTY ETAP</button>`:''}
       <button class="btn big" data-act="bis">BIS! 🤘 GRAJ DALEJ</button>
       <div class="end-row"><button class="btn ghost" data-act="restart">NOWA TRASA</button><button class="btn ghost" data-act="menu">MENU GŁÓWNE</button></div>
-      <a class="sup-mini" href="https://buycoffee.to/menel-records" target="_blank" rel="noopener"><img src="assets/gfx/kawa.webp" alt="">Podobała się trasa? <b>Postaw kawę autorowi</b></a>
+      <a class="sup-mini" href="https://buycoffee.to/menel-records" target="_blank" rel="noopener"><img src="assets/gfx/kawa.webp" alt="">Podobała się trasa? <b>Postaw browara autorowi</b></a>
     </div></div>`,'victory endscreen');
   if(Assets.victory) overlayEl.style.backgroundImage=`url('${Assets.victory}')`;
 }
@@ -3879,11 +3878,15 @@ const Weather={
   Weather.init(); Weather.setMode('rain');
   const bar=document.querySelector('#loadBar div');
   const audioProbe=audio.probeAll();
-  try{ await loadAssets((n,t)=>{ bar.style.width=(n/t*100)+'%'; $('loadTxt').textContent=`Ładowanie sprzętu… ${n}/${t}`; }); }catch(e){ console.warn('Zasoby:',e); }
+  // napisy przy ładowaniu: zmieniają się na przemian, licznik plików zostaje
+  const LOAD_TXT=['Ładowanie sprzętu…','Strojenie basu na oko…','Wnoszenie pieców po schodach…','Dolewanie paliwa do busa…','Rozplątywanie kabli…','Szukanie kostki do gitary…'];
+  let ltI=0,ltN='',ltT=null; const ltShow=()=>{ $('loadTxt').textContent=LOAD_TXT[ltI]+(ltN?' '+ltN:''); };
+  ltShow(); ltT=setInterval(()=>{ ltI=(ltI+1)%LOAD_TXT.length; ltShow(); },1400);
+  try{ await loadAssets((n,t)=>{ bar.style.width=(n/t*100)+'%'; ltN=`${n}/${t}`; ltShow(); }); }catch(e){ console.warn('Zasoby:',e); }
   await Promise.race([audioProbe,sleep(2500)]);
   setHeroSprite(); setEnemySprite(ENEMIES[0]); setBackground(ENEMIES[0]); setupCrowd(); setHeroBeat(110);
   $('enemyName').textContent=ENEMIES[0].name+' 💀';
-  renderStatus(); showMenu();
+  clearInterval(ltT); renderStatus(); showMenu();
 })();
 
 /* ================= TRYB OFFLINE (service worker) ================= */
