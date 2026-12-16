@@ -3826,7 +3826,12 @@ const Weather={
   c:$('weather'),mode:'rain',parts:[],
   init(){ this.ctx=this.c.getContext('2d'); this.resize(); this.loop=this.loop.bind(this); requestAnimationFrame(this.loop); this.scheduleBolt(); },
   resize(){ const dpr=Math.min(2,window.devicePixelRatio||1); this.W=sceneEl.clientWidth; this.H=sceneEl.clientHeight; this.c.width=this.W*dpr; this.c.height=this.H*dpr; this.ctx.setTransform(dpr,0,0,dpr,0,0); },
-  setMode(m){ this.mode=m; this.parts=[]; const n=m==='rain'?120:m==='mist'?60:45; for(let i=0;i<n;i++) this.parts.push(this.spawn(true)); },
+  /* Krople deszczu/mgły jako gotowy obrazek (drawImage), a nie jedna długa ścieżka stroke(): na niektórych telefonach
+     karta graficzna rzadko „wypełniała” taką ścieżkę i nad postacią pojawiał się jasny klin w kształcie kropli. */
+  makeSprite(){ const L=24,dpr=2,w=Math.ceil(L*.22)+3,h=L+3,cv=document.createElement('canvas'); cv.width=w*dpr; cv.height=h*dpr;
+    const g=cv.getContext('2d'); g.scale(dpr,dpr); g.lineCap='round'; g.lineWidth=1; g.strokeStyle=this.mode==='rain'?'rgba(175,195,225,.38)':'rgba(170,190,200,.25)';
+    g.beginPath(); g.moveTo(1.5,L+1.5); g.lineTo(1.5+L*.22,1.5); g.stroke(); this.sprite=cv; this.sL=L; this.sw=w; this.sh=h; },
+  setMode(m){ this.mode=m; this.parts=[]; if(m!=='embers') this.makeSprite(); const n=m==='rain'?120:m==='mist'?60:45; for(let i=0;i<n;i++) this.parts.push(this.spawn(true)); },
   spawn(init){ const W=this.W,H=this.H;
     if(this.mode==='embers') return {x:Math.random()*W,y:init?Math.random()*H:H+10,vx:Math.random()-.5,vy:-(.4+Math.random()*1.1),r:.8+Math.random()*2,ph:Math.random()*6};
     return {x:Math.random()*W*1.3,y:init?Math.random()*H:-20,len:9+Math.random()*14,v:this.mode==='rain'?9+Math.random()*6:6+Math.random()*4}; },
@@ -3838,9 +3843,9 @@ const Weather={
         c.fillStyle=`rgba(255,${120+Math.random()*80|0},20,${.5+Math.sin(p.ph)*.3})`; c.beginPath(); c.arc(p.x,p.y,p.r,0,7); c.fill(); });
       c.globalCompositeOperation='source-over';
     } else {
-      c.strokeStyle=this.mode==='rain'?'rgba(175,195,225,.38)':'rgba(170,190,200,.25)'; c.lineWidth=1; c.beginPath();
-      this.parts.forEach((p,i)=>{ p.y+=p.v; p.x-=p.v*.22; if(p.y>H){ this.parts[i]=this.spawn(false); return; } c.moveTo(p.x,p.y); c.lineTo(p.x+p.len*.22,p.y-p.len); });
-      c.stroke();
+      const sp=this.sprite; if(!sp) this.makeSprite();
+      this.parts.forEach((p,i)=>{ p.y+=p.v; p.x-=p.v*.22; if(p.y>H){ this.parts[i]=this.spawn(false); return; }
+        const k=p.len/this.sL; c.drawImage(this.sprite,p.x-1.5*k,p.y-p.len-1.5*k,this.sw*k,this.sh*k); });
     }
     requestAnimationFrame(this.loop);
   },
