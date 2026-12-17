@@ -3108,6 +3108,19 @@ function stageChoices(si){ const st=TRASA[si]; return [{type:'rest'},{type:'shop
 const ACT_ROMAN=['','I','II'];
 const isTrasa=()=>S&&S.mode==='trasa';
 const tourLen=()=>isTrasa()?TRASA_FIGHTS.length:TOUR_LEN;
+const BALANS={
+  'Wkurzony Sąsiad':{atk:{'Machnięcie Miotłą':7,'Walenie w Ścianę':4}},
+  'Fałszujący Basista':{atk:{'Fałszywy Riff':8,'Klang Klang':5}},
+  'Marudny Akustyk':{atk:{'Pisk w Odsłuchu':9}},
+  'Pijany Bywalec':{atk:{'Rzut Butelką':10}},
+  'Zmutowany Szczur Piwniczny':{atk:{'Ugryzienie':9,'Gryzienie Kabli':5}},
+  'Fałszujący Support':{atk:{'Wrzask do Mikrofonu':11}},
+  'Władca Rzeźni':{hp:126},
+  'Władca Błota i Deszczu':{hp:156},
+  'Mechaniczny Perkusista':{hp:188},
+  'Król Popu':{hp:211},
+  'Władca Ciszy':{hp:263},
+};
 function foeDef(id,st){ const d=FOES[id]; return {...d,id,svg:'shadow',bgUrl:'assets/bg-'+st.bg+'.webp',bg:st.tint,weather:st.weather,bgm:st.bgm,mus:st.mus,ann:st.ann,energy:d.energy||1}; }
 function trasaDef(F){
   const st=TRASA[F.si]; let ids;
@@ -3117,6 +3130,9 @@ function trasaDef(F){
   const defs=ids.map(id=>foeDef(id,st));
   /* Stopniowanie trudności: Garaż bez zmian, każdy kolejny etap o stopień trudniejszy (więcej HP i mocniejsze ataki) */
   const STEP=F.si; if(STEP) defs.forEach(d=>{ d.hp=Math.round(d.hp*(1+.08*STEP)); d.bisStr=Math.round(STEP*.6); });
+  /* Ręczny balans z arkusza „Metal Spire – balans wrogów”: ostateczne HP i obrażenia za trafienie (już ze stopniowaniem etapu) */
+  defs.forEach(d=>{ const b=BALANS[d.name]; if(!b) return; if(b.hp) d.hp=b.hp;
+    if(b.atk) d.pattern=d.pattern.map(m=>b.atk[m.name]!=null?{...m,dmg:b.atk[m.name]-(d.bisStr||0)}:m); });
   if(F.node==='elite'&&!st.fights.some(f=>f.elite)) defs.forEach((d,i)=>{ d.hp=Math.round(d.hp*(i?1.3:1.7)); if(!i) d.elite=true; });
   const lead=defs[0];
   return {...lead,adds:defs.slice(1),mod:st.mod,stage:st,fight:F,final:!!(F.last&&st.act===2&&st.no===4),
