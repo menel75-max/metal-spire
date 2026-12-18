@@ -1,94 +1,127 @@
-/* Metal Spire – tryb offline.
-   - Strona i zasoby: najpierw sieć (zawsze najnowsza wersja), bez sieci – kopia z pamięci telefonu.
-     Strona/skrypty/dane pobierane z cache:'no-cache', żeby nie czekać 10 min na wygaśnięcie pamięci przeglądarki.
-   - W tle gra pobiera do pamięci wszystkie pliki z precache.json; po aktualizacji pobiera tylko zmienione (po skrócie).
-   - Fonty Google: kopia w pamięci, odświeżana w tle. */
-const CACHE = 'ms-offline-v1';
-const FONTS = 'ms-fonts-v1';
-const SCOPE = self.registration.scope;
-const STATE_KEY = new URL('__precache_state', SCOPE).href;
-const NET_TIMEOUT = 4000;
-
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (![CACHE, FONTS].includes(k)) await caches.delete(k);
-  await self.clients.claim();
-})()));
-
-/* ---------- pobieranie wszystkiego do pamięci ---------- */
-let syncing = null;
-self.addEventListener('message', e => { if (e.data === 'sync') e.waitUntil(sync()); });
-function sync() { return syncing || (syncing = doSync().finally(() => { syncing = null; })); }
-async function tell(msg) { for (const c of await self.clients.matchAll()) c.postMessage(msg); }
-async function doSync() {
-  const c = await caches.open(CACHE);
-  let list;
-  try { list = await (await fetch(new URL('precache.json', SCOPE), { cache: 'no-store' })).json(); } catch (e) { return; }
-  let old = {};
-  try { const r = await c.match(STATE_KEY); if (r) old = await r.json(); } catch (e) {}
-  const files = list.files, total = Object.keys(files).length, now = {};
-  for (const [p, h] of Object.entries(files)) if (old[p] === h && await c.match(new URL(p, SCOPE).href)) now[p] = h;
-  const todo = Object.keys(files).filter(p => !(p in now));
-  let done = total - todo.length, k = 0;
-  await tell({ type: 'offline', done, total });
-  for (const p of todo) {
-    try {
-      const r = await fetch(new URL(p, SCOPE), { cache: 'reload' });
-      if (r.ok && r.status === 200) { await c.put(new URL(p, SCOPE).href, r); now[p] = files[p]; done++; }
-    } catch (e) { /* brak sieci – dokończy przy następnym uruchomieniu */ }
-    if (++k % 10 === 0) { await c.put(STATE_KEY, new Response(JSON.stringify(now))); await tell({ type: 'offline', done, total }); }
-  }
-  for (const p of Object.keys(old)) if (!(p in files)) await c.delete(new URL(p, SCOPE).href);
-  await c.put(STATE_KEY, new Response(JSON.stringify(now)));
-  await tell({ type: 'offline', done, total });
+// Metal Spire. Publish a new offline manifest only after every file is ready.
+const SCOPE=self.registration.scope, CACHE='ms-offline-v2', FONTS='ms-fonts-v1';
+const url=p=>new URL(p,SCOPE).href;
+const STATE=url('__precache_state');
+const key=(p,h)=>url(p)+'?ms='+h;
+self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+let syncing,active;
+async function current(c){
+  if(!active) active=(await (await c.match(STATE))?.json())||{};
+  return active;
 }
-
-/* ---------- obsługa żądań ---------- */
-self.addEventListener('fetch', e => {
-  const req = e.request;
-  if (req.method !== 'GET') return;
-  const u = new URL(req.url);
-  if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') return e.respondWith(fontFirst(req));
-  if (u.origin !== location.origin || !req.url.startsWith(SCOPE)) return;
-  e.respondWith(netFirst(req, u));
-});
-
-function cacheKey(req, u) {
-  if (req.mode === 'navigate' || u.href === SCOPE || u.pathname.endsWith('/')) return new URL('index.html', SCOPE).href;
-  return u.origin + u.pathname;
-}
-function timeout(ms) { return new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms)); }
-
-async function netFirst(req, u) {
-  const c = await caches.open(CACHE), key = cacheKey(req, u), range = req.headers.get('range');
-  try {
-    // strona, skrypty i dane: zawsze sprawdź na serwerze (pomija 10-minutową pamięć przeglądarki z GitHub Pages);
-    // niezmieniony plik serwer potwierdza krótką odpowiedzią 304
-    const fresh = req.mode === 'navigate' || /\.(html|js|json|css)$/.test(u.pathname) || u.pathname.endsWith('/');
-    const r = await Promise.race([fresh ? fetch(u.href, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req), timeout(NET_TIMEOUT)]);
-    if (r.ok && r.status === 200 && !range) c.put(key, r.clone()).catch(() => {});
+async function request(req,ms,options={}){
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),ms);
+  try{
+    const r=await fetch(req,{...options,signal:ctrl.signal});
+    if(!r.ok) throw Error('HTTP '+r.status);
     return r;
-  } catch (e) {
-    const hit = await c.match(key);
-    if (!hit) return Response.error();
-    return range ? slice(hit, range) : hit;
+  }finally{clearTimeout(timer);}
+}
+async function tell(data){
+  for(const client of await self.clients.matchAll({includeUncontrolled:true}))
+    client.postMessage({type:'offline',...data});
+}
+self.addEventListener('message',e=>{
+  if(e.data!=='sync') return;
+  if(!syncing) syncing=sync().catch(()=>tell({failed:true})).finally(()=>{syncing=null;});
+  e.waitUntil(syncing);
+});
+async function sync(){
+  const c=await caches.open(CACHE),old=await current(c);
+  let files;
+  try{
+    const list=await (await request(url('precache.json'),12000,{cache:'no-store'})).json();
+    files=list.files;
+    if(!files?.['index.html']||!files['manifest.webmanifest']) throw Error('manifest');
+  }catch{
+    if(!old['index.html']) throw Error('no local manifest');
+    files=old;
+  }
+  const entries=Object.entries(files),total=entries.length;
+  const stored=new Set((await c.keys()).map(x=>x.url));
+  const keep=new Set([STATE]);
+  let done=0,next=0;
+  const queue=[];
+  for(const [p,h] of entries){
+    if(!/^[a-f0-9]{10}$/.test(h)||!url(p).startsWith(SCOPE)) throw Error('invalid entry');
+    const k=key(p,h); keep.add(k);
+    if(stored.has(k)) done++; else queue.push([p,h,k]);
+  }
+  await tell({done,total});
+  const legacy=await caches.has('ms-offline-v1')?await caches.open('ms-offline-v1'):null;
+  async function verified(r,h){
+    if(!r||r.status!==200) return false;
+    const hash=new Uint8Array(await crypto.subtle.digest('SHA-1',await r.clone().arrayBuffer()));
+    return Array.from(hash.slice(0,5),b=>b.toString(16).padStart(2,'0')).join('')===h;
+  }
+  async function worker(){
+    while(next<queue.length){
+      const [p,h,k]=queue[next++];
+      for(let attempt=0;attempt<3;attempt++){
+        try{
+          let r=attempt===0&&legacy?await legacy.match(url(p)):null;
+          if(!await verified(r,h)){
+            r=await request(url(p),20000,{cache:'reload'});
+            if(!await verified(r,h)) throw Error('version');
+          }
+          await c.put(k,r); done++; break;
+        }catch(err){
+          if(err.name==='QuotaExceededError') throw err;
+          if(attempt<2) await new Promise(resolve=>setTimeout(resolve,300*(attempt+1)));
+        }
+      }
+      if(done%10===0&&done<total) await tell({done,total});
+    }
+  }
+  if(queue.length&&self.navigator.onLine===false) return tell({failed:true,done,total});
+  const result=await Promise.allSettled(Array.from({length:Math.min(4,queue.length)},worker));
+  if(done!==total||result.some(r=>r.status==='rejected')) return tell({failed:true,done,total});
+  if(JSON.stringify(files)!==JSON.stringify(old)) await c.put(STATE,new Response(JSON.stringify(files)));
+  active=files;
+  await tell({done,total});
+  for(const k of stored) if(!keep.has(k)) await c.delete(k);
+  await caches.delete('ms-offline-v1');
+}
+self.addEventListener('fetch',e=>{
+  const req=e.request,u=new URL(req.url);
+  if(req.method!=='GET') return;
+  if(['fonts.googleapis.com','fonts.gstatic.com'].includes(u.hostname)) return e.respondWith(fontFirst(req));
+  if(req.url.startsWith(SCOPE)) e.respondWith(serve(req,u));
+});
+async function serve(req,u){
+  const path=u.origin+u.pathname;
+  const p=path===SCOPE?'index.html':path.slice(SCOPE.length);
+  const range=req.headers.get('range');
+  try{
+    const c=await caches.open(CACHE),files=await current(c);
+    // Keep HTML and media on the same completed revision until the next refresh.
+    if(files[p]){
+      const hit=await c.match(key(p,files[p]));
+      if(hit) return range?slice(hit,range):hit;
+    }
+  }catch{ /* Storage disabled: the online game still works. */ }
+  try{ return await request(req,15000); }
+  catch{
+    if(await caches.has('ms-offline-v1')){
+      const hit=await (await caches.open('ms-offline-v1')).match(url(p));
+      if(hit) return range?slice(hit,range):hit;
+    }
+    return Response.error();
   }
 }
-
-/* odtwarzacze dźwięku (zwłaszcza na iPhonie) proszą o fragment pliku – wycinamy go z pełnej kopii */
-async function slice(resp, range) {
-  const buf = await resp.arrayBuffer(), size = buf.byteLength;
-  const m = /bytes=(\d*)-(\d*)/.exec(range) || [];
-  let start = m[1] ? +m[1] : 0, end = m[2] ? +m[2] : size - 1;
-  if (!m[1] && m[2]) { start = Math.max(0, size - +m[2]); end = size - 1; }
-  end = Math.min(end, size - 1);
-  return new Response(buf.slice(start, end + 1), {
-    status: 206,
-    headers: { 'Content-Type': resp.headers.get('Content-Type') || 'application/octet-stream',
-      'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' }
-  });
+async function slice(resp,range){
+  const buf=await resp.arrayBuffer(),size=buf.byteLength;
+  const m=/^bytes=(\d*)-(\d*)$/i.exec(range.trim());
+  const invalid=()=>new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}});
+  if(!m||(!m[1]&&!m[2])) return invalid();
+  const start=m[1]?Number(m[1]):Math.max(0,size-Number(m[2]));
+  const end=m[1]&&m[2]?Math.min(Number(m[2]),size-1):size-1;
+  if(!Number.isSafeInteger(start)||start>end||start>=size) return invalid();
+  return new Response(buf.slice(start,end+1),{status:206,headers:{
+    'Content-Type':resp.headers.get('Content-Type')||'application/octet-stream',
+    'Content-Range':'bytes '+start+'-'+end+'/'+size,'Content-Length':String(end-start+1),'Accept-Ranges':'bytes'}});
 }
-
 async function fontFirst(req) {
   const c = await caches.open(FONTS), hit = await c.match(req);
   const net = fetch(req).then(r => { if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; }).catch(() => null);

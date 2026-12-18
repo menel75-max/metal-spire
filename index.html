@@ -1115,7 +1115,7 @@ body.eco .eco-btn{border-color:#5fd35f;background:rgba(20,60,20,.7)}
           <span class="sup-btn"><img src="assets/gfx/kawa.webp" alt="">Postaw browara</span>
         </a>
         <div class="menu-note" id="menuNote"></div>
-        <div class="menu-offline" id="menuOffline"></div>
+        <div class="menu-offline" id="menuOffline" role="status"></div><button hidden id="offlineRetry" type="button">Ponów pobieranie</button>
       </div>
     </div>
     <div id="rules" class="hidden">
@@ -3169,7 +3169,7 @@ function stageDef(i){
 function stageLabel(i){ if(isTrasa()){ if(S.bonus) return `UKRYTY ETAP · ${(S.bonusIdx||0)+1}/${ENEMIES.length}`; if(S.endless) return `BIS · ${S.bisLvl||1}`; const st=TRASA[S.si]; return `AKT ${ACT_ROMAN[st.act]} · ETAP ${st.no}/4`; }
   return i<TOUR_LEN?`ETAP ${i+1}/${TOUR_LEN}`:`BIS · ETAP ${i+1}`; }
 async function startWave(i){
-  S.wave=i; const def=stageDef(i); statStage(i+1); const ei=def.mus??def.bgm??ENEMIES.findIndex(e=>e.name===def.name); audio.playStageBgm(ei,!!def.endless,def.bgm);
+  S.wave=i; const def=stageDef(i); if(isTrasa()&&!S.bonus&&!S.endless) statStage(S.si+1); const ei=def.mus??def.bgm??ENEMIES.findIndex(e=>e.name===def.name); audio.playStageBgm(ei,!!def.endless,def.bgm);
   const intro=Math.max(0,(audio.introUntil||0)-performance.now()); // po START z menu: najpierw wybrzmiewa wejście
   const firstOfStage=!def.fight||(def.fight.fi===0&&!def.fight.node);
   // nowa trasa: lektor zapowiada etap, elitę i bossa; boss odzywa się po zapowiedzi
@@ -3217,12 +3217,83 @@ function hideOverlay(){ overlayEl.className=''; overlayEl.style.backgroundImage=
    Nowa trasa zapisuje się sama przy każdym wejściu na mapę i na ekran nowego aktu.
    Wyjście w trakcie walki = powrót na mapę przed tą walką. Zapis znika po zwycięstwie lub porażce. */
 const SAVE_KEY='metalSpireSave_v1';
-const SAVE_SKIP=new Set(['enemy','foes','draw','hand','discard','exhaust','riffs','selected','playing','shop','busy','tgt','cur']);
-function saveGame(){ if(!S||S.mode!=='trasa'||S.over||S.endless||S.bonus) return;
-  try{ const d={}; for(const k of Object.keys(S)){ if(SAVE_SKIP.has(k)) continue; const v=S[k]; if(typeof v==='function'||v instanceof Element) continue; d[k]=v; }
-    localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,t:Date.now(),S:d},(k,v)=>v instanceof Element?undefined:v)); }catch(e){} }
-function loadSave(){ try{ const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); return d&&d.v===1&&d.S&&TRASA[d.S.si]?d:null; }catch(e){ return null; } }
-function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+const BACKUP_KEY=SAVE_KEY+'_backup';
+function storageNotice(message){
+  let box=$('storageNotice');
+  if(!box){
+    box=document.createElement('button'); box.id='storageNotice'; box.type='button';
+    box.style.cssText='position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2147483647;width:min(94%,440px);padding:12px;border:1px solid orange;background:#231910;color:#fff;font:15px sans-serif';
+    box.onclick=()=>box.remove(); document.body.append(box);
+  }
+  box.textContent=message+'  ×';
+}
+const validCount=n=>Number.isSafeInteger(n)&&n>=0;
+function cleanStats(x){
+  const out={...STATS_DEFAULT};
+  for(const key of Object.keys(out)) if(validCount(x?.[key])) out[key]=x[key];
+  if(out.tourStage>TRASA.length) out.tourStage=0;
+  return out;
+}
+// Read only persistent map fields. Never restore transient combat objects or DOM data.
+function checkpoint(x){
+  const known=(dict,id)=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(dict,id);
+  if(!x||x.mode!=='trasa'||!validCount(x.si)||!TRASA[x.si]||![0,1,2].includes(x.step)||
+     !Number.isSafeInteger(x.wave)||x.wave< -1||x.wave>=3*TRASA.length||
+     ![x.hp,x.maxHp,x.gold,x.turns,x.played,x.dealt].every(validCount)||!x.hp||x.hp>x.maxHp||
+     !Array.isArray(x.deck)||!x.deck.length||x.deck.length>500||
+     !Array.isArray(x.relics)||!x.relics.every(id=>known(RELICS,id))||
+     !Array.isArray(x.potions??[])||(x.potions??[]).length>POTION_MAX||
+     !(x.potions??[]).every(id=>known(POTIONS,id))) return null;
+  const ids=new Set(),deck=[];
+  for(const c of x.deck){
+    if(!c||!known(CARDS,c.id)||!validCount(c.uid)||!c.uid||c.uid>=1e12||ids.has(c.uid)||typeof c.up!=='boolean') return null;
+    ids.add(c.uid); deck.push({id:c.id,uid:c.uid,up:c.up});
+  }
+  const {si,step,wave,hp,maxHp,gold,turns,played,dealt,relics}=x;
+  return {mode:'trasa',si,step,wave,hp,maxHp,gold,turns,played,dealt,relics,deck,
+    started:wave>=0,potions:x.potions??[],recordsBefore:cleanStats(x.recordsBefore),
+    seenEv:Array.isArray(x.seenEv)?x.seenEv.filter(id=>EVENTS.some(e=>e.id===id)):[],
+    choice:stageChoices(si).some(n=>n.type===x.choice)?x.choice:null};
+}
+function parseSave(raw){
+  try{
+    const d=JSON.parse(raw);
+    if(d?.v!==1||!validCount(d.t)) return null;
+    const state=checkpoint(d.S);
+    return state?{v:1,t:d.t,S:state}:null;
+  }catch{ return null; }
+}
+function saveGame(){
+  if(!S||S.mode!=='trasa'||S.over||S.endless||S.bonus) return;
+  try{
+    const data=checkpoint(S);
+    if(!data) throw Error('checkpoint');
+    const old=localStorage.getItem(SAVE_KEY),prev=parseSave(old);
+    const next=JSON.stringify(data);
+    if(prev&&JSON.stringify(prev.S)===next) return;
+    const raw=JSON.stringify({v:1,t:Date.now(),S:data});
+    // A failed primary write must leave the last good save intact.
+    localStorage.setItem(SAVE_KEY,raw);
+    try{
+      if(S.wave===-1||(!prev&&!localStorage.getItem(BACKUP_KEY))) localStorage.setItem(BACKUP_KEY,raw);
+      else if(prev) localStorage.setItem(BACKUP_KEY,old);
+    }catch{ storageNotice('Trasa zapisana bez kopii zapasowej. Sprawdź wolne miejsce.'); }
+  }catch{ storageNotice('Nie zapisano trasy. Sprawdź pamięć i ustawienia przeglądarki.'); }
+}
+function loadSave(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY),primary=parseSave(raw);
+    if(primary) return primary;
+    const backup=localStorage.getItem(BACKUP_KEY),d=parseSave(backup);
+    if(d) storageNotice('Odzyskano trasę z kopii zapasowej.');
+    else if(raw||backup) storageNotice('Nie udało się odczytać zapisu ani kopii trasy.');
+    return d;
+  }catch{ storageNotice('Brak dostępu do zapisów w przeglądarce.'); return null; }
+}
+function clearSave(){
+  for(const key of [BACKUP_KEY,SAVE_KEY]) try{ localStorage.removeItem(key); }
+  catch{ storageNotice('Nie udało się usunąć zapisu zakończonej trasy.'); }
+}
 function renderMenuSave(){ const d=loadSave(),c=$('menuCont'),i=$('menuSave'),st=$('menuStart');
   c.classList.toggle('hidden',!d); i.classList.toggle('hidden',!d); st.classList.toggle('main',!d); delete st.dataset.sure; st.textContent=d?'NOWA TRASA':'ROZPOCZNIJ TRASĘ';
   if(!d) return; const x=d.S,t=TRASA[x.si],tm=new Date(d.t);
@@ -3236,29 +3307,29 @@ async function continueTour(){ const d=loadSave(); if(!d||menuEl.classList.conta
   await sleep(800); menuEl.classList.add('hidden'); MenuFx.stop(); }
 /* ================= REKORDY (localStorage) ================= */
 const STATS_KEY='metal_deck_stats';
-const STATS_DEFAULT={toursWon:0,maxStage:0,totalGigsPlayed:0,bestDamage:0};
+const STATS_DEFAULT={toursWon:0,tourStage:0,maxStage:0,totalGigsPlayed:0,bestDamage:0};
 const Stats={
-  load(){ try{ return Object.assign({},STATS_DEFAULT,JSON.parse(localStorage.getItem(STATS_KEY)||'{}')); }catch(e){ return {...STATS_DEFAULT}; } },
-  save(d){ try{ localStorage.setItem(STATS_KEY,JSON.stringify(d)); }catch(e){} },
+  load(){ try{ return cleanStats(JSON.parse(localStorage.getItem(STATS_KEY))); }catch(e){ return {...STATS_DEFAULT}; } },
+  save(d){ try{ localStorage.setItem(STATS_KEY,JSON.stringify(d)); }catch(e){ storageNotice('Nie zapisano statystyk. Sprawdź wolne miejsce.'); } },
   update(fn){ const d=this.load(); fn(d); this.save(d); return d; },
-  reset(){ try{ localStorage.removeItem(STATS_KEY); }catch(e){} }
+  reset(){ try{ localStorage.removeItem(STATS_KEY); }catch(e){ storageNotice('Nie udało się wyzerować statystyk.'); } }
 };
 // zapis na bieżąco: zagrany GIG (karta lub solo) i osiągnięty etap
 function statGig(){ Stats.update(d=>d.totalGigsPlayed++); }
-function statStage(n){ Stats.update(d=>{ if(n>d.maxStage) d.maxStage=n; }); }
+function statStage(n){ Stats.update(d=>{ if(n>d.tourStage) d.tourStage=n; }); }
 // na ekranie końcowym: porównanie z rekordami sprzed tej trasy
 function finishTourStats(won){
-  const before=S.recordsBefore||STATS_DEFAULT, stage=S.wave+1;
-  const newStage=stage>before.maxStage, newDmg=S.dealt>before.bestDamage;
-  const d=Stats.update(x=>{ if(won) x.toursWon++; if(stage>x.maxStage) x.maxStage=stage; if(S.dealt>x.bestDamage) x.bestDamage=S.dealt; });
+  const before=S.recordsBefore||STATS_DEFAULT, stage=isTrasa()?S.si+1:0;
+  const newStage=stage>before.tourStage, newDmg=S.dealt>before.bestDamage;
+  const d=Stats.update(x=>{ if(won) x.toursWon++; if(stage>x.tourStage) x.tourStage=stage; if(S.dealt>x.bestDamage) x.bestDamage=S.dealt; });
   S.newRecord=newStage||newDmg; const lines=[]; if(newStage) lines.push(`Najwyższy etap: ${stage}`); if(newDmg) lines.push(`Obrażenia w trasie: ${S.dealt}`);
   const banner=(newStage||newDmg)?`<div class="new-record">🏆 NOWY REKORD ŻYCIOWY! 🏆<small>${lines.join(' · ')}</small></div>`:
-    `<div class="old-record">Rekordy: etap <b>${d.maxStage}</b> · obrażenia <b>${d.bestDamage}</b></div>`;
+    `<div class="old-record">Rekordy: etap <b>${d.tourStage||'–'}</b> · obrażenia <b>${d.bestDamage}</b></div>`;
   return banner;
 }
 function renderMenuRecords(){
   const d=Stats.load();
-  $('recTours').textContent=d.toursWon; $('recStage').textContent=d.maxStage||'–'; $('recGigs').textContent=d.totalGigsPlayed; $('recDmg').textContent=d.bestDamage||'–';
+  $('recTours').textContent=d.toursWon; $('recStage').textContent=d.tourStage||'–'; $('recStage').title=d.maxStage?'Dawny rekord liczby walk: '+d.maxStage:''; $('recGigs').textContent=d.totalGigsPlayed; $('recDmg').textContent=d.bestDamage||'–';
   $('recReset').classList.remove('confirm'); $('recReset').innerHTML='Resetuj statystyki';
 }
 
@@ -3295,7 +3366,7 @@ bsEl.addEventListener('click',async e=>{
   else if(a==='amp'){ audio.play('select'); showUpgradeGrid(); }
   else if(a==='trash'){ audio.play('select'); showTrashGrid(); }
   else if(a==='rm'){
-    const i=S.deck.findIndex(x=>x.uid==t.dataset.uid); if(i<0) return; S.deck.splice(i,1); bsEl.dataset.lock=1; audio.play('trash');
+    const i=S.deck.findIndex(x=>x.uid==t.dataset.uid); if(i<0) return; if(S.deck.length<=1) return storageNotice('Zostaw przynajmniej jedną kartę.'); S.deck.splice(i,1); bsEl.dataset.lock=1; audio.play('trash');
     t.classList.add('zap'); $('bsGrid').querySelectorAll('.card').forEach(x=>{ if(x!==t) x.classList.add('done'); });
     await sleep(900); delete bsEl.dataset.lock; leaveBackstage(); }
   else if(a==='back'){ $('bsChoices').classList.remove('hidden'); $('bsUpgrade').classList.add('hidden'); }
@@ -3412,7 +3483,7 @@ function renderTut(){ const st=TUT[tutI],box=$('tutStep');
 let tutFromStart=false;
 function tutMark(){ try{ localStorage.setItem(TUT_DONE,'1'); }catch(e){} }
 // pierwsze uruchomienie: brak zapisu, brak rozegranych etapów i samouczek jeszcze nie proponowany
-function tutShouldAsk(){ try{ if(localStorage.getItem(TUT_DONE)) return false; }catch(e){ return false; } return !loadSave()&&!(Stats.load().maxStage>0); }
+function tutShouldAsk(){ try{ if(localStorage.getItem(TUT_DONE)) return false; }catch(e){ return false; } return !loadSave()&&!(Stats.load().maxStage||Stats.load().tourStage); }
 function askTutorial(){ tutMark(); showRulesPage('ask'); $('rules').classList.remove('hidden'); audio.init(); audio.play('select'); }
 function tutFinish(){ $('rules').classList.add('hidden'); if(tutFromStart){ tutFromStart=false; startTour('trasa'); } else audio.play('crowdCheer'); }
 function tutGo(d){ const n=tutI+d; if(n<0) return; if(n>=TUT.length){ tutMark(); return tutFromStart?tutFinish():showRulesPage('home'); } tutI=n; audio.play('select'); renderTut(); $('rules').scrollTop=0; }
@@ -3711,7 +3782,7 @@ const EVENTS=[
     {t:'Kibicuj z baru',d:'+8 HP',run(){ const h=evHeal(8); return `Odpoczywasz przy barze. +${h} HP.`; }}]},
   {id:'lombard',ic:'💍',title:'Lombard pod Mostem',text:'Właściciel ogląda twoje rzeczy przez lupę. „Kupię wszystko. No, prawie wszystko.”',opts:[
     {t:'Sprzedaj relikt',d:'Losowy relikt · +120 biletów',ok:()=>S.relics.length>0,run(){ const i=Math.random()*S.relics.length|0,id=S.relics.splice(i,1)[0]; renderRelics(); S.gold+=120; return `Sprzedajesz <b>${RELICS[id].name}</b>. +120 biletów.`; }},
-    {t:'Oddaj klątwę',d:'Usuń 1 klątwę z talii',ok:()=>evCurseIdx()>=0,run(){ const c=S.deck.splice(evCurseIdx(),1)[0]; return `Lombard bierze <b>${CARDS[c.id].name}</b>. Ulga!`; }},
+    {t:'Oddaj klątwę',d:'Usuń 1 klątwę z talii',ok:()=>S.deck.length>1&&evCurseIdx()>=0,run(){ const c=S.deck.splice(evCurseIdx(),1)[0]; return `Lombard bierze <b>${CARDS[c.id].name}</b>. Ulga!`; }},
     {t:'Wyjdź',d:'Nic się nie dzieje',run:()=>'Wychodzisz z pustymi rękami.'}]},
   {id:'garaz',ic:'🛋️',title:'Garaż Kumpla',text:'Kumpel zostawia ci klucze do garażu. Możesz ćwiczyć do rana albo w końcu się wyspać.',opts:[
     {t:'Ćwicz do rana',d:'Ulepsz 1 losową kartę · −6 HP',ok:()=>S.hp>6&&evUpgradable().length>0,run(){ evHurt(6); return `Palce krwawią, ale opanowujesz: ${evUpgrade(1)}.`; }},
@@ -3784,7 +3855,7 @@ function shopAct(a,t){
     S.gold-=q.price; q.sold=true; givePotion(q.id); audio.play('buy'); return showShop(); }
   if(a==='pawn'){ if(sh.pawned) return nope('Lombard: jedna karta na wizytę'); if(S.gold<PAWN_PRICE) return nope('Za mało biletów!'); sh.pawnMode=true; return showShop(); }
   if(a==='pawnback'){ sh.pawnMode=false; return showShop(); }
-  if(a==='pawncard'){ const i=S.deck.findIndex(c=>c.uid==t.dataset.uid); if(i<0) return; S.deck.splice(i,1); S.gold-=PAWN_PRICE; sh.pawned=true; sh.pawnMode=false; audio.play('trash'); return showShop(); }
+  if(a==='pawncard'){ const i=S.deck.findIndex(c=>c.uid==t.dataset.uid); if(i<0) return; if(S.deck.length<=1) return storageNotice('Zostaw przynajmniej jedną kartę.'); S.deck.splice(i,1); S.gold-=PAWN_PRICE; sh.pawned=true; sh.pawnMode=false; audio.play('trash'); return showShop(); }
   if(a==='shopout'){ S.shop=null; hideOverlay(); routeNext(); }
 }
 function showTourMap(){
@@ -3941,8 +4012,14 @@ const Weather={
 /* ================= TRYB OFFLINE (service worker) ================= */
 if('serviceWorker' in navigator&&window.isSecureContext){
   navigator.serviceWorker.addEventListener('message',e=>{ const m=e.data; if(!m||m.type!=='offline') return; const el=$('menuOffline'); if(!el) return;
-    el.textContent=m.done>=m.total?'✓ Gra dostępna offline':`Pobieranie gry do trybu offline: ${m.done}/${m.total}`; el.classList.toggle('ok',m.done>=m.total); });
-  window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{ if(r.active) r.active.postMessage('sync'); }).catch(()=>{}); });
+    $('offlineRetry').hidden=!m.failed; el.textContent=m.failed?'Offline: brak pełnej kopii lub aktualizacji. '+(m.total?m.done+'/'+m.total:''):m.done>=m.total?'✓ Gra dostępna offline':`Pobieranie gry do trybu offline: ${m.done}/${m.total}`; el.classList.toggle('ok',!m.failed&&m.done>=m.total); });
+  async function requestOffline(){
+    $('offlineRetry').hidden=true;
+    try{ await navigator.serviceWorker.register('sw.js'); const r=await navigator.serviceWorker.ready; r.active.postMessage('sync'); }
+    catch{ $('offlineRetry').hidden=false; $('menuOffline').textContent='Tryb offline niedostępny'; }
+  }
+  $('offlineRetry').onclick=requestOffline;
+  window.addEventListener('load',requestOffline);
 }
 </script>
 </body>
