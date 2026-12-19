@@ -636,15 +636,24 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .old-record{font-size:12px;color:#c9a97a;letter-spacing:.5px}
 .old-record b{color:#fff}
 /* ================= PODGLĄD KARTY ================= */
-#cardPreview{position:absolute;left:5%;width:90%;z-index:60;pointer-events:none;visibility:hidden;opacity:0;transform:translateY(5px);transition:opacity .12s,transform .12s;
-  padding:9px 12px;border:1px solid #aa8555;border-left:4px solid #ecb958;border-radius:9px;background:linear-gradient(115deg,#231e1afa,#100f12fa);box-shadow:0 6px 20px #000b;text-align:left}
+/* Both reveals share the same border box and settle at the same position. */
+#cardPreview,.eplay{left:50%;margin-left:calc(var(--reveal-w,224px) / -2);top:var(--reveal-top,12px)}
+#cardPreview,.eplay,.eplay.has-art,#cardPreview .pv-card{width:var(--reveal-w,224px);height:var(--reveal-h,325px)}
+.eplay{justify-content:center;overflow:hidden}
+.eplay .ic-tag,.eplay .ic-body{flex:none}
+.eplay.has-art .ic-art{flex:0 1 150px;min-height:0;max-width:100%}
+.eplay .ic-tag{line-height:1.15;letter-spacing:1px}
+.eplay.has-art .ic-val{font-size:min(40px,calc(var(--reveal-w,224px) * .18))}
+#cardPreview{position:absolute;z-index:60;pointer-events:none;visibility:hidden;opacity:0;transform:translateY(5px);transition:opacity .12s,transform .12s}
 #cardPreview.show{visibility:visible;opacity:1;transform:none;pointer-events:auto}
-#cardPreview .pv-row{display:flex;align-items:center;gap:8px;color:#ffda8a;font:700 15px/1.2 var(--ui)}
-.pv-row strong{flex:1;text-transform:uppercase}.pv-row small{color:#c4bdba}.pv-row b{background:#821823;border-radius:6px;padding:3px 7px;color:white;white-space:nowrap}
-.pv-desc{margin:5px 0;font:14px/1.28 Arial,sans-serif;color:#f5f2ee}
-.pv-desc b.up{color:#8bf394}.pv-desc b.down,.pv-hint.bad{color:#ff9999}
-.pv-hint{font:12px/1.2 var(--ui);color:#e4c792}
-@media(max-height:650px){#cardPreview{padding:6px 9px}.pv-desc{font-size:13px}}
+#cardPreview .pv-card{font-size:calc(var(--reveal-w,224px) / 8.6);box-shadow:0 0 0 2px #fff,0 0 24px #ffbd4977,0 12px 26px #000b}
+#cardPreview .pv-card:active{transform:none}
+#cardPreview .art{flex:1 1 auto;min-height:0}
+#cardPreview .cdesc{flex:0 0 auto;min-height:30%;font-size:.64em;line-height:1.16;padding:.4em}
+#cardPreview .ctype{flex:none;font-size:.44em}
+#cardPreview .cname{flex:none}
+.pv-hint{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(90vw,340px);text-align:center;padding:4px 9px;border-radius:8px;background:#09090bf5;border:1px solid #98763a;color:#ffe1a0;font:12px/1.2 var(--ui)}
+.pv-hint.bad{color:#ffb4b4;border-color:#a33136}
 body.eco #cardPreview{transition:none}
 /* ================= KLĄTWY I PASYWKI ================= */
 .card.curse{border-color:#6b3fa0;background:linear-gradient(160deg,#24142e,#0e0a12)}
@@ -2572,8 +2581,7 @@ async function revealEnemyCard(idx=1,total=1){
   big.innerHTML=`<div class="ic-tag">${S.enemy.def.name.toUpperCase()} ZAGRYWA${total>1?` · KARTA ${idx}/${total}`:''}</div>`+intentCardHTML(i);
   gameEl.appendChild(big);
   const bw=big.offsetWidth,bh=big.offsetHeight;
-  const cx=sc.left-g.left+sc.width/2-bw/2, cy=sc.top-g.top+sc.height*.42-bh/2;
-  big.style.left=cx+'px'; big.style.top=cy+'px';
+  const cx=big.offsetLeft,cy=big.offsetTop;
   const fromX=r.left-g.left+r.width/2-(cx+bw/2), fromY=r.top-g.top+r.height/2-(cy+bh/2);
   src.style.opacity='.25'; audio.play('whoosh');
   big.animate([{transform:`translate(${fromX}px,${fromY}px) scale(.55) rotate(6deg)`,opacity:.6},{transform:'translate(0,0) scale(1.12) rotate(-2deg)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.9,.3,1.3)',fill:'forwards'});
@@ -2610,8 +2618,8 @@ function artHTML(id){ const t=TEMP_ART[id], ta=t&&t.src();
   if(ta) return `<div class="art img tmp-art${t.glow?' fire-glow':''}"${t.f?` style="--tmpf:${t.f}"`:''}>${ta}</div>`;
   if(Assets.cards[id]) return `<div class="art img">${Assets.cards[id]}</div>`;
   const a=CARDS[id].arch; return a&&Assets.arch[a]?`<div class="art img">${Assets.arch[a]}</div>`:`<div class="art">${ART[id]}</div>`; }
-function cardHTML(id,up=false){ const d=CARDS[id];
-  return `<div class="cost">${costOf(id,up)}</div>${archBadge(id)}<div class="cname${d.name.length>12?' long':''}${(w=>w>=12?' xlong xxlong':w>=10?' xlong':'')(Math.max(...d.name.split(/[\s(–-]+/).map(w=>w.length)))}"><span class="ct">${d.name}${up?'<i class="plus">+</i>':''}</span></div>${artHTML(id)}<div class="cdesc"><span>${d.desc(up)}</span></div><div class="ctype">${d.arch?ARCH_INFO[d.arch]+' · ':''}${d.rare?'★ RZADKA · ':''}${d.exhaust?'JEDNORAZOWA · ':''}${d.riff?'RIFF (PĘTLA)':d.solo?'SOLO · '+(d.type==='attack'?'ATAK':'UMIEJĘTNOŚĆ'):d.type==='attack'?'ATAK':d.type==='curse'?'KLĄTWA':'UMIEJĘTNOŚĆ'}</div>`; }
+function cardHTML(id,up=false,live=null){ const d=CARDS[id];
+  return `<div class="cost">${live?cCost(live):costOf(id,up)}</div>${archBadge(id)}<div class="cname${d.name.length>12?' long':''}${(w=>w>=12?' xlong xxlong':w>=10?' xlong':'')(Math.max(...d.name.split(/[\s(–-]+/).map(w=>w.length)))}"><span class="ct">${d.name}${up?'<i class="plus">+</i>':''}</span></div>${artHTML(id)}<div class="cdesc"><span>${live?descFor(live):d.desc(up)}</span></div><div class="ctype">${d.arch?ARCH_INFO[d.arch]+' · ':''}${d.rare?'★ RZADKA · ':''}${d.exhaust?'JEDNORAZOWA · ':''}${d.riff?'RIFF (PĘTLA)':d.solo?'SOLO · '+(d.type==='attack'?'ATAK':'UMIEJĘTNOŚĆ'):d.type==='attack'?'ATAK':d.type==='curse'?'KLĄTWA':'UMIEJĘTNOŚĆ'}</div>`; }
 function cardClass(id,up=false){ const d=CARDS[id]; return 'card '+d.type+(d.arch?' arch-'+d.arch:'')+(d.rare?' rare':'')+(d.exhaust?' exhaust':'')+(up?' upgraded':''); }
 function createCardEl(c){ const el=document.createElement('div'); el.className=cardClass(c.id,isUp(c)); el.dataset.uid=c.uid; el.dataset.cid=c.id; el.innerHTML=cardHTML(c.id,isUp(c)); return el; }
 // All measurements in CSS pixels. Leave the two piles and gesture inset clear.
@@ -2678,16 +2686,14 @@ function layoutHand(){
 }
 // The preview uses the same modifiers, cost and restrictions as the hand.
 function previewHTML(c){
-  const reason=cardBlock(c),d=CARDS[c.id];
-  return `<div class="pv-row"><small>${S.hand.indexOf(c)+1}/${S.hand.length}</small><strong>${d.name}${isUp(c)?'+':''}</strong><b>${cCost(c)} dB</b></div>
-    <div class="pv-desc">${descFor(c)}</div>
-    <div class="pv-hint${reason?' bad':''}">${reason||'Dotknij karty ponownie lub przeciągnij ją w górę'}</div>`;
+  const reason=cardBlock(c),up=isUp(c);
+  return `<div class="${cardClass(c.id,up)} static pv-card">${cardHTML(c.id,up,c)}</div>
+    <div class="pv-hint${reason?' bad':''}">${S.hand.indexOf(c)+1}/${S.hand.length} · ${reason||'Dotknij ponownie karty na ręce, by zagrać'}</div>`;
 }
 function updatePreview(){
   const pv=$('cardPreview'),c=S?.hand.find(x=>x.uid===S.selected);
   if(!c||S.busy||S.over||drag?.moved){ pv.classList.remove('show'); return; }
   pv.innerHTML=previewHTML(c);
-  pv.style.bottom=(gameEl.clientHeight-Math.floor(sceneEl.clientHeight*.73))+'px';
   pv.classList.add('show');
 }
 $('cardPreview').addEventListener('click',()=>{ if(S&&!S.busy){ S.selected=null; layoutHand(); } });
@@ -4005,6 +4011,11 @@ sceneEl.addEventListener('click',e=>{
 $('endBtn').addEventListener('click',endTurn);
 $('gigBtn').addEventListener('click',useGig);
 $('muteBtn').addEventListener('click',e=>{ e.stopPropagation(); audio.init(); setMuteIcons(audio.toggleMute()); });
+function revealGeometry(width,scene,safeTop){
+  const w=Math.max(1,Math.floor(Math.min(224,width-24,(scene-safeTop-30)/1.45)));
+  const h=Math.round(w*1.45);
+  return {w,h,top:safeTop+Math.max(4,Math.floor((scene-safeTop-h-24)/2))};
+}
 function syncViewport(){
   const height=Math.floor(Math.min(window.innerHeight,window.visualViewport?.height||Infinity));
   if(height<1) return;
@@ -4013,6 +4024,9 @@ function syncViewport(){
   // Spend some of the unused space on tall phones on the stage.
   const scene=Math.min(H*.525,Math.max(H*.5,H-78-W*.464-148));
   gameEl.style.setProperty('--scene-height',Math.floor(scene)+'px');
+  const safeTop=Math.max(0,parseFloat(getComputedStyle($('topbar')).paddingTop)-8)||0;
+  const box=revealGeometry(W,Math.floor(scene),safeTop);
+  for(const [key,value] of Object.entries(box)) gameEl.style.setProperty('--reveal-'+key,value+'px');
   Weather.resize(); if(MenuFx.on) MenuFx.resize();
   if(S){ layoutHand(); }
   if(overlayEl.classList.contains('tourmap')&&S?.si!=null) fitMap(TRASA[S.si].act);

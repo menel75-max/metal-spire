@@ -8,7 +8,7 @@ function section(a,b){
 const context={S:null};
 vm.runInNewContext(section('function handGeometry','function cardSize')+
   section('function fitMap','const mapResize')+
-  section('function syncViewport','let viewportFrame'),context);
+  section('function revealGeometry','let viewportFrame'),context);
 let cases=0;
 for(const [width,height] of [[320,568],[360,640],[360,800],[375,833],[390,844],[393,873],[412,915],[430,932],[480,960],[691,1536]]){
   const W=Math.min(480,width);
@@ -17,10 +17,16 @@ for(const [width,height] of [[320,568],[360,640],[360,800],[375,833],[390,844],[
     context.window={innerHeight:height+58,visualViewport:{height}};
     context.gameEl={clientWidth:W,clientHeight:height,style:{setProperty(k,v){
       if(k==='--visible-height')assert.equal(v,height+'px');
-      else scene=parseFloat(v);
+      else if(k==='--scene-height') scene=parseFloat(v);
     }}};
     context.Weather={resize(){}};context.MenuFx={on:false};context.overlayEl={classList:{contains:()=>false}};
+    context.$=()=>({});
+    context.getComputedStyle=()=>({paddingTop:(8+inset)+'px'});
     context.syncViewport();
+    const box=context.revealGeometry(W,scene,inset);
+    assert(box.w<=224&&box.w<=W-24&&box.h===Math.round(box.w*1.45));
+    assert(box.top>=inset&&box.top+box.h+24<=scene);
+    assert(source.includes('#cardPreview,.eplay,.eplay.has-art,#cardPreview .pv-card{width:var(--reveal-w,224px);height:var(--reveal-h,325px)}'));
     const bottom=height-scene-78-38-inset;
     for(let n=1;n<=10;n++){
       const {mid,tilt,arc,y,cw,ch,step}=context.handGeometry(W,bottom,n);
