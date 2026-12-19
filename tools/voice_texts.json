@@ -1,0 +1,290 @@
+{
+ "texts": {
+  "t-etap-1.mp3": "Panie i panowie! Tu wszystko się zaczyna… GARAŻ!",
+  "t-etap-2.mp3": "Schodzimy niżej! Wilgoć, szczury i czysty metal… PIWNICA!",
+  "t-etap-3.mp3": "Ściana dźwięku już czeka! KLUB MECHANIK!",
+  "t-etap-4.mp3": "Ostatni klub na trasie… RZEŹNIA PUB!",
+  "t-etap-5.mp3": "Wielkie sceny! Deszcz, błoto i tysiące fanów… SCENA PLENEROWA!",
+  "t-etap-6.mp3": "Lasery, maszyny, przyszłość metalu… CYBER ARENA!",
+  "t-etap-7.mp3": "Złoto, blichtr i playback… ZŁOTE KOLOSEUM!",
+  "t-etap-8.mp3": "To już finał trasy! PIEKIELNY AMFITEATR!",
+  "t-boss-1.mp3": "Przed wami gwiazda wieczoru… WŁADCA RZEŹNI!",
+  "t-boss-2.mp3": "Z deszczu i błota wyłania się… WŁADCA BŁOTA I DESZCZU!",
+  "t-boss-3.mp3": "Dwieście czterdzieści uderzeń na minutę… MECHANICZNY PERKUSISTA!",
+  "t-boss-4.mp3": "Cały na złoto… KRÓL POPU!",
+  "t-boss-5.mp3": "Ciszej… nadchodzi… WŁADCA CISZY!",
+  "t-akt2.mp3": "Akt drugi! Koniec z klubami – czas na WIELKIE SCENY!",
+  "t-elita.mp3": "Uwaga! Weterani sceny wchodzą do gry!",
+  "t-win.mp3": "Trasa podbita! Narodziła się legenda metalu!",
+  "t-lose.mp3": "Koniec koncertu… Światła gasną.",
+  "b-rzeznia-spawn.mp3": "Świeże mięso pod sceną!",
+  "b-rzeznia-half.mp3": "Dopiero się rozgrzewam… tasak też.",
+  "b-rzeznia-death.mp3": "Zamykam… rzeźnię…",
+  "b-blota-spawn.mp3": "Utopię twój koncert w błocie!",
+  "b-blota-half.mp3": "Deszcz… nie ustanie… nigdy!",
+  "b-blota-death.mp3": "Wsiąkam… w ziemię…",
+  "b-perkusista-spawn.mp3": "Tempo: dwieście czterdzieści. Inicjuję zagładę.",
+  "b-perkusista-half.mp3": "Błąd rytmu. Przyspieszam.",
+  "b-perkusista-death.mp3": "Bateria… wyczerpana…",
+  "b-pop-spawn.mp3": "Kochani! Dziś śpiewam z playbacku… a ty?",
+  "b-pop-half.mp3": "Hej! Kto mi wyłączył autotune?!",
+  "b-pop-death.mp3": "To… nie był… mój hit…",
+  "b-cisza-spawn.mp3": "Ciiii… Tu kończy się każda muzyka.",
+  "b-cisza-half.mp3": "Twój hałas… zaczyna mnie męczyć.",
+  "b-cisza-death.mp3": "Nie… to… za… głośno…",
+  "t-bonus-intro.mp3": "Myśleliście, że to już koniec?! Tłum nie odpuszcza! Ukryty etap… STARA TRASA! Pięć legend wraca na scenę!",
+  "t-bonus-1.mp3": "Pierwsza legenda… Opętana Marionetka!",
+  "t-bonus-2.mp3": "Druga legenda… Cień z Ognistymi Oczami!",
+  "t-bonus-3.mp3": "Trzecia legenda… Piekielny Demon!",
+  "t-bonus-4.mp3": "Czwarta legenda… Żelazny Kolos!",
+  "t-bonus-5.mp3": "Ostatnia legenda… Bestia Pełni Księżyca!",
+  "t-bonus-win.mp3": "Niewiarygodne! Stara Trasa pokonana! Jesteś legendą ponad legendami!",
+  "t-bonus-lose.mp3": "Legenda upada… ale trasa i tak należy do ciebie!",
+  "f-sasiad.mp3": "Ciszej tam! Dzwonię na policję!",
+  "f-krytyk.mp3": "Słabe… Już to gdzieś słyszałem.",
+  "f-bywalec.mp3": "Hej, grajek! Zagraj coś… do tańca!",
+  "f-bramkarz.mp3": "Bez opaski nie wchodzisz.",
+  "f-weteran.mp3": "Grałem thrash, zanim się urodziłeś, szczeniaku!",
+  "f-krolowa.mp3": "Ten moshpit jest MÓJ!",
+  "f-fos.mp3": "Proszę się rozejść! To teren festiwalu!",
+  "f-dj.mp3": "Gitara? Serio? Ja mam laptopa!",
+  "f-producent.mp3": "Podpisz tutaj… tylko nie czytaj drobnego druczku.",
+  "f-paparazzi.mp3": "Uśmiech! Pstryk! Jutro jesteś na okładce!",
+  "f-basista.mp3": "Bas jest. Tonacja w drodze.",
+  "f-akustyk.mp3": "U mnie na stole jest dobrze.",
+  "f-support.mp3": "Jesteśmy przed wami. Artystycznie też.",
+  "f-roadie.mp3": "Przedłużacz też ma swoje granice.",
+  "f-maniak.mp3": "To próba czy wirówka?!",
+  "f-laser.mp3": "Identyfikator poproszę. Nawet w kosmosie.",
+  "f-vip.mp3": "Strefa VIP nie zna akordów.",
+  "f-techniczny.mp3": "Kto podpisał ten kabel?",
+  "f-banshee.mp3": "Mój szept ma własny wzmacniacz.",
+  "f-wlasciciel.mp3": "Scena ma cztery metry. Ambicje większe.",
+  "f-rzeznik.mp3": "Grafik napięty jak struna E.",
+  "f-pogo.mp3": "Białe trampki? Odważna decyzja.",
+  "f-ogar.mp3": "Trzy głowy. Jedna lista utworów.",
+  "f-szczur-1.mp3": "Sss… Jeszcze jeden riff i przegryzę wam kable!",
+  "f-szczur-2.mp3": "Nawet kanalizacja lepiej brzmi!",
+  "f-szczur-3.mp3": "Wy macie zespół, ja mam czterysta kuzynów!",
+  "hero-gig-1.mp3": "JEEEAH!",
+  "hero-gig-2.mp3": "GŁOŚNIEJ!",
+  "hero-gig-3.mp3": "ROKENROL!",
+  "hero-gig-4.mp3": "HEWI METAL!",
+  "hero-gig-5.mp3": "DAWAJ!",
+  "hero-gig-6.mp3": "NA MAKSA!",
+  "ann-bis.mp3": "BIS! BIS! BIS!",
+  "ann-backstage.mp3": "BACKSTAGE!",
+  "ann-record.mp3": "NOWY REKORD ŻYCIOWY!",
+  "ann-victory.mp3": "TRASA ZAKOŃCZONA! JESTEŚ LEGENDĄ!",
+  "ann-defeat.mp3": "KONCERT PRZERWANY!",
+  "q-lektor-10.mp3": "Bilety wyprzedane! Wszystkie trzy!",
+  "q-lektor-163.mp3": "Merch dostępny przy wyjściu! Rozmiar jeden: za duży!",
+  "q-lektor-164.mp3": "Na scenę wchodzi gwiazda wieczoru… zaraz po próbie dźwięku!",
+  "q-lektor-165.mp3": "Prosimy nie rzucać na scenę butelek – szkoda kaucji pięćdziesiąt groszy!",
+  "q-hero-1.mp3": "Gram za przejazd… i to w jedną stronę.",
+  "q-hero-4.mp3": "ZAiKS wypłacił mi trzy czterdzieści. Kupię strunę. Jedną.",
+  "q-hero-158.mp3": "Gram w trzech zespołach. Próby mamy w jednym garażu.",
+  "q-hero-159.mp3": "Kostkę zgubiłem w drugim utworze. Ambicje w pierwszym.",
+  "q-hero-160.mp3": "Mama pyta, kiedy prawdziwa praca. Jutro, mamo. Po bisie!"
+ },
+ "voices": {
+  "lektor": "Metal Spire – Lektor",
+  "lektor_old": "Marunio",
+  "hero": "Adam – Approachable and Raspy",
+  "sasiad": "Gabriel",
+  "basista": "Hubert",
+  "akustyk": "Bartosz",
+  "krytyk": "Maks",
+  "bywalec": "Ryszard",
+  "wlasciciel": "Kamil",
+  "szczur": "Parasyte – Dweller in the Deep-Dark",
+  "support": "Oskar",
+  "bramkarz": "Warsaw Raw",
+  "maniak": "Martin",
+  "roadie": "Dorian",
+  "pirotechnik": "Casper – Energetic & Natural",
+  "weteran": "Rafał",
+  "krolowa": "Klara",
+  "rzeznik": "Tomasz",
+  "wladcaRzezni": "Metal Spire – Władca Rzeźni",
+  "pogo": "Karol",
+  "fos": "Jarosław",
+  "namiot": "Tomek – Everyday Normal Guy",
+  "wladcaBlota": "Metal Spire – Władca Błota",
+  "dj": "Milan",
+  "laser": "Maciej v2",
+  "raver": "Rafał – Shorts",
+  "perkusista": "Metal Spire – Mechaniczny Perkusista",
+  "producent": "Krzysztof",
+  "paparazzi": "Matt",
+  "vip": "Paul",
+  "krolPopu": "Metal Spire – Król Popu",
+  "techniczny": "Edmund",
+  "banshee": "Małgorzata",
+  "ogar": "Adrian",
+  "wladcaCiszy": "Metal Spire – Władca Ciszy",
+  "Opętana Marionetka": "Pola",
+  "Cień z Ognistymi Oczami": "Bruno Siak",
+  "Piekielny Demon": "Patryk",
+  "Żelazny Kolos": "Matthew",
+  "Bestia Pełni Księżyca": "Marcin"
+ },
+ "lektor_new": [
+  [
+   "t-etap-1",
+   "Zapowiedź etapu 1"
+  ],
+  [
+   "t-etap-2",
+   "Zapowiedź etapu 2"
+  ],
+  [
+   "t-etap-3",
+   "Zapowiedź etapu 3"
+  ],
+  [
+   "t-etap-4",
+   "Zapowiedź etapu 4"
+  ],
+  [
+   "t-etap-5",
+   "Zapowiedź etapu 5"
+  ],
+  [
+   "t-etap-6",
+   "Zapowiedź etapu 6"
+  ],
+  [
+   "t-etap-7",
+   "Zapowiedź etapu 7"
+  ],
+  [
+   "t-etap-8",
+   "Zapowiedź etapu 8"
+  ],
+  [
+   "t-boss-1",
+   "Zapowiedź bossa 1"
+  ],
+  [
+   "t-boss-2",
+   "Zapowiedź bossa 2"
+  ],
+  [
+   "t-boss-3",
+   "Zapowiedź bossa 3"
+  ],
+  [
+   "t-boss-4",
+   "Zapowiedź bossa 4"
+  ],
+  [
+   "t-boss-5",
+   "Zapowiedź bossa 5"
+  ],
+  [
+   "t-elita",
+   "Zapowiedź elity"
+  ],
+  [
+   "t-akt2",
+   "Akt II"
+  ],
+  [
+   "t-win",
+   "Wygrana trasa"
+  ],
+  [
+   "t-lose",
+   "Porażka"
+  ],
+  [
+   "t-bonus-intro",
+   "Ukryty etap – wstęp"
+  ],
+  [
+   "t-bonus-1",
+   "Ukryty etap – legenda 1"
+  ],
+  [
+   "t-bonus-2",
+   "Ukryty etap – legenda 2"
+  ],
+  [
+   "t-bonus-3",
+   "Ukryty etap – legenda 3"
+  ],
+  [
+   "t-bonus-4",
+   "Ukryty etap – legenda 4"
+  ],
+  [
+   "t-bonus-5",
+   "Ukryty etap – legenda 5"
+  ],
+  [
+   "t-bonus-win",
+   "Ukryty etap – wygrana"
+  ],
+  [
+   "t-bonus-lose",
+   "Ukryty etap – porażka"
+  ]
+ ],
+ "lektor_old": [
+  [
+   "ann-stage-1",
+   "Zapowiedź etapu 1"
+  ],
+  [
+   "ann-stage-2",
+   "Zapowiedź etapu 2"
+  ],
+  [
+   "ann-stage-3",
+   "Zapowiedź etapu 3"
+  ],
+  [
+   "ann-stage-4",
+   "Zapowiedź etapu 4"
+  ],
+  [
+   "ann-stage-5",
+   "Zapowiedź etapu 5"
+  ],
+  [
+   "ann-bis",
+   "BIS"
+  ],
+  [
+   "ann-backstage",
+   "Backstage"
+  ],
+  [
+   "ann-record",
+   "Nowy rekord"
+  ],
+  [
+   "ann-victory",
+   "Zwycięstwo"
+  ],
+  [
+   "ann-defeat",
+   "Porażka"
+  ]
+ ],
+ "boss_files": {
+  "wladcaRzezni": "rzeznia",
+  "wladcaBlota": "blota",
+  "perkusista": "perkusista",
+  "krolPopu": "pop",
+  "wladcaCiszy": "cisza"
+ },
+ "old_bosses": [
+  "Opętana Marionetka",
+  "Cień z Ognistymi Oczami",
+  "Piekielny Demon",
+  "Żelazny Kolos",
+  "Bestia Pełni Księżyca"
+ ]
+}

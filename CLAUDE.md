@@ -30,6 +30,7 @@ Karcianka w stylu Slay the Spire z motywem heavy metalu, po polsku, na telefon. 
 
 ## Dźwięk
 - Efekty w `assets/sfx/`, rejestrowane w `AUDIO_FILES` z głośnością w `AUDIO_VOL`. Brak pliku = synteza zastępcza.
+- Panel odsłuchu `odsluch/` pokazuje wszystkie głosy z gry. **Po każdej zmianie głosów uruchom `python3 tools/build_odsluch.py`** (teksty spoza kodu gry: `tools/voice_texts.json`). Głosy wyrównane do -15 LUFS.
 - Kwestie mówione (lektor, okrzyki) robimy później. Na nowej trasie przy wejściu reaguje tylko tłum.
 
 ## Generowanie w ElevenLabs
