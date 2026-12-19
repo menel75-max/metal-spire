@@ -35,3 +35,59 @@ Model: eleven_v4. Flow: IjIqsZOlv9pKHBR1PYvh.
 | Trójgłowy Ogar Moshpitu | Adrian | uPeXyAUvljDRLYs8zgwt | MQXxc8gub9ECsT75EQet | f-ogar.mp3 | Trzy głowy. Jedna lista utworów. |
 
 Szczur: poprzednia próbka odrzucona, nie jest wdrożona.
+
+## Kwestie sarkastyczne – partia 1 (19.12.2026)
+Wybór użytkownika z `docs/PROPOZYCJE-KWESTII.md` (numery jak w tamtym pliku, część z poprawkami użytkownika). Model: eleven_v4, 1 ujęcie na kwestię, te same głosy co dotąd. Flow: IjIqsZOlv9pKHBR1PYvh. Przycięta cisza, -18 LUFS, mono 128 kbps.
+Odtwarzanie: wrogowie – co druga okazja na komentarz przy karcie wroga (`voxQuip`), tekst kwestii jako napis; metalowiec – 30% po wygranej zwykłej walce (`HERO_QUIPS`); lektor – po starcie trasy.
+Wstrzymane (brak dotychczasowego głosu w grze): 36, 38, 39 (Szczur), 56, 57, 58 (Pirotechnik).
+
+| Nr | Postać | Głos | Voice ID | Generation ID | Plik | Tekst |
+|---|---|---|---|---|---|---|
+| 1 | Metalowiec | Adam – Approachable and Raspy | o11yegU3CL24TZ1qcm6b | w9Cr0VziJpxLasGNBWAz | q-hero-1.mp3 | Gram za przejazd… i to w jedną stronę. |
+| 4 | Metalowiec | Adam – Approachable and Raspy | o11yegU3CL24TZ1qcm6b | WrYVNose1wDsUvxe8u19 | q-hero-4.mp3 | ZAiKS wypłacił mi trzy czterdzieści. Kupię strunę. Jedną. |
+| 10 | Lektor | Metal Spire – Lektor | ja0zt2XgYKR7tU8MAjiv | z4aAONnu0deKgqJIkuvE | q-lektor-10.mp3 | Bilety wyprzedane! Wszystkie trzy! |
+| 11 | Wkurzony Sąsiad | Gabriel | HykeIPCsJGD2Ke2B6jEs | GwOcq8KwLWdVFPZwTiFE | q-sasiad-11.mp3 | Cisza nocna, ja pierdolę! |
+| 12 | Wkurzony Sąsiad | Gabriel | HykeIPCsJGD2Ke2B6jEs | BGMsFXu4tbul3YbbIuOl | q-sasiad-12.mp3 | Dzwonię do straży miejskiej. I do spółdzielni. I do mamy! |
+| 13 | Wkurzony Sąsiad | Gabriel | HykeIPCsJGD2Ke2B6jEs | 6Gt3pEGaCoHRbaDvhGMT | q-sasiad-13.mp3 | Też grałem w zespole. Potem dorosłem i kupiłem wiertarkę. |
+| 15 | Fałszujący Basista | Hubert | KhfdX4niDeMJpuDrWRaF | wK6XwBxk9Qg4g4BXcbKd | q-basista-15.mp3 | Cztery struny, zero przelewów. |
+| 18 | Fałszujący Basista | Hubert | KhfdX4niDeMJpuDrWRaF | 9iwszxEH4EUNqKcHnSKJ | q-basista-18.mp3 | Gram w pięciu zespołach. W żadnym nie zarabiam. |
+| 19 | Marudny Akustyk | Bartosz | k9StxIPTt5F2n6KF3HPn | A7Ditd7Wt2YkiypXa9TB | q-akustyk-19.mp3 | Na próbie brzmiało dobrze. Na fakturze też ładnie wygląda. |
+| 21 | Marudny Akustyk | Bartosz | k9StxIPTt5F2n6KF3HPn | qRQoYmssXUOeQV232yIg | q-akustyk-21.mp3 | Wszystko jest w riderze. Którego nikt nie czytał. |
+| 22 | Marudny Akustyk | Bartosz | k9StxIPTt5F2n6KF3HPn | QKI6A94bq5oh0WoZjcK3 | q-akustyk-22.mp3 | Ja tylko kręcę gałkami. Głośność to kwestia interpretacji. |
+| 23 | Zblazowany Krytyk | Maks | relIjtcZUm59LCnmL7vw | MPetCmEo5xCPPllqEDRp | q-krytyk-23.mp3 | Trzy gwiazdki. Jedna za frekwencję, dwie za catering. |
+| 24 | Zblazowany Krytyk | Maks | relIjtcZUm59LCnmL7vw | HM22lrfJP4l8HVsQxf9q | q-krytyk-24.mp3 | Słyszałem to już w osiemdziesiątym szóstym… Wtedy brzmiało lepiej… |
+| 26 | Zblazowany Krytyk | Maks | relIjtcZUm59LCnmL7vw | IY6MddO7YNzOkPrHABF5 | q-krytyk-26.mp3 | To nie jest metal. To jest content. |
+| 28 | Pijany Bywalec | Ryszard | 306vd9PrCSpUbvxdTJtU | c4cS9ggNTJhOlWUpGB62 | q-bywalec-28.mp3 | Zagrajcie coś znanego… Może Skolim? |
+| 29 | Pijany Bywalec | Ryszard | 306vd9PrCSpUbvxdTJtU | 9bAzlJbTiqz4PUnsqSWF | q-bywalec-29.mp3 | Wejście za darmo? To ja biorę dwa! |
+| 30 | Pijany Bywalec | Ryszard | 306vd9PrCSpUbvxdTJtU | 7O2Ad2TeEqNMiWuYnyqW | q-bywalec-30.mp3 | Barman, na zeszyt! Jak zawsze! |
+| 31 | Właściciel Piwnicy | Kamil | k4pwbpzo9LzBgpVEqamn | HFCeYHHkEIkRjEcWp8gf | q-wlasciciel-31.mp3 | Płacę ekspozycją. I paluszkami. |
+| 34 | Właściciel Piwnicy | Kamil | k4pwbpzo9LzBgpVEqamn | y5czYNTZPS4zoUKqDYle | q-wlasciciel-34.mp3 | Gażę rozliczymy z utargu baru. Pijcie więcej. |
+| 35 | Właściciel Piwnicy | Kamil | k4pwbpzo9LzBgpVEqamn | rrzgq89yQ8ngdBN6IZZ9 | q-wlasciciel-35.mp3 | Sanepid ma tu wstęp. Ale się boi. |
+| 40 | Fałszujący Support | Oskar | sd3idCHhLUAOp4MlT87O | YjcZNx84yDD4SnJIAEVh | q-support-40.mp3 | Gramy za darmo. Za to dwie godziny! |
+| 41 | Fałszujący Support | Oskar | sd3idCHhLUAOp4MlT87O | MOA54KDH3WWRSswcpLyW | q-support-41.mp3 | Sprzedaliśmy dwanaście biletów… mama wpadła z koleżankami… |
+| 43 | Fałszujący Support | Oskar | sd3idCHhLUAOp4MlT87O | 15irZta3X85WBjjqOz5z | q-support-43.mp3 | Promujemy płytę. Wydaną za pożyczkę od babci. |
+| 44 | Ochroniarz z Bramki | Warsaw Raw | 4sTkAZ73VySRfc1SEE97 | pgAXeCQvrKPtTGohR8Yh | q-bramkarz-44.mp3 | Na liście cię nie ma. Na liście nikogo nie ma. |
+| 46 | Ochroniarz z Bramki | Warsaw Raw | 4sTkAZ73VySRfc1SEE97 | zulAVf858yPdervmIS70 | q-bramkarz-46.mp3 | Butelki zostają przy wejściu. |
+| 47 | Ochroniarz z Bramki | Warsaw Raw | 4sTkAZ73VySRfc1SEE97 | nRek23vNpbRyNVYQeT03 | q-bramkarz-47.mp3 | Ja jestem na umowie zlecenie. Ty zaraz będziesz na umowie z podłogą. |
+| 48 | Maniak Moshpitu | Martin | nlGXRqv9zk8sExaj47M0 | zsiYbCvr47nKZ4DSDFvT | q-maniak-48.mp3 | Ubezpieczenie? Moim ubezpieczeniem jest ściana śmierci! |
+| 49 | Maniak Moshpitu | Martin | nlGXRqv9zk8sExaj47M0 | 7ZgG7WFE0D8LzXJz8goq | q-maniak-49.mp3 | L4 po pogo nie dostaniesz. Sprawdzałem. |
+| 50 | Maniak Moshpitu | Martin | nlGXRqv9zk8sExaj47M0 | EnIyEk5q5Tae6gHgVmph | q-maniak-50.mp3 | Glany za czterysta złotych. Kolano z NFZ. |
+| 53 | Zbuntowany Roadie | Dorian | 6YA7KL6VKpKWMz5fDrs7 | Owc3TctqbsgtXMbypGxQ | q-roadie-53.mp3 | Umowa o dzieło. Dzieło: przenieś szafę. |
+| 54 | Zbuntowany Roadie | Dorian | 6YA7KL6VKpKWMz5fDrs7 | tZ7JGkNRhtQHcrohHn2d | q-roadie-54.mp3 | Ten kabel przeżył trzy zespoły i dwie upadłości. |
+| 55 | Zbuntowany Roadie | Dorian | 6YA7KL6VKpKWMz5fDrs7 | 4WBmfydMGTArjuCvTeiG | q-roadie-55.mp3 | Nie dotykaj! To nie moje, to z leasingu. |
+| 60 | Weteran Thrashu | Rafał | Pf3gemeo1TeJ5cCLFI3k | 9CYI0mu0KJ5C4pl8YUbh | q-weteran-60.mp3 | Grałem thrash, kiedy kaseta kosztowała pół wypłaty. |
+| 61 | Weteran Thrashu | Rafał | Pf3gemeo1TeJ5cCLFI3k | m7RBCwFSZgjuDcdKX7LE | q-weteran-61.mp3 | Nagrywaliśmy w piwnicy na magnetofon szwagra. |
+| 62 | Weteran Thrashu | Rafał | Pf3gemeo1TeJ5cCLFI3k | z076CidKooRfh6RdG5Ka | q-weteran-62.mp3 | Kiedyś teksty cięła cenzura. Teraz algorytm. |
+| 63 | Weteran Thrashu | Rafał | Pf3gemeo1TeJ5cCLFI3k | MA9qPgQEkyXULHYzfKt0 | q-weteran-63.mp3 | Za komuny nie było kasy. Teraz też nie ma. |
+| 65 | Królowa Moshpitu | Klara | bbmn0Y0Nfq3JSdGEZw3G | rJhSHBWgzBkr9kjCld0h | q-krolowa-65.mp3 | Glany z drugiej ręki, pięść z pierwszej! |
+| 68 | Rzeźnik z Zaplecza | Tomasz | bNwTHNehsVFANP3oAi0z | BzhEUBVDj9MebI34PCrT | q-rzeznik-68.mp3 | Mielę jak ZUS: regularnie i bez pytania. |
+| 69 | Rzeźnik z Zaplecza | Tomasz | bNwTHNehsVFANP3oAi0z | HVKZkBLP3KbLqgba8UEQ | q-rzeznik-69.mp3 | Pracuję na czarno. Jak twoje koszulki. |
+| 70 | Rzeźnik z Zaplecza | Tomasz | bNwTHNehsVFANP3oAi0z | Oqv0CMPzHIDDUqGbjZwi | q-rzeznik-70.mp3 | Zaplecze nie ma kamer. Rozumiemy się? |
+| 71 | Rzeźnik z Zaplecza | Tomasz | bNwTHNehsVFANP3oAi0z | p6wa1kKVE2dJAOI8OJ7D | q-rzeznik-71.mp3 | Tu się płaci gotówką i milczeniem. |
+| 72 | Władca Rzeźni | Metal Spire – Władca Rzeźni | wm24znRO1gdIEbXdwysh | ah4kyIPAOHudvIdPK9Fh | q-wladcaRzezni-72.mp3 | Moja rzeźnia ma stawkę zero. Zero VAT-u i zero litości. |
+| 73 | Władca Rzeźni | Metal Spire – Władca Rzeźni | wm24znRO1gdIEbXdwysh | ZmKl2P1J33LqAGowmKGo | q-wladcaRzezni-73.mp3 | Każdy zespół płaci haracz. Nazywamy to opłatą techniczną. |
+| 74 | Władca Rzeźni | Metal Spire – Władca Rzeźni | wm24znRO1gdIEbXdwysh | tzUJM3PXwedd60Uhbm2o | q-wladcaRzezni-74.mp3 | Kontrola skarbowa była tu raz. Została na zawsze. |
+| 75 | Władca Rzeźni | Metal Spire – Władca Rzeźni | wm24znRO1gdIEbXdwysh | V7ecggI3On3F6ZZ6cYrd | q-wladcaRzezni-75.mp3 | Tnę koszty. I basistów. |
+| 77 | Błotny Pogo-Maniak | Karol | MFzDxjx2bqXRuUCGoKgW | QBptuVG2MOzFFlsbdCyD | q-pogo-77.mp3 | Karnet za sześć stów, a toaleta i tak w błocie! |
+| 78 | Błotny Pogo-Maniak | Karol | MFzDxjx2bqXRuUCGoKgW | SSVoBIOOfNPLEmMfiF1E | q-pogo-78.mp3 | Mama myśli, że jestem na obozie językowym. |
+| 79 | Błotny Pogo-Maniak | Karol | MFzDxjx2bqXRuUCGoKgW | 6R7nXaqFDYsMY6YtawxJ | q-pogo-79.mp3 | Kąpiel? Liczy się tylko błoto i deszcz! |
