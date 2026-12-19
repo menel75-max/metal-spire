@@ -1322,6 +1322,7 @@ const AUDIO_FILES = {
   fSasiad:'vox/f-sasiad.mp3', fKrytyk:'vox/f-krytyk.mp3', fBywalec:'vox/f-bywalec.mp3', fBramkarz:'vox/f-bramkarz.mp3', fWeteran:'vox/f-weteran.mp3',
   fKrolowa:'vox/f-krolowa.mp3', fFos:'vox/f-fos.mp3', fDj:'vox/f-dj.mp3', fProducent:'vox/f-producent.mp3', fPaparazzi:'vox/f-paparazzi.mp3',
   fBasista:'vox/f-basista.mp3', fAkustyk:'vox/f-akustyk.mp3', fSupport:'vox/f-support.mp3', fRoadie:'vox/f-roadie.mp3',
+  fManiak:'vox/f-maniak.mp3', fLaser:'vox/f-laser.mp3', fVip:'vox/f-vip.mp3', fTechniczny:'vox/f-techniczny.mp3', fBanshee:'vox/f-banshee.mp3',
   // --- odgłosy ataków wrogów (wg nazwy ruchu, ATK_SFX) ---
   atk_bottle:'sfx/atk-bottle.mp3', atk_bite:'sfx/atk-bite.mp3', atk_hound:'sfx/atk-hound.mp3', atk_heavy:'sfx/atk-heavy.mp3', atk_blunt:'sfx/atk-blunt.mp3', atk_shove:'sfx/atk-shove.mp3', atk_mosh:'sfx/atk-mosh.mp3', atk_wod:'sfx/atk-wod.mp3', atk_blade:'sfx/atk-blade.mp3', atk_chain:'sfx/atk-chain.mp3', atk_riff:'sfx/atk-riff.mp3', atk_doom:'sfx/atk-doom.mp3', atk_scream:'sfx/atk-scream.mp3', atk_firecracker:'sfx/atk-firecracker.mp3', atk_flame:'sfx/atk-flame.mp3', atk_zap:'sfx/atk-zap.mp3', atk_bass:'sfx/atk-bass.mp3', atk_mud:'sfx/atk-mud.mp3', atk_flash:'sfx/atk-flash.mp3', atk_paper:'sfx/atk-paper.mp3', atk_pop:'sfx/atk-pop.mp3', atk_wail:'sfx/atk-wail.mp3',
   // --- odgłosy kart ataku gracza (wg id karty, CARD_SFX) ---
@@ -3003,7 +3004,7 @@ function hitPlayer(dmg,quiet){
   renderStatus();
 }
 /* Solo: własny dźwięk przy zagraniu, sygnał gdy Solo w ręce staje się gotowe */
-const FOE_BARK={sasiad:'fSasiad',krytyk:'fKrytyk',bywalec:'fBywalec',bramkarz:'fBramkarz',weteran:'fWeteran',krolowa:'fKrolowa',fos:'fFos',dj:'fDj',producent:'fProducent',paparazzi:'fPaparazzi',basista:'fBasista',akustyk:'fAkustyk',support:'fSupport',roadie:'fRoadie'};
+const FOE_BARK={sasiad:'fSasiad',krytyk:'fKrytyk',bywalec:'fBywalec',bramkarz:'fBramkarz',weteran:'fWeteran',krolowa:'fKrolowa',fos:'fFos',dj:'fDj',producent:'fProducent',paparazzi:'fPaparazzi',basista:'fBasista',akustyk:'fAkustyk',support:'fSupport',roadie:'fRoadie',maniak:'fManiak',laser:'fLaser',vip:'fVip',techniczny:'fTechniczny',banshee:'fBanshee'};
 // odgłos karty ataku gracza (gra raz na zagranie, przy pierwszym trafieniu)
 const CARD_SFX={statyw:'hit_statyw',piesc:'hit_statyw',kabel:'hit_kabel',petla:'hit_kabel',aspik:'hit_kabel',lancuch:'hit_lancuch',bicz:'hit_lancuch',butelka:'hit_butelka',glowa:'hit_glowa',headbutt:'hit_glowa',pogo:'hit_tlum',lokcie:'hit_tlum',circlepit:'hit_tlum',stagedive:'hit_dive',wall:'hit_szarza',gniew:'hit_szarza',szturm:'hit_barierka',ochroniarz:'hit_barierka',stopa:'hit_bebny',blast:'hit_bebny',solowka:'hit_bebny',crash:'hit_crash',dzwon:'hit_dzwon',riff:'hit_riff',tapping:'hit_riff',harmonia:'hit_riff',oddech:'hit_riff',struny:'hit_struny',divebomb:'hit_divebomb',sprzezenie:'hit_sprzezenie',glosniki:'hit_sprzezenie',fala:'hit_bas',niskie:'hit_bas',forteca:'hit_bas',niszczyciel:'hit_bas',ostatniBis:'hit_bas',wrzask:'hit_growl',growl:'hit_growl',blyskawica:'hit_blysk',piro:'hit_blysk',egzorcyzm:'hit_mrok',wyssanie:'hit_mrok',kielich:'hit_mrok',msza:'hit_mrok'};
 // odgłos ataku wroga wg nazwy ruchu (gra przy pierwszym trafieniu)

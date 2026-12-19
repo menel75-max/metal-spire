@@ -1,5 +1,5 @@
 {
-"version": "da051a6e37",
+"version": "6d1c6fb807",
 "files": {
 "assets/archetypes-2.webp": "f118e03d9e",
 "assets/archetypes-3.webp": "8c706bb6a1",
@@ -392,6 +392,7 @@
 "assets/vox/crowd-roar.mp3": "ff4671dac0",
 "assets/vox/crowd-whistle.mp3": "36ee3eb4b1",
 "assets/vox/f-akustyk.mp3": "4eb4939283",
+"assets/vox/f-banshee.mp3": "651482dbbc",
 "assets/vox/f-basista.mp3": "2c968cf275",
 "assets/vox/f-bramkarz.mp3": "227738f309",
 "assets/vox/f-bywalec.mp3": "427f98c0f6",
@@ -399,11 +400,15 @@
 "assets/vox/f-fos.mp3": "551a207dd7",
 "assets/vox/f-krolowa.mp3": "ace0e8b8d1",
 "assets/vox/f-krytyk.mp3": "289e948775",
+"assets/vox/f-laser.mp3": "f82ad3f828",
+"assets/vox/f-maniak.mp3": "52821d1ad9",
 "assets/vox/f-paparazzi.mp3": "8490ed3036",
 "assets/vox/f-producent.mp3": "5f07431929",
 "assets/vox/f-roadie.mp3": "7e2a0953a5",
 "assets/vox/f-sasiad.mp3": "54796e2eed",
 "assets/vox/f-support.mp3": "7aa82b4e71",
+"assets/vox/f-techniczny.mp3": "4f2267d643",
+"assets/vox/f-vip.mp3": "f885c098b2",
 "assets/vox/f-weteran.mp3": "41ff22a4f6",
 "assets/vox/hero-gig-1.mp3": "53e8b9a3c1",
 "assets/vox/hero-gig-2.mp3": "78cb3a3111",
@@ -444,7 +449,7 @@
 "assets/wydarzenia/lombard.webp": "9ec641c688",
 "assets/wydarzenia/menedzer.webp": "bb2676157d",
 "assets/wydarzenia/wrzask.webp": "a2f6fe5dfc",
-"index.html": "b5f04c88d1",
+"index.html": "acfb21e3a7",
 "manifest.webmanifest": "823f7750b9"
 }
 }
