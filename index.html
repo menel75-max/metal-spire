@@ -636,12 +636,16 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .old-record{font-size:12px;color:#c9a97a;letter-spacing:.5px}
 .old-record b{color:#fff}
 /* ================= PODGLĄD KARTY ================= */
-#cardPreview{position:absolute;left:50%;z-index:60;display:flex;flex-direction:column-reverse;align-items:center;gap:6px;pointer-events:none;opacity:0;transform:translate(-50%,16px) scale(.85);transition:opacity .16s,transform .2s cubic-bezier(.2,.9,.3,1.3)}
-#cardPreview.show{opacity:1;transform:translate(-50%,0) scale(1)}
-#cardPreview .pv-card{width:min(52vw,200px);height:auto;aspect-ratio:1/1.45;font-size:min(6.4vw,24px);box-shadow:0 0 0 .12em #fff,0 0 1.6em .4em rgba(255,200,80,.6),0 14px 30px rgba(0,0,0,.9)}
-#cardPreview .pv-card .cdesc{font-size:.66em}
-.pv-hint{font-size:11px;letter-spacing:.3px;color:#ffe9b0;background:rgba(0,0,0,.8);border:1px solid #6a5a3a;border-radius:10px;padding:4px 10px;text-align:center;max-width:250px}
-.pv-hint.bad{color:#ffb3b3;border-color:#7a2a2a}
+#cardPreview{position:absolute;left:5%;width:90%;z-index:60;pointer-events:none;visibility:hidden;opacity:0;transform:translateY(5px);transition:opacity .12s,transform .12s;
+  padding:9px 12px;border:1px solid #aa8555;border-left:4px solid #ecb958;border-radius:9px;background:linear-gradient(115deg,#231e1afa,#100f12fa);box-shadow:0 6px 20px #000b;text-align:left}
+#cardPreview.show{visibility:visible;opacity:1;transform:none;pointer-events:auto}
+#cardPreview .pv-row{display:flex;align-items:center;gap:8px;color:#ffda8a;font:700 15px/1.2 var(--ui)}
+.pv-row strong{flex:1;text-transform:uppercase}.pv-row small{color:#c4bdba}.pv-row b{background:#821823;border-radius:6px;padding:3px 7px;color:white;white-space:nowrap}
+.pv-desc{margin:5px 0;font:14px/1.28 Arial,sans-serif;color:#f5f2ee}
+.pv-desc b.up{color:#8bf394}.pv-desc b.down,.pv-hint.bad{color:#ff9999}
+.pv-hint{font:12px/1.2 var(--ui);color:#e4c792}
+@media(max-height:650px){#cardPreview{padding:6px 9px}.pv-desc{font-size:13px}}
+body.eco #cardPreview{transition:none}
 /* ================= KLĄTWY I PASYWKI ================= */
 .card.curse{border-color:#6b3fa0;background:linear-gradient(160deg,#24142e,#0e0a12)}
 .card.curse .cost{background:radial-gradient(circle at 35% 30%,#b07aff,#4a1d7a);box-shadow:0 0 .4em #a24bff}
@@ -879,7 +883,7 @@ html:fullscreen,html:-webkit-full-screen{background:#000}
 .fpi[data-foe]{pointer-events:auto;cursor:pointer;position:relative}.fpi[data-foe]::after{content:'';position:absolute;inset:-8px -4px}.fpi[data-foe]:active{transform:scale(.92)}
 #relicTip.intent-tip{border-color:#d0142c}#relicTip.intent-tip::before{border-bottom-color:#d0142c}
 #relicTip.intent-tip b{display:flex;align-items:center;gap:5px;color:#ffcf5a}#relicTip.intent-tip b img{width:22px;height:22px;object-fit:contain;flex:none}
-.fpi{display:inline-flex;align-items:center;gap:1px;background:rgba(0,0,0,.62);border:1px solid #000;border-radius:12px;padding:1px 5px 1px 1px;font:700 12px/1 var(--ui);color:#fff;text-shadow:0 0 3px #000}
+.fp-int{flex-wrap:wrap}.fpi{display:inline-flex;align-items:center;gap:2px;background:#09090bf5;border:1px solid #736663;border-radius:12px;padding:1px 5px 1px 1px;font:700 14px/1 var(--ui);color:#fff;text-shadow:0 0 3px #000}
 .fpi img{width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 1px #000)}
 .fpi.atak b,.fpi.multi b{color:#ff6a6a}.fpi.obrona b{color:#8fd0ff}.fpi.wzmocnienie b{color:#ffbe6b}.fpi.podatnosc b,.fpi.oslabienie b,.fpi.klatwa b{color:#d6a8ff}
 #scene:not(.multi) .foe-plate{display:block;width:120px;margin-left:-60px}
@@ -1060,13 +1064,13 @@ body.eco .eco-btn{border-color:#5fd35f;background:rgba(20,60,20,.7)}
   </div>
 
   <div id="hand">
-    <div id="hint">Dotknij kartę, potem dotknij ponownie albo przeciągnij w górę</div>
+    <div id="hint">W bok – przeglądaj · W górę – zagraj</div>
     <div class="pile" id="drawPile"><b id="drawCount">0</b><small>TALIA</small></div>
     <div class="pile" id="discardPile"><b id="discardCount">0</b><small>ODRZUT</small></div>
   </div>
 
   <div id="flash"></div>
-  <div id="cardPreview"></div>
+  <div id="cardPreview" aria-live="polite" aria-atomic="true"></div>
   <div id="combo"></div>
   <div id="picker" class="hidden"><div class="pk-box"><div class="pk-title" id="pkTitle"></div><div class="pk-grid" id="pkGrid"></div><button class="btn ghost" id="pkSkip">Pomiń</button></div></div>
   <div id="relicTip"></div>
@@ -2331,11 +2335,16 @@ const PASSIVES={
 const foePassive=k=>S&&S.foes.some(f=>f.hp>0&&!f.dead&&f.def.passive===k);
 /* Czy kartę da się teraz zagrać (Decybele + blokady bossów) */
 const rawCost=c=>{ cCost.raw=true; try{ return cCost(c); } finally{ cCost.raw=false; } };
-function canPlayNow(c){ if(cCost(c)>S.energy) return false; const d=CARDS[c.id],t=d.type;
-  if(t!=='curse'&&rawCost(c)===0&&(foePassive('zeroBan')||foePassive('cisza'))) return false;
-  if(d.solo&&!soloReady(d)) return false;
-  if(foePassive('bpm')&&(S.playedTurn||0)>=4) return false; return true; }
-
+function cardBlock(c){
+  if(cCost(c)>S.energy) return 'Brakuje '+(cCost(c)-S.energy)+' dB';
+  const d=CARDS[c.id];
+  if(d.solo&&!soloReady(d)) return 'Solo: '+d.soloTxt;
+  if(d.type!=='curse'&&rawCost(c)===0&&(foePassive('zeroBan')||foePassive('cisza')))
+    return (foePassive('cisza')?'Strefa ciszy':'Rzeźnia')+' – karty za 0 dB są zablokowane';
+  if(foePassive('bpm')&&(S.playedTurn||0)>=4) return '240 BPM – limit 4 kart na turę';
+  return '';
+}
+function canPlayNow(c){ return !cardBlock(c); }
 
 /* =====================================================================
    ⚙️ STAN GRY
@@ -2667,24 +2676,21 @@ function layoutHand(){
   });
   updatePreview();
 }
-/* Podgląd karty: po dotknięciu duża, czytelna karta nad ręką (nie zasłania jej palec) */
-let previewUid=null;
+// The preview uses the same modifiers, cost and restrictions as the hand.
+function previewHTML(c){
+  const reason=cardBlock(c),d=CARDS[c.id];
+  return `<div class="pv-row"><small>${S.hand.indexOf(c)+1}/${S.hand.length}</small><strong>${d.name}${isUp(c)?'+':''}</strong><b>${cCost(c)} dB</b></div>
+    <div class="pv-desc">${descFor(c)}</div>
+    <div class="pv-hint${reason?' bad':''}">${reason||'Dotknij karty ponownie lub przeciągnij ją w górę'}</div>`;
+}
 function updatePreview(){
-  const pv=$('cardPreview'); if(!pv) return;
-  const c=S&&S.selected&&S.hand.find(x=>x.uid===S.selected);
-  if(!c||S.busy||S.over||(typeof drag!=='undefined'&&drag&&drag.moved)){ pv.classList.remove('show'); previewUid=null; return; }
-  const d=CARDS[c.id],ok=cCost(c)<=S.energy;
-  if(previewUid!==c.uid){
-    previewUid=c.uid;
-    pv.innerHTML=`<div class="${cardClass(c.id,c.up)} static pv-card">${cardHTML(c.id,c.up)}</div>`+
-      `<div class="pv-hint ${ok?'':'bad'}">${ok?'👆 Dotknij ponownie lub przeciągnij w górę, by zagrać':'🔇 Za mało Decybeli'}</div>`;
-    const g=gameEl.getBoundingClientRect(),h=handEl.getBoundingClientRect();
-    const el=cardEls.get(c.uid),ch=cardSize().ch,top=h.top+(el&&el._y!=null?el._y:0)-ch*.1;
-    pv.style.bottom=Math.max(8,g.bottom-top+4)+'px';
-    pv.classList.remove('show'); void pv.offsetWidth;
-  } else pv.querySelector('.pv-hint').className='pv-hint '+(ok?'':'bad');
+  const pv=$('cardPreview'),c=S?.hand.find(x=>x.uid===S.selected);
+  if(!c||S.busy||S.over||drag?.moved){ pv.classList.remove('show'); return; }
+  pv.innerHTML=previewHTML(c);
+  pv.style.bottom=(gameEl.clientHeight-Math.floor(sceneEl.clientHeight*.73))+'px';
   pv.classList.add('show');
 }
+$('cardPreview').addEventListener('click',()=>{ if(S&&!S.busy){ S.selected=null; layoutHand(); } });
 async function drawCards(n){
   for(let k=0;k<n;k++){
     if(S.hand.length>=10) break;
@@ -2885,10 +2891,8 @@ async function playCard(uid){
   if(S.busy||S.over) return;
   const idx=S.hand.findIndex(c=>c.uid===uid); if(idx<0) return;
   const c=S.hand[idx],d=CARDS[c.id],el=cardEls.get(uid);
-  if(cCost(c)>S.energy){ anim(energyEl,'nope'); floatText(energyEl,'Za mało decybeli!','info'); S.selected=null; layoutHand(); return; }
-  if(d.solo&&!soloReady(d)){ anim(el,'nope'); floatText(energyEl,'🎸 SOLO: '+d.soloTxt,'info'); S.selected=null; layoutHand(); return; }
-  if(d.type!=='curse'&&rawCost(c)===0&&(foePassive('zeroBan')||foePassive('cisza'))){ anim(el,'nope'); floatText(energyEl,foePassive('cisza')?'🔇 STREFA CISZY: karty za 0 dB zablokowane':'🔪 RZEŹNIA: karty za 0 dB zablokowane','curse'); S.selected=null; layoutHand(); return; }
-  if(foePassive('bpm')&&(S.playedTurn||0)>=4){ floatText(energyEl,'🥁 240 BPM: limit 4 kart na turę','curse'); S.selected=null; layoutHand(); return; }
+  const reason=cardBlock(c);
+  if(reason){ anim(cCost(c)>S.energy?energyEl:el,'nope'); floatText(energyEl,reason,'curse'); S.selected=null; layoutHand(); return; }
   S.busy=true; S.selected=null; S.played++; $('hint').style.opacity=0;
   if(cCost(c)===0&&d.type!=='curse') audio.play('cardZero');
   S.hand.splice(idx,1); cardEls.delete(uid); S.energy-=cCost(c); if(S.bisFree&&d.type!=='curse'){ S.bisFree=false; floatText(energyEl,'🔥 BIS: karta za 0 dB','info'); } renderStatus(); layoutHand();
@@ -2944,7 +2948,7 @@ async function startPlayerTurn(){
 async function endTurn(){
   clearTimeout(autoEndTimer);
   if(S.busy||S.over) return;
-  S.busy=true; S.selected=null; renderStatus();
+  S.busy=true; S.selected=null; updatePreview(); renderStatus();
   if(S.bleed>0){ S.hp=Math.max(0,S.hp-S.bleed); floatText(heroEl,'🩸 -'+S.bleed,'dmg'); anim(heroEl,'hit'); S.bleed--; renderStatus(); if(S.hp<=0) return gameOver(); await sleep(350); }
   const mud=S.hand.filter(c=>c.id==='bloto').length;
   if(mud){ S.energyDebt=(S.energyDebt||0)+mud; floatText(energyEl,'🥾 BŁOTO: −'+mud+' dB w nast. turze','curse'); }
@@ -3935,19 +3939,36 @@ overlayEl.addEventListener('click',e=>{
 });
 
 /* ---------- STEROWANIE DOTYKIEM ---------- */
+function handGesture(dx,dy){
+  if(Math.hypot(dx,dy)<=16) return '';
+  return Math.abs(dx)>Math.abs(dy)*1.25?'browse':'play';
+}
+function browseIndex(start,dx,step,count){
+  const stride=Math.max(22,Math.min(46,step));
+  return Math.max(0,Math.min(count-1,start+Math.sign(dx)*Math.round(Math.abs(dx)/stride)));
+}
 let drag=null;
 handEl.addEventListener('pointerdown',e=>{
+  if(drag||e.isPrimary===false||e.button!==0) return;
   const el=e.target.closest('.card');
   if(!el){ if(S.selected){ S.selected=null; layoutHand(); } return; }
   if(S.busy||S.over) return;
   e.preventDefault();
-  drag={el,uid:+el.dataset.uid,sx:e.clientX,sy:e.clientY,moved:false,dy:0};
+  const uid=+el.dataset.uid,index=S.hand.findIndex(c=>c.uid===uid);
+  if(index<0) return;
+  drag={el,uid,index,step:cardSize().step,pointer:e.pointerId,previous:S.selected,sx:e.clientX,sy:e.clientY,moved:false,dy:0};
   try{ el.setPointerCapture(e.pointerId); }catch(_){}
 });
 handEl.addEventListener('pointermove',e=>{
-  if(!drag) return;
+  if(!drag||drag.pointer!==e.pointerId||S.busy||S.over) return;
   const dx=e.clientX-drag.sx, dy=e.clientY-drag.sy; drag.dy=dy;
-  if(!drag.moved&&Math.hypot(dx,dy)>16){ drag.moved=true; S.selected=drag.uid; layoutHand(); drag.el.classList.add('dragging'); }
+  if(!drag.mode) drag.mode=handGesture(dx,dy);
+  if(drag.mode==='browse'){
+    const c=S.hand[browseIndex(drag.index,dx,drag.step,S.hand.length)];
+    if(c&&S.selected!==c.uid){ S.selected=c.uid; layoutHand(); }
+    return;
+  }
+  if(!drag.moved&&drag.mode==='play'){ drag.moved=true; S.selected=drag.uid; layoutHand(); drag.el.classList.add('dragging'); }
   if(drag.moved){
     const el=drag.el; el.style.transition='none';
     el.style.transform=`translate(${el._x+dx}px,${el._y+dy}px) rotate(${dx*.05}deg) scale(1.12)`;
@@ -3955,8 +3976,12 @@ handEl.addEventListener('pointermove',e=>{
   }
 });
 function endDrag(cancel,ev){
-  if(!drag) return; const d=drag; drag=null;
+  if(!drag||drag.pointer!==ev.pointerId) return; const d=drag; drag=null;
   d.el.classList.remove('dragging','ready');
+  if(S.busy||S.over) return;
+  if(cancel){ S.selected=d.previous; layoutHand(); return; }
+  // Horizontal browsing never plays a card, even when released over an enemy.
+  if(d.mode==='browse') return;
   if(d.moved){
     const over=!cancel&&ev&&S.foes.length>1?foeAt(ev.clientX,ev.clientY):null; if(over) setTarget(over,true);
     if(!cancel&&(over||d.dy<-cardSize().ch*.45)) playCard(d.uid);
@@ -3967,7 +3992,8 @@ function endDrag(cancel,ev){
   }
 }
 handEl.addEventListener('pointerup',e=>endDrag(false,e));
-handEl.addEventListener('pointercancel',()=>endDrag(true));
+handEl.addEventListener('pointercancel',e=>endDrag(true,e));
+handEl.addEventListener('lostpointercapture',e=>endDrag(true,e));
 
 sceneEl.addEventListener('click',e=>{
   if(e.target.closest('.fpi')||performance.now()-intentTapAt<700) return; // stuknięcie w ikonę zamiaru tylko pokazuje dymek
@@ -3988,7 +4014,7 @@ function syncViewport(){
   const scene=Math.min(H*.525,Math.max(H*.5,H-78-W*.464-148));
   gameEl.style.setProperty('--scene-height',Math.floor(scene)+'px');
   Weather.resize(); if(MenuFx.on) MenuFx.resize();
-  if(S){ previewUid=null; layoutHand(); }
+  if(S){ layoutHand(); }
   if(overlayEl.classList.contains('tourmap')&&S?.si!=null) fitMap(TRASA[S.si].act);
 }
 let viewportFrame=0;
