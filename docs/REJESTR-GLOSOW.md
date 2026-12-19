@@ -146,3 +146,61 @@ Wybór użytkownika z `docs/PROPOZYCJE-KWESTII.md` (nr 135 z poprawką użytkown
 | 138 | Władca Ciszy | Metal Spire – Władca Ciszy | gFQakNpAwEtYaq92qtva | NJVk5AXNhiZzS5jEVOXV | q-wladcaCiszy-138.mp3 | Najlepszy koncert to ten bez hałasu. I bez kosztów. |
 | 139 | Władca Ciszy | Metal Spire – Władca Ciszy | gFQakNpAwEtYaq92qtva | HLAIEEpsBsBOJezTSZ6y | q-wladcaCiszy-139.mp3 | Zamykam kluby. Decybel po decybelu. |
 | 142 | Władca Ciszy | Metal Spire – Władca Ciszy | gFQakNpAwEtYaq92qtva | udfINRw2LMjboPuAMLQA | q-wladcaCiszy-142.mp3 | Skargi sąsiadów to moje paliwo. |
+
+## Kwestie sarkastyczne – partia 3 (19.12.2026)
+Runda 2 propozycji (bez US/ZUS/RODO), wybór użytkownika (165 i 193 z poprawkami). eleven_v4, 1 ujęcie, flow IjIqsZOlv9pKHBR1PYvh, -18 LUFS.
+Dawni bossowie Starej Trasy dostali nowe głosy z polskiej biblioteki; ich kwestie są w `VOX_QUIPS` pod pełną nazwą postaci.
+Lektor: `LEKTOR_QUIPS` – jedna losowa po starcie trasy i 15% szans po wygranej zwykłej walce (metalowiec 30%).
+
+| Nr | Postać | Głos | Voice ID | Generation ID | Plik | Tekst |
+|---|---|---|---|---|---|---|
+| 158 | Metalowiec | Adam – Approachable and Raspy | o11yegU3CL24TZ1qcm6b | MNlSoQi46JqlJOHKEEEu | q-hero-158.mp3 | Gram w trzech zespołach. Próby mamy w jednym garażu. |
+| 159 | Metalowiec | Adam – Approachable and Raspy | o11yegU3CL24TZ1qcm6b | 8p5A9hiQv0wAyt6ZAi3m | q-hero-159.mp3 | Kostkę zgubiłem w drugim utworze. Ambicje w pierwszym. |
+| 160 | Metalowiec | Adam – Approachable and Raspy | o11yegU3CL24TZ1qcm6b | qGabrWu0FgEGk9SU1cQj | q-hero-160.mp3 | Mama pyta, kiedy prawdziwa praca. Jutro, mamo. Po bisie! |
+| 163 | Lektor | Metal Spire – Lektor | ja0zt2XgYKR7tU8MAjiv | rDDPSI5KMPJEulWBUnec | q-lektor-163.mp3 | Merch dostępny przy wyjściu! Rozmiar jeden: za duży! |
+| 164 | Lektor | Metal Spire – Lektor | ja0zt2XgYKR7tU8MAjiv | 250Ynh8P6HUSG3VbQhyN | q-lektor-164.mp3 | Na scenę wchodzi gwiazda wieczoru… zaraz po próbie dźwięku! |
+| 165 | Lektor | Metal Spire – Lektor | ja0zt2XgYKR7tU8MAjiv | WwhR6OppxloIglDLTheC | q-lektor-165.mp3 | Prosimy nie rzucać na scenę butelek – szkoda kaucji pięćdziesiąt groszy! |
+| 166 | Fałszujący Basista | Hubert | KhfdX4niDeMJpuDrWRaF | WAGtrGFnh5Po6o67JqvT | q-basista-166.mp3 | Stroję się od dziewięćdziesiątego ósmego. |
+| 167 | Fałszujący Basista | Hubert | KhfdX4niDeMJpuDrWRaF | ua2Cd57bLyen6SGJnVXz | q-basista-167.mp3 | Basista to gitarzysta, który się poddał. Ale z godnością. |
+| 168 | Fałszujący Basista | Hubert | KhfdX4niDeMJpuDrWRaF | GYCYXsbNbX5ya04V2KVA | q-basista-168.mp3 | Na plakacie mnie nie ma. Na scenie też mnie nie słychać. |
+| 169 | Fałszujący Basista | Hubert | KhfdX4niDeMJpuDrWRaF | shw5eWLI1pU6tBed5PG7 | q-basista-169.mp3 | Cztery struny i jedna nadzieja: że perkusista pomyli się pierwszy. |
+| 170 | Królowa Moshpitu | Klara | bbmn0Y0Nfq3JSdGEZw3G | oLHl8zTjfq4a3om4h8UY | q-krolowa-170.mp3 | Krąg się sam nie zrobi. Rozsuwać się! |
+| 171 | Królowa Moshpitu | Klara | bbmn0Y0Nfq3JSdGEZw3G | loJ4TtRQHoi9WthgW6EN | q-krolowa-171.mp3 | Pozer? Pokaż naszywki. Szyte ręcznie, nie z sieciówki. |
+| 173 | Królowa Moshpitu | Klara | bbmn0Y0Nfq3JSdGEZw3G | frM25CmCkC9bqMZqosrp | q-krolowa-173.mp3 | Ściana śmierci? Dla mnie to rozgrzewka. |
+| 175 | Festiwalowy Ochroniarz FOS | Jarosław | ihTsqWCgsTDbANOCuZD2 | rrKQaEG0xQlRKRTHo3w4 | q-fos-175.mp3 | Opaska nie ta. Koncert nie ten. Bramka po lewej. |
+| 176 | Festiwalowy Ochroniarz FOS | Jarosław | ihTsqWCgsTDbANOCuZD2 | LkEgK6egY1EizsDZacFN | q-fos-176.mp3 | Barierka nie jest instrumentem. Proszę z niej zejść. |
+| 179 | Weteran Pola Namiotowego | Tomek | 0ay66p7SVfAYrmas5ygt | fywrQXDA7fVkzwZ4OORj | q-namiot-179.mp3 | Mój śpiwór pamięta trzy headlinery i jedną powódź. |
+| 180 | Weteran Pola Namiotowego | Tomek | 0ay66p7SVfAYrmas5ygt | V4DeNdZSsV3FqwnMBhOr | q-namiot-180.mp3 | Śledź od namiotu to mój jedyny majątek. |
+| 181 | Weteran Pola Namiotowego | Tomek | 0ay66p7SVfAYrmas5ygt | QBYrszVUU2pehcMe696L | q-namiot-181.mp3 | Prysznic? Raz w roku. Na festiwalu jazzowym. |
+| 183 | Władca Błota i Deszczu | Metal Spire – Władca Błota | jgl2uYarchbLY0MobceZ | ZhrCx5mfJWwVH2PzVjyZ | q-wladcaBlota-183.mp3 | Deszcz pada tylko wtedy, gdy gracie solówkę. |
+| 184 | Władca Błota i Deszczu | Metal Spire – Władca Błota | jgl2uYarchbLY0MobceZ | QJqaM6GGKayCqfTG9x35 | q-wladcaBlota-184.mp3 | Białe buty? Za chwilę brązowe. |
+| 185 | Władca Błota i Deszczu | Metal Spire – Władca Błota | jgl2uYarchbLY0MobceZ | JKLpmJXUTlW1heNL4U6r | q-wladcaBlota-185.mp3 | Błoto pamięta każdy festiwal. Ja też. |
+| 188 | Cyber-DJ | Milan | Pi85ZJmCbQNBRhQJ2nsi | WkzwDN5AS07FdZk3FF3j | q-dj-188.mp3 | Gitarę zastąpiłem przyciskiem. Gitarzystę też. |
+| 189 | Cyber-DJ | Milan | Pi85ZJmCbQNBRhQJ2nsi | 4zd6ilzSwwuIMF0fJDPG | q-dj-189.mp3 | Zagrałem dziś trzy sety. Wszystkie z jednego pendrive’a. |
+| 192 | Laserowy Ochroniarz | Maciej v2 | uYdQvzQCLvm4TYMhpGQ8 | dPv70x3df8NGv9JPY4zH | q-laser-192.mp3 | Świecę ludziom w oczy. Zawodowo. |
+| 193 | Laserowy Ochroniarz | Maciej v2 | uYdQvzQCLvm4TYMhpGQ8 | zFlGEzAmTCUOjhWHBbcE | q-laser-193.mp3 | Identyfikator poproszę. |
+| 196 | Neonowy Raver | Rafał – Shorts | n43FS3PKCYT1oBmytSND | Hpj0rWUOZeFEl187bmUV | q-raver-196.mp3 | Sto czterdzieści BPM to dla mnie spacer! |
+| 197 | Neonowy Raver | Rafał – Shorts | n43FS3PKCYT1oBmytSND | vaDowdYDXz3h4rjFw15e | q-raver-197.mp3 | Czarne koszulki? Słaba widoczność w nocy. |
+| 200 | Mechaniczny Perkusista | Metal Spire – Mechaniczny Perkusista | 2KFDWkHjkeheQnxV7bJk | gyyxnuxiBMktWDG531W1 | q-perkusista-200.mp3 | Nie potrzebuję przerwy. Ani piwa. Ani oklasków. |
+| 201 | Mechaniczny Perkusista | Metal Spire – Mechaniczny Perkusista | 2KFDWkHjkeheQnxV7bJk | Jsm408OD87LkAALyRBbA | q-perkusista-201.mp3 | Wykryto błąd w rytmie. Źródło: ty. |
+| 202 | Ochroniarz VIP | Paul | bpLiXadLIBTlejk7KIRg | BIuYOlWeH92OsUMtGo0I | q-vip-202.mp3 | Strefa VIP: drink gratis, godność za dopłatą. |
+| 203 | Ochroniarz VIP | Paul | bpLiXadLIBTlejk7KIRg | Uo07lc69CqKewzCrVEin | q-vip-203.mp3 | Sponsor w pierwszym rzędzie, fani za barierką. |
+| 205 | Ochroniarz VIP | Paul | bpLiXadLIBTlejk7KIRg | ZNMZZOA6GHJ4HLB3Zta1 | q-vip-205.mp3 | Bez zaproszenia nie wchodzisz. Z zaproszeniem też się zastanowię. |
+| 206 | Trójgłowy Ogar Moshpitu | Adrian | uPeXyAUvljDRLYs8zgwt | JNYSTwt9H3GsmB7jrI1R | q-ogar-206.mp3 | Trzy głowy, trzy etaty, jedna miska. |
+| 207 | Trójgłowy Ogar Moshpitu | Adrian | uPeXyAUvljDRLYs8zgwt | z7k8Vu4VSsxrcmfl4tb1 | q-ogar-207.mp3 | Szczekam na pozerów. Pracy mam pełne łapy. |
+| 209 | Trójgłowy Ogar Moshpitu | Adrian | uPeXyAUvljDRLYs8zgwt | l2YAJyGPhfrKonUcHs0N | q-ogar-209.mp3 | Aport? Tylko kostką do gitary. |
+| 211 | Opętana Marionetka | Pola – Głęboki naturalny (nowy) | lqJpYZ185uAhVny7fXot | EdH30FFwbKvGfxyBpWO3 | q-marionetka-211.mp3 | Sznurki trzyma wytwórnia. Ja tylko macham. |
+| 212 | Opętana Marionetka | Pola – Głęboki naturalny (nowy) | lqJpYZ185uAhVny7fXot | qXi9BSXhmg3RbTywjUk8 | q-marionetka-212.mp3 | Wolność artystyczna? Wpisz w aneks. |
+| 213 | Opętana Marionetka | Pola – Głęboki naturalny (nowy) | lqJpYZ185uAhVny7fXot | 3k27AN2kclRikQWtnMKV | q-marionetka-213.mp3 | Tańczę, jak mi menedżer zagra. |
+| 214 | Cień z Ognistymi Oczami | Bruno Siak – suspense & thrill (nowy) | JxVKcxm9wtnCYEs8V00p | vXDOWzMStsrdFpfDwZqW | q-cien-214.mp3 | Gram tylko w zaciemnionych klubach. |
+| 215 | Cień z Ognistymi Oczami | Bruno Siak – suspense & thrill (nowy) | JxVKcxm9wtnCYEs8V00p | O1nKxHxOUFJgdlZ84lMP | q-cien-215.mp3 | Oczy mi płoną. Jak budżet na promocję. |
+| 216 | Cień z Ognistymi Oczami | Bruno Siak – suspense & thrill (nowy) | JxVKcxm9wtnCYEs8V00p | wFNxicdCDAeeF8DGQ13N | q-cien-216.mp3 | Jestem cieniem dawnej gwiazdy. Dosłownie. |
+| 217 | Piekielny Demon | Patryk – Deep and Mysterious (nowy) | 6NJSmKqvyC5gS4qslstw | QJW6J2ZsaWvdEPWFiZFn | q-demon-217.mp3 | Sprzedałeś duszę za kontrakt? Czytałeś drobny druk? |
+| 218 | Piekielny Demon | Patryk – Deep and Mysterious (nowy) | 6NJSmKqvyC5gS4qslstw | kWLNDoDz483JYpgyahwt | q-demon-218.mp3 | Ogień w gratisie. Siarka płatna osobno. |
+| 219 | Piekielny Demon | Patryk – Deep and Mysterious (nowy) | 6NJSmKqvyC5gS4qslstw | 0V0mJ1MABTfGUpqUHTXp | q-demon-219.mp3 | W piekle też jest lista gości. Ciebie na niej nie ma. |
+| 220 | Żelazny Kolos | Matthew – Deep, Strong (nowy) | 28so2yP9L8SycxQrLqK5 | IznalWF5Jbzux5NktyXy | q-kolos-220.mp3 | Ciężki jak przegląd techniczny busa zespołu. |
+| 221 | Żelazny Kolos | Matthew – Deep, Strong (nowy) | 28so2yP9L8SycxQrLqK5 | K2lJyaGoTf5TgsufdFzj | q-kolos-221.mp3 | Para i hałas. Jak na każdej próbie. |
+| 222 | Żelazny Kolos | Matthew – Deep, Strong (nowy) | 28so2yP9L8SycxQrLqK5 | wylNFUL3QZoU5tAq3FY6 | q-kolos-222.mp3 | Jestem z żelaza. Jak tour manager w dniu wypłaty. |
+| 223 | Bestia Pełni Księżyca | Marcin Polish Narrator (nowy) | GvFYRPRytx7jphnfTmpN | b0qtI78TbdZQ2A7ehthS | q-bestia-223.mp3 | Wyję przy pełni. Wy przy strojeniu. |
+| 224 | Bestia Pełni Księżyca | Marcin Polish Narrator (nowy) | GvFYRPRytx7jphnfTmpN | nxe2PDiTXKL0wnRfPuzD | q-bestia-224.mp3 | Gryzę jak recenzja w poniedziałek. |
+| 225 | Bestia Pełni Księżyca | Marcin Polish Narrator (nowy) | GvFYRPRytx7jphnfTmpN | SKgC2Vbd8zG7dsKG8PJz | q-bestia-225.mp3 | Pełnia raz w miesiącu. Próby też. |
