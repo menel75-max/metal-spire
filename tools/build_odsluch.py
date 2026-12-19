@@ -73,14 +73,20 @@ for name in extra['old_bosses']:
 
 total = sum(g.count('class="track"') for g in groups)
 head = open(os.path.join(ROOT, 'tools', 'odsluch_head.html'), encoding='utf8').read()
+# Sekcja „Do zatwierdzenia” (nagrania z odsluch/audio, jeszcze nie w grze) – utrzymywana ręcznie
+def opt(name):
+    f = os.path.join(ROOT, 'tools', name); return open(f, encoding='utf8').read() if os.path.exists(f) else ''
+pending, pending_js = opt('odsluch_pending.html'), opt('odsluch_pending.js')
+PLAYERS_JS = ("const players=[...document.querySelectorAll('audio')];"
+    "for(const a of players){a.addEventListener('play',()=>{for(const b of players)if(b!==a)b.pause();});"
+    "a.addEventListener('error',()=>{a.closest('.track').querySelector('.status').textContent='Nie udało się odtworzyć. Spróbuj pobrać MP3.';});}")
 body = (f'<body><main><header><h1>Metal Spire · Odsłuch</h1><a href="../">Powrót do gry</a></header>'
-        f'<p>Wszystkie głosy z gry: {len(groups)} postaci, {total} nagrań. Wszystko poniżej jest w grze.</p>'
+        + pending +
+        f'<h2>W grze</h2><p>Wszystkie głosy z gry: {len(groups)} postaci, {total} nagrań.</p>'
         f'<input id="q" type="search" placeholder="Szukaj postaci lub tekstu…" aria-label="Szukaj">'
         + ''.join(groups) +
         '</main><script>'
-        "const players=[...document.querySelectorAll('audio')];"
-        "for(const a of players){a.addEventListener('play',()=>{for(const b of players)if(b!==a)b.pause();});"
-        "a.addEventListener('error',()=>{a.closest('.track').querySelector('.status').textContent='Nie udało się odtworzyć. Spróbuj pobrać MP3.';});}"
+        + (pending_js or PLAYERS_JS) +
         "const q=document.getElementById('q'),who=[...document.querySelectorAll('.who')];"
         "q.addEventListener('input',()=>{const s=q.value.trim().toLowerCase();for(const d of who){const hit=!s||d.textContent.toLowerCase().includes(s);d.hidden=!hit;d.open=!!s&&hit;}});"
         '</script></body></html>\n')
