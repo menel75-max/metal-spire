@@ -1323,7 +1323,7 @@ const AUDIO_FILES = {
   fKrolowa:'vox/f-krolowa.mp3', fFos:'vox/f-fos.mp3', fDj:'vox/f-dj.mp3', fProducent:'vox/f-producent.mp3', fPaparazzi:'vox/f-paparazzi.mp3',
   fBasista:'vox/f-basista.mp3', fAkustyk:'vox/f-akustyk.mp3', fSupport:'vox/f-support.mp3', fRoadie:'vox/f-roadie.mp3',
   fManiak:'vox/f-maniak.mp3', fLaser:'vox/f-laser.mp3', fVip:'vox/f-vip.mp3', fTechniczny:'vox/f-techniczny.mp3', fBanshee:'vox/f-banshee.mp3',
-  fWlasciciel:'vox/f-wlasciciel.mp3', fRzeznik:'vox/f-rzeznik.mp3', fPogo:'vox/f-pogo.mp3', fOgar:'vox/f-ogar.mp3',
+  fWlasciciel:'vox/f-wlasciciel.mp3', fSzczur1:'vox/f-szczur-1.mp3', fSzczur2:'vox/f-szczur-2.mp3', fSzczur3:'vox/f-szczur-3.mp3', fRzeznik:'vox/f-rzeznik.mp3', fPogo:'vox/f-pogo.mp3', fOgar:'vox/f-ogar.mp3',
   // --- sarkastyczne kwestie (docs/PROPOZYCJE-KWESTII.md, numery jak w pliku) ---
   qSasiad11:'vox/q-sasiad-11.mp3', qSasiad12:'vox/q-sasiad-12.mp3', qSasiad13:'vox/q-sasiad-13.mp3',
   qHero1:'vox/q-hero-1.mp3', qHero4:'vox/q-hero-4.mp3',
@@ -3036,7 +3036,7 @@ function hitPlayer(dmg,quiet){
   renderStatus();
 }
 /* Solo: własny dźwięk przy zagraniu, sygnał gdy Solo w ręce staje się gotowe */
-const FOE_BARK={sasiad:'fSasiad',krytyk:'fKrytyk',bywalec:'fBywalec',bramkarz:'fBramkarz',weteran:'fWeteran',krolowa:'fKrolowa',fos:'fFos',dj:'fDj',producent:'fProducent',paparazzi:'fPaparazzi',basista:'fBasista',akustyk:'fAkustyk',support:'fSupport',roadie:'fRoadie',maniak:'fManiak',laser:'fLaser',vip:'fVip',techniczny:'fTechniczny',banshee:'fBanshee',wlasciciel:'fWlasciciel',rzeznik:'fRzeznik',pogo:'fPogo',ogar:'fOgar'};
+const FOE_BARK={sasiad:'fSasiad',krytyk:'fKrytyk',bywalec:'fBywalec',bramkarz:'fBramkarz',weteran:'fWeteran',krolowa:'fKrolowa',fos:'fFos',dj:'fDj',producent:'fProducent',paparazzi:'fPaparazzi',basista:'fBasista',akustyk:'fAkustyk',support:'fSupport',roadie:'fRoadie',maniak:'fManiak',laser:'fLaser',vip:'fVip',techniczny:'fTechniczny',banshee:'fBanshee',wlasciciel:'fWlasciciel',rzeznik:'fRzeznik',pogo:'fPogo',ogar:'fOgar',szczur:['fSzczur1','fSzczur2','fSzczur3']};
 // odgłos karty ataku gracza (gra raz na zagranie, przy pierwszym trafieniu)
 const CARD_SFX={statyw:'hit_statyw',piesc:'hit_statyw',kabel:'hit_kabel',petla:'hit_kabel',aspik:'hit_kabel',lancuch:'hit_lancuch',bicz:'hit_lancuch',butelka:'hit_butelka',glowa:'hit_glowa',headbutt:'hit_glowa',pogo:'hit_tlum',lokcie:'hit_tlum',circlepit:'hit_tlum',stagedive:'hit_dive',wall:'hit_szarza',gniew:'hit_szarza',szturm:'hit_barierka',ochroniarz:'hit_barierka',stopa:'hit_bebny',blast:'hit_bebny',solowka:'hit_bebny',crash:'hit_crash',dzwon:'hit_dzwon',riff:'hit_riff',tapping:'hit_riff',harmonia:'hit_riff',oddech:'hit_riff',struny:'hit_struny',divebomb:'hit_divebomb',sprzezenie:'hit_sprzezenie',glosniki:'hit_sprzezenie',fala:'hit_bas',niskie:'hit_bas',forteca:'hit_bas',niszczyciel:'hit_bas',ostatniBis:'hit_bas',wrzask:'hit_growl',growl:'hit_growl',blyskawica:'hit_blysk',piro:'hit_blysk',egzorcyzm:'hit_mrok',wyssanie:'hit_mrok',kielich:'hit_mrok',msza:'hit_mrok'};
 // odgłos ataku wroga wg nazwy ruchu (gra przy pierwszym trafieniu)
@@ -3368,7 +3368,7 @@ async function startWave(i){
     if(bk){ audio.say('annTBoss'+bk,300+intro); audio.say('b'+bk+'Spawn',300+intro+BOSS_ANN_LEN[bk]*1000+250); }
     else if(def.elite){ audio.say('annTElite',t); t+=3900; }
     // okrzyk jednego z wrogów grupy: zawsze przy elicie, w zwykłej walce 60% szans
-    if(!bk){ const talk=[def,...(def.adds||[])].map(d=>FOE_BARK[d.img]).filter(Boolean);
+    if(!bk){ const talk=[def,...(def.adds||[])].flatMap(d=>[].concat(FOE_BARK[d.img]||[]));
       if(talk.length&&(def.elite||Math.random()<.6)) audio.say(talk[Math.random()*talk.length|0],t); } }
   else if(firstOfStage||def.endless) audio.say(def.endless?'annBis':'annStage'+(i+1),250+intro);
   if(!def.bonus&&(!def.img||def.boss)) setTimeout(()=>audio.play(def.img?'crowdRoar':'boss'+(ei+1)+'Spawn'),(def.endless?1500:2100)+intro);

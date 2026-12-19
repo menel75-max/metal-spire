@@ -1,5 +1,5 @@
 {
-"version": "f0e12af6c5",
+"version": "c7639cba4d",
 "files": {
 "assets/archetypes-2.webp": "f118e03d9e",
 "assets/archetypes-3.webp": "8c706bb6a1",
@@ -410,6 +410,9 @@
 "assets/vox/f-rzeznik.mp3": "094908b5e1",
 "assets/vox/f-sasiad.mp3": "54796e2eed",
 "assets/vox/f-support.mp3": "7aa82b4e71",
+"assets/vox/f-szczur-1.mp3": "574806432a",
+"assets/vox/f-szczur-2.mp3": "06578238ba",
+"assets/vox/f-szczur-3.mp3": "471905a9e7",
 "assets/vox/f-techniczny.mp3": "4f2267d643",
 "assets/vox/f-vip.mp3": "f885c098b2",
 "assets/vox/f-weteran.mp3": "41ff22a4f6",
@@ -507,7 +510,7 @@
 "assets/wydarzenia/lombard.webp": "9ec641c688",
 "assets/wydarzenia/menedzer.webp": "bb2676157d",
 "assets/wydarzenia/wrzask.webp": "a2f6fe5dfc",
-"index.html": "61f08040af",
+"index.html": "3f116dc739",
 "manifest.webmanifest": "823f7750b9"
 }
 }

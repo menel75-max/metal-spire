@@ -34,7 +34,7 @@ Model: eleven_v4. Flow: IjIqsZOlv9pKHBR1PYvh.
 | Błotny Pogo-Maniak | Karol | MFzDxjx2bqXRuUCGoKgW | RLuvnZaIYOMRCUwCMgSy | f-pogo.mp3 | Białe trampki? Odważna decyzja. |
 | Trójgłowy Ogar Moshpitu | Adrian | uPeXyAUvljDRLYs8zgwt | MQXxc8gub9ECsT75EQet | f-ogar.mp3 | Trzy głowy. Jedna lista utworów. |
 
-Szczur: poprzednia próbka odrzucona, nie jest wdrożona.
+Szczur: okrzyki na wejście zatwierdzone 19.12.2026 i wdrożone (patrz niżej).
 
 ## Kwestie sarkastyczne – partia 1 (19.12.2026)
 Wybór użytkownika z `docs/PROPOZYCJE-KWESTII.md` (numery jak w tamtym pliku, część z poprawkami użytkownika). Model: eleven_v4, 1 ujęcie na kwestię, te same głosy co dotąd. Flow: IjIqsZOlv9pKHBR1PYvh. Przycięta cisza, -18 LUFS, mono 128 kbps.
@@ -103,3 +103,12 @@ Szczur – głos „Parasyte – Dweller in the Deep-Dark” (zaakceptowany prze
 | 56 | Szalony Pirotechnik | Casper | D8ErlhVOf4GjkEycIO7I | g6FhcxsSfM3zQNUPV8T7 | q-pirotechnik-56.mp3 | Pozwolenia? Mam zapalniczkę i odwagę! |
 | 57 | Szalony Pirotechnik | Casper | D8ErlhVOf4GjkEycIO7I | 4iJHSj9gnUXnRSB81wEA | q-pirotechnik-57.mp3 | Przyjechała straż pożarna! Myśleli, że to część występu! |
 | 58 | Szalony Pirotechnik | Casper | D8ErlhVOf4GjkEycIO7I | 7xzWaEqrvrbUzdrvIZN6 | q-pirotechnik-58.mp3 | Ubezpieczyciel rozłączył się przy słowie „sufit”! |
+
+### Szczur – okrzyki na wejście do walki (zatwierdzone 19.12.2026)
+Głos „Parasyte – Dweller in the Deep-Dark” (k1fCGnhRbXzd6bzwlD2B), eleven_v4, próbki z `odsluch/`. `FOE_BARK.szczur` losuje jeden z trzech.
+
+| Plik | Generation ID | Tekst |
+|---|---|---|
+| f-szczur-1.mp3 | jGMi2qAcNv6DCbRaDGpd | Sss... Jeszcze jeden riff i przegryzę wam kable! |
+| f-szczur-2.mp3 | ugQhfcpCIIV7mTcd9Pz0 | Nawet kanalizacja lepiej brzmi! |
+| f-szczur-3.mp3 | HVDUIh4xEBpYZHxMVp4Q | Wy macie zespół, ja mam czterysta kuzynów! |

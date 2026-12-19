@@ -1,5 +1,5 @@
 {
-  "status": "do_zatwierdzenia",
+  "status": "zatwierdzone_wdrozone",
   "model": "eleven_v4",
   "voice": "Parasyte - Dweller in the Deep-Dark",
   "voice_id": "k1fCGnhRbXzd6bzwlD2B",
@@ -12,7 +12,8 @@
       "text": "Sss... Jeszcze jeden riff i przegryzę wam kable!",
       "prompt": "[hisses] Sss... [rapid nasal rasp, whistling sibilants, angry] Jeszcze jeden riff i przegryzę wam kable!",
       "generation_id": "jGMi2qAcNv6DCbRaDGpd",
-      "duration_secs": 5.36
+      "duration_secs": 5.36,
+      "game_file": "assets/vox/f-szczur-1.mp3"
     },
     {
       "id": "szczur-07",
@@ -20,7 +21,8 @@
       "text": "Nawet kanalizacja lepiej brzmi!",
       "prompt": "[quick, raspy, nasal creature voice, hissing sibilants, sarcastic] Nawet kanalizacja lepiej brzmi!",
       "generation_id": "ugQhfcpCIIV7mTcd9Pz0",
-      "duration_secs": 2.88
+      "duration_secs": 2.88,
+      "game_file": "assets/vox/f-szczur-2.mp3"
     },
     {
       "id": "szczur-10",
@@ -28,7 +30,8 @@
       "text": "Wy macie zespół, ja mam czterysta kuzynów!",
       "prompt": "[fast, hissing nasal rasp, mischievous] Wy macie zespół, ja mam czterysta kuzynów!",
       "generation_id": "HVDUIh4xEBpYZHxMVp4Q",
-      "duration_secs": 3.52
+      "duration_secs": 3.52,
+      "game_file": "assets/vox/f-szczur-3.mp3"
     }
   ]
 }
