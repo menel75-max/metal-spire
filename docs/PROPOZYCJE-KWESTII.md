@@ -246,3 +246,113 @@ Bez prawdziwych marek, zespołów, festiwali i osób. Nazwy instytucji (US, ZUS,
 155. Wyję przy pełni. Wy przy PIT-ach.
 156. Pełnia raz w miesiącu. ZUS też.
 157. Gryzę jak odsetki za zwłokę.
+
+---
+
+# Runda 2 – propozycje dla postaci z mniej niż 3 kwestiami (19.12.2026)
+Bez aluzji do urzędu skarbowego, ZUS-u i RODO. Numeracja ciągła (od 158). W nawiasie: ile kwestii postać ma już w grze.
+
+**Metalowiec (2)**
+158. Gram w trzech zespołach. Próby mamy w jednym garażu.
+159. Kostkę zgubiłem w drugim utworze. Ambicje w pierwszym.
+160. Mama pyta, kiedy prawdziwa praca. Jutro, mamo. Po bisie.
+161. Wzmacniacz z drugiej ręki, uszy z pierwszej. Na razie.
+
+**Lektor (1)**
+162. Panie i panowie! Organizator obiecuje, że tym razem prąd wytrzyma!
+163. Merch dostępny przy wyjściu! Rozmiar jeden: za duży!
+164. Na scenę wchodzi gwiazda wieczoru… zaraz po próbie dźwięku!
+165. Prosimy nie rzucać na scenę butelek. Pełnych szkoda!
+
+**Fałszujący Basista (2)**
+166. Stroję się od dziewięćdziesiątego ósmego.
+167. Basista to gitarzysta, który się poddał. Ale z godnością.
+168. Na plakacie mnie nie ma. Na scenie też mnie nie słychać.
+169. Cztery struny i jedna nadzieja: że perkusista pomyli się pierwszy.
+
+**Królowa Moshpitu (1)**
+170. Krąg się sam nie zrobi. Rozsuwać się!
+171. Pozer? Pokaż naszywki. Szyte ręcznie, nie z sieciówki.
+172. Glany zasznurowane. Litość niekoniecznie.
+173. Ściana śmierci? Dla mnie to rozgrzewka.
+
+**Festiwalowy Ochroniarz FOS (2)**
+174. Proszę się rozejść, to strefa sponsora.
+175. Opaska nie ta. Koncert nie ten. Bramka po lewej.
+176. Barierka nie jest instrumentem. Proszę z niej zejść.
+177. Mam krótkofalówkę i zero cierpliwości.
+
+**Weteran Pola Namiotowego (2)**
+178. Czterdzieści festiwali. Ani razu nie widziałem sceny.
+179. Mój śpiwór pamięta trzy headlinery i jedną powódź.
+180. Śledź od namiotu to mój jedyny majątek.
+181. Prysznic? Raz w roku. Na festiwalu jazzowym.
+
+**Władca Błota i Deszczu – boss (0)**
+182. Koncert odwołany z powodu pogody. Pogoda to ja.
+183. Deszcz pada tylko wtedy, gdy gracie solówkę.
+184. Białe buty? Za chwilę brązowe.
+185. Błoto pamięta każdy festiwal. Ja też.
+
+**Cyber-DJ (0)**
+186. Metal nie ma dropu. Dlatego nie ma bookingu.
+187. Wasz zespół: pięciu ludzi, jedna gaża. Ja: jeden ja, pięć gaż.
+188. Gitarę zastąpiłem przyciskiem. Gitarzystę też.
+189. Zagrałem dziś trzy sety. Wszystkie z jednego pendrive'a.
+
+**Laserowy Ochroniarz (1)**
+190. Skaner mówi: karnet nieopłacony.
+191. Laser klasy czwartej. Cierpliwość klasy zero.
+192. Świecę ludziom w oczy. Zawodowo.
+193. Identyfikator poproszę. Ten z hologramem, nie z długopisu.
+
+**Neonowy Raver (1)**
+194. Neon to też światopogląd.
+195. Woda za piętnaście złotych. To jest dopiero hardcore.
+196. Sto czterdzieści BPM to dla mnie spacer.
+197. Czarne koszulki? Słaba widoczność w nocy.
+
+**Mechaniczny Perkusista – boss (1)**
+198. Mój metronom ma lepszy kontrakt niż ty.
+199. Zastąpiłem trzech perkusistów. Żaden nie dostał odprawy.
+200. Nie potrzebuję przerwy. Ani piwa. Ani oklasków.
+201. Wykryto błąd w rytmie. Źródło: ty.
+
+**Ochroniarz VIP (1)**
+202. Strefa VIP: drink gratis, godność za dopłatą.
+203. Sponsor w pierwszym rzędzie, fani za barierką.
+204. Opaska złota, uprzejmość brązowa.
+205. Bez zaproszenia nie wchodzisz. Z zaproszeniem też się zastanowię.
+
+**Trójgłowy Ogar Moshpitu (2)**
+206. Trzy głowy, trzy etaty, jedna miska.
+207. Szczekam na pozerów. Pracy mam pełne łapy.
+208. Każda głowa chce innego bisu.
+209. Aport? Tylko kostką do gitary.
+
+**Stara Trasa – dawni bossowie (0, potrzebny nowy głos)**
+*Opętana Marionetka*
+210. Ktoś za mnie podpisał kontrakt. Teraz ja tańczę.
+211. Sznurki trzyma wytwórnia. Ja tylko macham.
+212. Wolność artystyczna? Wpisz w aneks.
+213. Tańczę, jak mi menedżer zagra.
+
+*Cień z Ognistymi Oczami*
+214. Gram tylko w zaciemnionych klubach.
+215. Oczy mi płoną. Jak budżet na promocję.
+216. Jestem cieniem dawnej gwiazdy. Dosłownie.
+
+*Piekielny Demon*
+217. Sprzedałeś duszę za kontrakt? Czytałeś drobny druk?
+218. Ogień w gratisie. Siarka płatna osobno.
+219. W piekle też jest lista gości. Ciebie na niej nie ma.
+
+*Żelazny Kolos*
+220. Ciężki jak przegląd techniczny busa zespołu.
+221. Para i hałas. Jak na każdej próbie.
+222. Jestem z żelaza. Jak tour manager w dniu wypłaty.
+
+*Bestia Pełni Księżyca*
+223. Wyję przy pełni. Wy przy strojeniu.
+224. Gryzę jak recenzja w poniedziałek.
+225. Pełnia raz w miesiącu. Próby też.
