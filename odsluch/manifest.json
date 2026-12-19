@@ -1,5 +1,5 @@
 {
-  "status": "zatwierdzone_wdrozone",
+  "status": "do_zatwierdzenia",
   "model": "eleven_v4",
   "voice": "Parasyte - Dweller in the Deep-Dark",
   "voice_id": "k1fCGnhRbXzd6bzwlD2B",
@@ -13,7 +13,7 @@
       "prompt": "[hisses] Sss... [rapid nasal rasp, whistling sibilants, angry] Jeszcze jeden riff i przegryzę wam kable!",
       "generation_id": "jGMi2qAcNv6DCbRaDGpd",
       "duration_secs": 5.36,
-      "game_file": "assets/vox/f-szczur-1.mp3"
+      "status": "zatwierdzona"
     },
     {
       "id": "szczur-07",
@@ -22,16 +22,60 @@
       "prompt": "[quick, raspy, nasal creature voice, hissing sibilants, sarcastic] Nawet kanalizacja lepiej brzmi!",
       "generation_id": "ugQhfcpCIIV7mTcd9Pz0",
       "duration_secs": 2.88,
-      "game_file": "assets/vox/f-szczur-2.mp3"
+      "status": "zatwierdzona"
     },
     {
       "id": "szczur-10",
-      "file": "audio/szczur-10.mp3",
-      "text": "Wy macie zespół, ja mam czterysta kuzynów!",
-      "prompt": "[fast, hissing nasal rasp, mischievous] Wy macie zespół, ja mam czterysta kuzynów!",
-      "generation_id": "HVDUIh4xEBpYZHxMVp4Q",
-      "duration_secs": 3.52,
-      "game_file": "assets/vox/f-szczur-3.mp3"
+      "file": "audio/szczur-10-v2.mp3",
+      "text": "Wy macie zespół, ja mam czterystu kuzynów!",
+      "prompt": "[fast, hissing nasal rasp, mischievous] Wy macie zespół, ja mam czterystu kuzynów!",
+      "generation_id": "MeVJ7dQSWEraX0Hg0ON0",
+      "duration_secs": 3.44,
+      "status": "do_zatwierdzenia"
     }
-  ]
+  ],
+  "ogar": {
+    "voice": "Malyx - Echoey, Menacing and Deep Demon",
+    "voice_id": "vfaqCOvlrKi4Zp7C2IAm",
+    "model": "eleven_v4",
+    "takes_per_line": 1,
+    "items": [
+      {
+        "id": "ogar-03",
+        "file": "audio/ogar-03.mp3",
+        "text": "Na liście cię nie ma! Żadna z głów cię nie zna!",
+        "prompt": "[deep guttural growl] [loud, snarling beast] Na liście cię nie ma! [growls] Żadna z głów cię nie zna!",
+        "generation_id": "XhpG1kR3tOWsBUZfVfy9",
+        "duration_secs": 6.32,
+        "status": "do_zatwierdzenia"
+      },
+      {
+        "id": "ogar-04",
+        "file": "audio/ogar-04.mp3",
+        "text": "Wrrr... Kto ci dał przepustkę?!",
+        "prompt": "[low dog growl] [hoarse, booming shout] Kto ci dał przepustkę?! [growls]",
+        "generation_id": "VlttUlboHvdsrpByMvsv",
+        "duration_secs": 4.24,
+        "status": "do_zatwierdzenia"
+      },
+      {
+        "id": "ogar-05",
+        "file": "audio/ogar-05.mp3",
+        "text": "Piekło jest pełne! Zapisz się na następny koncert!",
+        "prompt": "[loud, guttural, raspy] Piekło jest pełne! [snarls] Zapisz się na następny koncert!",
+        "generation_id": "ZLAESHBzl2rPmROQnsgT",
+        "duration_secs": 4.72,
+        "status": "do_zatwierdzenia"
+      },
+      {
+        "id": "ogar-07",
+        "file": "audio/ogar-07.mp3",
+        "text": "Jedna głowa sprawdza bilety. Druga regulamin. Trzecia nie ma cierpliwości!",
+        "prompt": "[deep growl, harsh booming voice] Jedna głowa sprawdza bilety. [growls] Druga regulamin. [snarls, shouting] Trzecia nie ma cierpliwości!",
+        "generation_id": "qonP5rFEbSEanqhmEdVF",
+        "duration_secs": 7.92,
+        "status": "do_zatwierdzenia"
+      }
+    ]
+  }
 }
