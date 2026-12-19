@@ -133,7 +133,7 @@ Wybór użytkownika z `docs/PROPOZYCJE-KWESTII.md` (nr 135 z poprawką użytkown
 | 116 | Natrętny Paparazzi | Matt | 2llmX0Y95w2k29vWD9Tf | ARKILx1cOGG4jFhNwpbK | q-paparazzi-116.mp3 | Prawo do wizerunku? Słodkie. |
 | 118 | Ochroniarz VIP | Paul | bpLiXadLIBTlejk7KIRg | qCNt3uQI9eBjCfrNg6LG | q-vip-118.mp3 | Lista gości dłuższa niż setlista. |
 | 121 | Król Popu | Metal Spire – Król Popu | Nu3Pswr6eWimc3tVsxqv | 2wp7GJ4hNjrQWq3yX8jW | q-krolPopu-121.mp3 | Kochani! Śpiewam z playbacku, płacę z dotacji! |
-| 124 | Król Popu | Metal Spire – Król Popu | Nu3Pswr6eWimc3tVsxqv | w7NVvRyxR9nW6z3eheJ5 | q-krolPopu-124.mp3 | Dni Miasta płacą mi więcej niż wam trzy płyty. |
+| 124 | Król Popu | Metal Spire – Król Popu | Nu3Pswr6eWimc3tVsxqv | w7NVvRyxR9nW6z3eheJ5 | q-krolPopu-124.mp3 | Dni Miasta płacą mi więcej za pół godziny występu, niż wam nazbiera się z wydania trzech płyt. |
 | 125 | Król Popu | Metal Spire – Król Popu | Nu3Pswr6eWimc3tVsxqv | 50xl5mgpnee2n2DIi4kM | q-krolPopu-125.mp3 | Metal? Uroczy. Tylko nie mieści się w ramówce. |
 | 127 | Piekielny Techniczny | Edmund | o3G3wOQ1hQ513RtGHo6Z | tFvvnNT8EhJ0hljc8PT4 | q-techniczny-127.mp3 | Kable z piekła, przejściówki z hurtowni. |
 | 128 | Piekielny Techniczny | Edmund | o3G3wOQ1hQ513RtGHo6Z | m1jAqe3r3jqbz4zhpn8x | q-techniczny-128.mp3 | Prąd jest. Tylko agregat nieopłacony. |
@@ -229,3 +229,6 @@ Nagrane od nowa: f-vip (nvb0sdRARXN5va3RnLDk), q-vip-118 (jdqHKEf8lFxcBGFOHTLz),
 ## Chciwy Producent – nowy głos (19.12.2026)
 Zaprojektowany głos „Metal Spire – Chciwy Producent” (hDduaAM38XnW7MmUz644): ok. 55–60 lat, z cygarem, zachrypnięty od alkoholu i dymu (propozycja 3). Zastępuje „Krzysztof”. eleven_v4, 1 ujęcie, z naturalnymi przerywnikami (wdech, chrząknięcie, „hmm”, „eee”, „no…”), -15 LUFS.
 Nagrane od nowa: f-producent (ex07xTFO6WFt5S65kShk), q-producent-108 (ZlaXk2Jzex2255YaDFGg), q-producent-110 (OJvaEvQygCzHfTyudDoE), q-producent-112 (3j7XsSJMSPdoBVCMF5Px).
+
+## Król Popu – zmiana kwestii 124 (19.12.2026)
+Nowy tekst: „Dni Miasta płacą mi więcej za pół godziny występu, niż wam nazbiera się z wydania trzech płyt.” Głos bez zmian (Metal Spire – Król Popu, Nu3Pswr6eWimc3tVsxqv), generacja ZVP5m0wJCdHySW9unrbW, -15 LUFS.
