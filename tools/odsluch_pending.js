@@ -1,5 +1,0 @@
-const players=[...document.querySelectorAll('audio')];
-for(const a of players){a.addEventListener('play',()=>{for(const b of players)if(b!==a)b.pause();});a.addEventListener('error',()=>{a.closest('.track').querySelector('.status').textContent='Nie udało się odtworzyć. Spróbuj pobrać MP3.';});}
-const checks=[...document.querySelectorAll('input[type=checkbox]')],select=document.getElementById('selection'),btn=document.getElementById('copy'),result=document.getElementById('result');
-function update(){const parts=[];for(const [id,name] of [['szczur','Szczura'],['ogar','Ogara']]){const values=checks.filter(x=>x.checked&&x.dataset.character===id).map(x=>x.value);if(values.length)parts.push('Zatwierdzam kwestie '+name+': '+values.join(', ')+'.');}select.value=parts.join(' ');btn.disabled=!parts.length;result.textContent='';}
-checks.forEach(x=>x.addEventListener('change',update));btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(select.value);result.textContent='Skopiowano. Wklej tekst w czacie.';}catch{select.focus();select.select();result.textContent='Zaznaczyłem tekst. Skopiuj go ręcznie.';}});

@@ -1,5 +1,5 @@
 {
-  "status": "do_zatwierdzenia",
+  "status": "zatwierdzone_wdrozone",
   "model": "eleven_v4",
   "voice": "Parasyte - Dweller in the Deep-Dark",
   "voice_id": "k1fCGnhRbXzd6bzwlD2B",
@@ -13,7 +13,7 @@
       "prompt": "[hisses] Sss... [rapid nasal rasp, whistling sibilants, angry] Jeszcze jeden riff i przegryzę wam kable!",
       "generation_id": "jGMi2qAcNv6DCbRaDGpd",
       "duration_secs": 5.36,
-      "status": "zatwierdzona"
+      "status": "wdrozona"
     },
     {
       "id": "szczur-07",
@@ -22,7 +22,7 @@
       "prompt": "[quick, raspy, nasal creature voice, hissing sibilants, sarcastic] Nawet kanalizacja lepiej brzmi!",
       "generation_id": "ugQhfcpCIIV7mTcd9Pz0",
       "duration_secs": 2.88,
-      "status": "zatwierdzona"
+      "status": "wdrozona"
     },
     {
       "id": "szczur-10",
@@ -31,7 +31,8 @@
       "prompt": "[fast, hissing nasal rasp, mischievous] Wy macie zespół, ja mam czterystu kuzynów!",
       "generation_id": "MeVJ7dQSWEraX0Hg0ON0",
       "duration_secs": 3.44,
-      "status": "do_zatwierdzenia"
+      "status": "wdrozona",
+      "game_file": "assets/vox/f-szczur-3.mp3"
     }
   ],
   "ogar": {
@@ -47,7 +48,8 @@
         "prompt": "[deep guttural growl] [loud, snarling beast] Na liście cię nie ma! [growls] Żadna z głów cię nie zna!",
         "generation_id": "XhpG1kR3tOWsBUZfVfy9",
         "duration_secs": 6.32,
-        "status": "do_zatwierdzenia"
+        "status": "wdrozona",
+        "game_file": "assets/vox/q-ogar-m3.mp3"
       },
       {
         "id": "ogar-04",
@@ -56,7 +58,8 @@
         "prompt": "[low dog growl] [hoarse, booming shout] Kto ci dał przepustkę?! [growls]",
         "generation_id": "VlttUlboHvdsrpByMvsv",
         "duration_secs": 4.24,
-        "status": "do_zatwierdzenia"
+        "status": "wdrozona",
+        "game_file": "assets/vox/q-ogar-m4.mp3"
       },
       {
         "id": "ogar-05",
@@ -65,7 +68,8 @@
         "prompt": "[loud, guttural, raspy] Piekło jest pełne! [snarls] Zapisz się na następny koncert!",
         "generation_id": "ZLAESHBzl2rPmROQnsgT",
         "duration_secs": 4.72,
-        "status": "do_zatwierdzenia"
+        "status": "wdrozona",
+        "game_file": "assets/vox/q-ogar-m5.mp3"
       },
       {
         "id": "ogar-07",
@@ -74,8 +78,11 @@
         "prompt": "[deep growl, harsh booming voice] Jedna głowa sprawdza bilety. [growls] Druga regulamin. [snarls, shouting] Trzecia nie ma cierpliwości!",
         "generation_id": "qonP5rFEbSEanqhmEdVF",
         "duration_secs": 7.92,
-        "status": "do_zatwierdzenia"
+        "status": "wdrozona",
+        "game_file": "assets/vox/q-ogar-m7.mp3"
       }
-    ]
+    ],
+    "status": "wdrozone",
+    "note": "Wszystkie kwestie Ogara w grze nagrane głosem Malyx (19.12.2026)."
   }
 }

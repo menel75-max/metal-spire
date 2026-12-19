@@ -204,3 +204,11 @@ Lektor: `LEKTOR_QUIPS` – jedna losowa po starcie trasy i 15% szans po wygranej
 | 223 | Bestia Pełni Księżyca | Marcin Polish Narrator (nowy) | GvFYRPRytx7jphnfTmpN | b0qtI78TbdZQ2A7ehthS | q-bestia-223.mp3 | Wyję przy pełni. Wy przy strojeniu. |
 | 224 | Bestia Pełni Księżyca | Marcin Polish Narrator (nowy) | GvFYRPRytx7jphnfTmpN | nxe2PDiTXKL0wnRfPuzD | q-bestia-224.mp3 | Gryzę jak recenzja w poniedziałek. |
 | 225 | Bestia Pełni Księżyca | Marcin Polish Narrator (nowy) | GvFYRPRytx7jphnfTmpN | SKgC2Vbd8zG7dsKG8PJz | q-bestia-225.mp3 | Pełnia raz w miesiącu. Próby też. |
+
+## Trójgłowy Ogar – zmiana głosu na Malyx (19.12.2026)
+Głos: „Malyx – Echoey, Menacing and Deep Demon” (vfaqCOvlrKi4Zp7C2IAm), eleven_v4, 1 ujęcie, -15 LUFS. Wszystkie kwestie Ogara w grze mówi teraz Malyx.
+- Nagrane od nowa: f-ogar (ZS4ZaAefRlHBpBFlDvvn), q-ogar-135 (fneTqZ0ZfbgFy9ReqPr4), q-ogar-136 (PVVKfCRyChtxKrf3Tpwx), q-ogar-206 (6gZXzwUuaaM3qvRplINw), q-ogar-207 (ijxwE3l9hG7ZesLGPM1C), q-ogar-209 (PirzpTgToduyLWEUUq3K).
+- Dodane z panelu odsłuchu: q-ogar-m3 (XhpG1kR3tOWsBUZfVfy9), q-ogar-m4 (VlttUlboHvdsrpByMvsv), q-ogar-m5 (ZLAESHBzl2rPmROQnsgT), q-ogar-m7 (qonP5rFEbSEanqhmEdVF).
+
+## Szczur – poprawiona kwestia (19.12.2026)
+f-szczur-3: „Wy macie zespół, ja mam czterystu kuzynów!” (MeVJ7dQSWEraX0Hg0ON0), zastępuje wersję „czterysta”.
