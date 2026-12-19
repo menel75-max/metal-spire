@@ -24,3 +24,14 @@ Model: eleven_v4. Flow: IjIqsZOlv9pKHBR1PYvh.
 | Piekielny Techniczny | Edmund | o3G3wOQ1hQ513RtGHo6Z | iFGVclOlmcGuAHgSxLxQ | f-techniczny.mp3 | Kto podpisał ten kabel? |
 | Banshee Dysfunkcji | Małgorzata | TnepOWvCpmm2lVT4EIHB | ybKqJLDBF2E2iPUugOE3 | f-banshee.mp3 | Mój szept ma własny wzmacniacz. |
 
+## Trzecia partia zatwierdzona 19.12.2026
+Model: eleven_v4. Flow: IjIqsZOlv9pKHBR1PYvh.
+
+| Postać | Głos | Voice ID | Generation ID | Plik | Tekst |
+|---|---|---|---|---|---|
+| Właściciel Piwnicy | Kamil | k4pwbpzo9LzBgpVEqamn | 54RKI3xzf2OPMRYD4abg | f-wlasciciel.mp3 | Scena ma cztery metry. Ambicje większe. |
+| Rzeźnik z Zaplecza | Tomasz | bNwTHNehsVFANP3oAi0z | Z5PsEAuW5DTzWSAXyBVw | f-rzeznik.mp3 | Grafik napięty jak struna E. |
+| Błotny Pogo-Maniak | Karol | MFzDxjx2bqXRuUCGoKgW | RLuvnZaIYOMRCUwCMgSy | f-pogo.mp3 | Białe trampki? Odważna decyzja. |
+| Trójgłowy Ogar Moshpitu | Adrian | uPeXyAUvljDRLYs8zgwt | MQXxc8gub9ECsT75EQet | f-ogar.mp3 | Trzy głowy. Jedna lista utworów. |
+
+Szczur: poprzednia próbka odrzucona, nie jest wdrożona.
