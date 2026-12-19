@@ -1,5 +1,5 @@
 {
-"version": "c7639cba4d",
+"version": "a6a895f4db",
 "files": {
 "assets/archetypes-2.webp": "f118e03d9e",
 "assets/archetypes-3.webp": "8c706bb6a1",
@@ -257,10 +257,12 @@
 "assets/sfx/atk-firecracker.mp3": "f8ca976e36",
 "assets/sfx/atk-flame.mp3": "d29edcbb4a",
 "assets/sfx/atk-flash.mp3": "1d55b08a3c",
+"assets/sfx/atk-glowstick.mp3": "f96a26e38b",
 "assets/sfx/atk-heavy.mp3": "fbda3a89c9",
 "assets/sfx/atk-hound.mp3": "0971290f3d",
 "assets/sfx/atk-mosh.mp3": "5041195df4",
 "assets/sfx/atk-mud.mp3": "8036514a6e",
+"assets/sfx/atk-neonpogo.mp3": "18171783ac",
 "assets/sfx/atk-paper.mp3": "c8a29dc946",
 "assets/sfx/atk-pop.mp3": "8b03a7bba0",
 "assets/sfx/atk-riff.mp3": "387ef868b8",
@@ -280,6 +282,7 @@
 "assets/sfx/boss-pop-spawn.mp3": "6144932d5f",
 "assets/sfx/boss-rzeznia-death.mp3": "809661f6de",
 "assets/sfx/boss-rzeznia-spawn.mp3": "bd9e5e624a",
+"assets/sfx/buff-raver.mp3": "75e640cd53",
 "assets/sfx/buff.mp3": "ab64bdd2c8",
 "assets/sfx/burn-tick.mp3": "c236573860",
 "assets/sfx/burn.mp3": "b08fd09b96",
@@ -319,6 +322,7 @@
 "assets/sfx/hit-struny.mp3": "5a6100a7a7",
 "assets/sfx/hit-szarza.mp3": "c84751277c",
 "assets/sfx/hit-tlum.mp3": "2bdba582e1",
+"assets/sfx/hurt-raver.mp3": "c68fe00175",
 "assets/sfx/hurt.mp3": "0c5aa86a7d",
 "assets/sfx/hype-1.mp3": "89869d8ff2",
 "assets/sfx/hype-2.mp3": "a73ee4a413",
@@ -510,7 +514,7 @@
 "assets/wydarzenia/lombard.webp": "9ec641c688",
 "assets/wydarzenia/menedzer.webp": "bb2676157d",
 "assets/wydarzenia/wrzask.webp": "a2f6fe5dfc",
-"index.html": "3f116dc739",
+"index.html": "47c280bff7",
 "manifest.webmanifest": "823f7750b9"
 }
 }
