@@ -39,7 +39,7 @@ Szczur: poprzednia próbka odrzucona, nie jest wdrożona.
 ## Kwestie sarkastyczne – partia 1 (19.12.2026)
 Wybór użytkownika z `docs/PROPOZYCJE-KWESTII.md` (numery jak w tamtym pliku, część z poprawkami użytkownika). Model: eleven_v4, 1 ujęcie na kwestię, te same głosy co dotąd. Flow: IjIqsZOlv9pKHBR1PYvh. Przycięta cisza, -18 LUFS, mono 128 kbps.
 Odtwarzanie: wrogowie – co druga okazja na komentarz przy karcie wroga (`voxQuip`), tekst kwestii jako napis; metalowiec – 30% po wygranej zwykłej walce (`HERO_QUIPS`); lektor – po starcie trasy.
-Wstrzymane (brak dotychczasowego głosu w grze): 36, 38, 39 (Szczur), 56, 57, 58 (Pirotechnik).
+Szczur (36, 38, 39) i Pirotechnik (56, 57, 58) – patrz uzupełnienie niżej.
 
 | Nr | Postać | Głos | Voice ID | Generation ID | Plik | Tekst |
 |---|---|---|---|---|---|---|
@@ -91,3 +91,15 @@ Wstrzymane (brak dotychczasowego głosu w grze): 36, 38, 39 (Szczur), 56, 57, 58
 | 77 | Błotny Pogo-Maniak | Karol | MFzDxjx2bqXRuUCGoKgW | QBptuVG2MOzFFlsbdCyD | q-pogo-77.mp3 | Karnet za sześć stów, a toaleta i tak w błocie! |
 | 78 | Błotny Pogo-Maniak | Karol | MFzDxjx2bqXRuUCGoKgW | SSVoBIOOfNPLEmMfiF1E | q-pogo-78.mp3 | Mama myśli, że jestem na obozie językowym. |
 | 79 | Błotny Pogo-Maniak | Karol | MFzDxjx2bqXRuUCGoKgW | 6R7nXaqFDYsMY6YtawxJ | q-pogo-79.mp3 | Kąpiel? Liczy się tylko błoto i deszcz! |
+
+### Uzupełnienie partii 1 (19.12.2026)
+Szczur – głos „Parasyte – Dweller in the Deep-Dark” (zaakceptowany przez użytkownika); Pirotechnik – nowy głos „Casper – Energetic & Natural” (zwariowany, szybki, podniecony).
+
+| Nr | Postać | Głos | Voice ID | Generation ID | Plik | Tekst |
+|---|---|---|---|---|---|---|
+| 36 | Zmutowany Szczur Piwniczny | Parasyte | k1fCGnhRbXzd6bzwlD2B | sZ5FkzCF2u2jU807j1E8 | q-szczur-36.mp3 | Kable smakują lepiej niż wasze demo. |
+| 38 | Zmutowany Szczur Piwniczny | Parasyte | k1fCGnhRbXzd6bzwlD2B | sYjSIexzB8YtBPT3W4wO | q-szczur-38.mp3 | Sanepid był, sanepid wyszedł. Ja zostałem. |
+| 39 | Zmutowany Szczur Piwniczny | Parasyte | k1fCGnhRbXzd6bzwlD2B | HYDR1oLQPb1M1iDoZIoF | q-szczur-39.mp3 | Też żyję z resztek po barze. Jak wy. |
+| 56 | Szalony Pirotechnik | Casper | D8ErlhVOf4GjkEycIO7I | g6FhcxsSfM3zQNUPV8T7 | q-pirotechnik-56.mp3 | Pozwolenia? Mam zapalniczkę i odwagę! |
+| 57 | Szalony Pirotechnik | Casper | D8ErlhVOf4GjkEycIO7I | 4iJHSj9gnUXnRSB81wEA | q-pirotechnik-57.mp3 | Przyjechała straż pożarna! Myśleli, że to część występu! |
+| 58 | Szalony Pirotechnik | Casper | D8ErlhVOf4GjkEycIO7I | 7xzWaEqrvrbUzdrvIZN6 | q-pirotechnik-58.mp3 | Ubezpieczyciel rozłączył się przy słowie „sufit”! |
