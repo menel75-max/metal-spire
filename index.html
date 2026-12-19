@@ -642,6 +642,9 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 #cardPreview,.eplay,.eplay.has-art,#cardPreview .pv-card{width:var(--reveal-w,224px);height:var(--reveal-h,325px)}
 .eplay{justify-content:center;overflow:hidden}
 .eplay .ic-tag,.eplay .ic-body{flex:none}
+.eplay .ic-quip{flex:none;text-align:center;font:italic 11px/1.2 Arial,sans-serif;color:#e3c88e;margin-top:5px;max-width:100%;overflow-wrap:break-word}
+@media (max-height:510px){.eplay .ic-quip{display:none}}
+.quip-result{display:block;color:#e3c88e;font-size:12px;line-height:1.2;font-style:italic;margin-bottom:3px}
 .eplay.has-art .ic-art{flex:0 1 150px;min-height:0;max-width:100%}
 .eplay .ic-tag{line-height:1.15;letter-spacing:1px}
 .eplay.has-art .ic-val{font-size:min(40px,calc(var(--reveal-w,224px) * .18))}
@@ -2569,6 +2572,60 @@ function intentInfo(e=S.enemy,it=e.intent||{},planned=false){
 function intentArtKey(){ const e=S.enemy; if(!e) return null; const it=e.intent||{}; if(e.stun||it.type==='stun') return 'r_ogluszony'; return it.art!=null?it.art:(e.def.cardArt??e.def.frame); }
 function intentArt(){ const k=intentArtKey(); const a=k==null?null:(typeof k==='number'?Assets.enemyCards[k]:Assets.enemyArt[k]||(/^r_/.test(k)?`<img src="assets/ruchy/${k}.webp" alt="">`:null)); return a?`<div class="ic-art">${a}</div>`:''; }
 function intentFrame(){ const k=intentArtKey(); return typeof k==='string'?' ef-'+k:''; }
+/* ================= HUMOR SCENICZNY (wyłącznie tekst, bez wpływu na mechanikę) ================= */
+const FOE_QUIPS={
+  sasiad:['To jest próba czy remont?','Kartki z regulaminem już wiszą.'],
+  basista:['Bas jest. Tonacja w drodze.','Na nagraniu się wytnie.'],
+  akustyk:['U mnie na stole jest dobrze.','To nie sprzężenie. To mój podpis.'],
+  krytyk:['Dwie gwiazdki. Za czarne koszulki.','Niszowo. I to nie komplement.'],
+  wlasciciel:['Scena ma cztery metry. Ambicje większe.','Za ten pogłos dopłacacie?'],
+  szczur:['Kable mają dziś wyjątkowy smak.','Gram w podziemiu. Dosłownie.'],
+  support:['Jesteśmy przed wami. Artystycznie też.','Refren znamy. Reszta improwizacja.'],
+  bramkarz:['Koszulka to nie przepustka.','Lista gości nie zna litości.'],
+  maniak:['To próba czy wirówka?','Nie ma miejsca na układy taneczne.'],
+  roadie:['Przedłużacz też ma swoje granice.','Opaskę zaciskową mam, talentu nie.'],
+  pirotechnik:['Budżet wypalił przed próbą.','Efekty specjalne. Szczegóły później.'],
+  weteran:['Za moich czasów riff miał riff.','Kasetę przewijało się ołówkiem.'],
+  krolowa:['Krąg się sam nie zrobi.','Podłoga dzisiaj pracuje na etat.'],
+  rzeznik:['Grafik napięty jak struna E.','Na bis? Mam już zamknięte zaplecze.'],
+  wladcaRzezni:['Na mojej scenie nawet echo growluje.','Konkurencja brzmi jak domofon.'],
+  pogo:['Białe trampki? Odważna decyzja.','Błoto nie rozróżnia gatunków.'],
+  fos:['Barierka nie jest instrumentem.','Strefa techniczna to nie refren.'],
+  dj:['A teraz riff w wersji na klawiaturę.','Brzmienie przyszłości. Bez strun.'],
+  laser:['Identyfikator poproszę. Nawet w kosmosie.','Światła są. Talent się ładuje.'],
+  raver:['Kto zgasił dyskotekę?','Czarny to też kolor neonu?'],
+  perkusista:['Metronom złożył wypowiedzenie.','Przepraszam. To było na cztery?'],
+  producent:['Artystycznie pięknie. Finansowo ciszej.','Solo trwa dłużej niż umowa.'],
+  paparazzi:['Zrób tę minę jeszcze raz.','Nagłówek napisany. Brakuje zdjęcia.'],
+  vip:['Strefa VIP nie zna akordów.','Karnet proszę, nie kostkę.'],
+  krolPopu:['Mój refren ma własnego menedżera.','Gitarę wyciszyłem. Dla harmonii.'],
+  techniczny:['Kto podpisał ten kabel?','Działało wczoraj. Słowo technicznego.'],
+  banshee:['Mój szept ma własny wzmacniacz.','Próba głosu trwa od średniowiecza.'],
+  ogar:['Trzy głowy. Jedna lista utworów.','Chórki dogadamy na próbie.'],
+  wladcaCiszy:['Cisza to mój najlepiej sprzedający się singiel.','Nawet echo ma zakaz wstępu.']
+};
+const GENERIC_QUIPS=['Próba dźwięku była tylko rozgrzewką.','To jeszcze nie ostatni akord.','Ktoś tu pomylił scenę z próbownią.'];
+const RESULT_QUIPS={
+  fight:['Publiczność przeżyła. Wzmacniacze dyskutują.','Nawet akustyk przestał kręcić gałkami.','Tłum chciał bisu. Podłoga odmówiła.','Kolejna scena zaliczona. Faktura za prąd w drodze.'],
+  victory:['Zagrałeś trasę. Teraz rozplącz kable.','Legenda metalu. Koszulka nadal czarna.','Czas na bis. Sąsiedzi już zmieniają adres.'],
+  defeat:['Plan wydania albumu: najpierw próba.','Przerwa techniczna. Ambicje działają dalej.','Nawet legendy czasem nie stroją.','Zejście ze sceny to jeszcze nie koniec muzyki.']
+};
+/* Deterministyczny wybór tekstów: bez Math.random, bez nowych pól zapisu. */
+function foeQuip(e,idx,bturn){
+  if(idx!==1||!Number.isInteger(bturn)||bturn<1||bturn%2===0||e.intent?.type==='stun'||e.stun) return '';
+  const lines=FOE_QUIPS[e.def?.id||e.def?.img]||GENERIC_QUIPS;
+  return lines[Math.floor(bturn/2)%lines.length];
+}
+function resultQuip(kind,s){
+  if(kind!=='defeat'){
+    if(s.hp>0&&s.hp<=5) return 'Z ostatniego akordu. Technik już szuka bezpiecznika.';
+    if(kind==='fight'&&s.hitsTaken===0) return 'Ani jednego trafienia. Nawet kurz nie siadł.';
+    if(kind==='fight'&&s.bturn>=9) return 'To miał być koncert, nie album koncepcyjny.';
+  }else if(s.enemy?.hp===1) return 'Jeden punkt do bisu. Nawet metronom się wzruszył.';
+  const lines=RESULT_QUIPS[kind],n=Math.max(0,Number(s.wave)||0)+Math.max(0,Number(s.bturn)||0);
+  return lines[Math.floor(n)%lines.length];
+}
+
 function intentCardHTML(i){ return intentArt()+`<div class="ic-body"><div class="ic-head"><span class="ic-ico">${withIcons(i.ic)}</span><span class="ic-val">${i.val}</span></div><div class="ic-name">${i.name}</div><div class="ic-desc">${i.desc}</div></div>`; }
 function renderIntent(){
   const el=$('intent'),i=intentInfo();
@@ -2579,7 +2636,9 @@ function renderIntent(){
 async function revealEnemyCard(idx=1,total=1){
   const i=intentInfo(),src=$('intent'),g=gameEl.getBoundingClientRect(),sc=sceneEl.getBoundingClientRect(),r=enemyEl.getBoundingClientRect();
   const big=document.createElement('div'); big.className='eplay '+i.cls+intentFrame()+(intentArt()?' has-art':'');
+  const quip=foeQuip(S.enemy,idx,S.bturn);
   big.innerHTML=`<div class="ic-tag">${S.enemy.def.name.toUpperCase()} ZAGRYWA${total>1?` · KARTA ${idx}/${total}`:''}</div>`+intentCardHTML(i);
+  if(quip){ const q=document.createElement('div'); q.className='ic-quip'; q.textContent='„'+quip+'”'; big.appendChild(q); }
   gameEl.appendChild(big);
   const bw=big.offsetWidth,bh=big.offsetHeight;
   const cx=big.offsetLeft,cy=big.offsetTop;
@@ -3634,6 +3693,7 @@ function rewardOptions(n=3){
 function fightGold(F){ if(!F) return 15; const r=(a,b)=>a+(Math.random()*(b-a+1)|0);
   return F.boss?r(45,55):F.node==='elite'||F.elite?r(30,38):F.last?r(24,30):F.node==='fight'?r(18,24):r(14,20); }
 function showReward(){
+  const quip=resultQuip('fight',S);
   const trasa=isTrasa()&&!S.endless&&!S.bonus,F=trasa&&S.curFight,bigWin=!trasa||(F&&(F.boss||F.elite||F.node==='elite'));
   const gold=isTrasa()?fightGold(F):0; if(gold){ S.gold=(S.gold||0)+gold; setTimeout(()=>audio.play('coins'),450); }
   const heal=Math.min((F&&F.node==='elite'?12:5)+(hasRelic('kufel')?5:0),S.maxHp-S.hp); S.hp+=heal; renderStatus(); audio.play('stageClear');
@@ -3641,7 +3701,7 @@ function showReward(){
   const pot=(trasa||S.bonus)&&potRoom()&&Math.random()<(bigWin?1:.4)?givePotion():null;
   const potHTML=pot?`<div class="relic-gain pot"><div class="potion big">${POTIONS[pot].ic}</div><div><small>NOWY NAPÓJ!</small><b>${POTIONS[pot].name}</b><span>${POTIONS[pot].desc}</span></div></div>`:'';
   const relHTML=rel?`<div class="relic-gain"><div class="relic big">${relicIcon(rel)}</div><div><small>NOWY RELIKT!</small><b>${RELICS[rel].name}</b><span>${RELICS[rel].desc}</span></div></div>`:'';
-  showOverlay(`<div class="ov-box"><h2>KONCERT ZAGRANY!</h2>${relHTML}${potHTML}<p class="sub">+${heal} HP${gold?` · <b class="gold">+${gold} ${G('bilet','tix')}</b> (masz ${S.gold})`:''} · wybierz 1 z 3 kart do talii</p>
+  showOverlay(`<div class="ov-box"><h2>KONCERT ZAGRANY!</h2>${relHTML}${potHTML}<p class="sub">+${heal} HP${gold?` · <b class="gold">+${gold} ${G('bilet','tix')}</b> (masz ${S.gold})`:''} · wybierz 1 z 3 kart do talii<br><span class="quip-result">${quip}</span></p>
   <div class="reward-row">${rewardOptions().map(id=>`<div class="${cardClass(id)} static" data-act="pick" data-id="${id}">${cardHTML(id)}</div>`).join('')}</div>
   <button class="btn ghost" data-act="skip">Pomiń (+6 maks. HP)</button></div>`);
 }
@@ -3653,7 +3713,7 @@ function showVictory(again){
     <div class="vic-title"><div class="vic-top">TRASA PODBITA!</div><h1 class="logo">LEGENDA<br><span>METALU</span></h1></div>
     <div class="vic-panel end-panel">
       ${rec}
-      <p class="sub">Piekło zagłuszone – tłum szaleje!</p>
+      <p class="sub">${resultQuip('victory',S)}</p>
       <div class="vic-stats">
         <div><b>${S.turns}</b><small>TURY</small></div><div><b>${S.dealt}</b><small>OBRAŻENIA</small></div>
         <div><b>${S.played}</b><small>KARTY</small></div><div><b>${S.hp}/${S.maxHp}</b><small>HP</small></div>
@@ -3675,7 +3735,7 @@ function gameOver(){
       <div class="vic-title"><div class="vic-top def">KONCERT PRZERWANY</div><h1 class="logo def">KONIEC<br><span>TRASY</span></h1></div>
       <div class="end-panel">
         ${rec}
-        <p class="sub">Pokonał cię: ${S.enemy.def.name}</p>
+        <p class="sub">Pokonał cię: ${S.enemy.def.name}<br><span class="quip-result">${resultQuip('defeat',S)}</span></p>
         <div class="vic-stats">
           <div><b>${isTrasa()?(S.endless?'BIS '+(S.bisLvl||1):ACT_ROMAN[TRASA[S.si].act]+'·'+TRASA[S.si].no):S.wave<tourLen()?(S.wave+1)+'/'+tourLen():'BIS '+(S.wave+1)}</b><small>${isTrasa()?'ETAP':'ETAP'}</small></div><div><b>${S.turns}</b><small>TURY</small></div><div><b>${S.dealt}</b><small>OBRAŻENIA</small></div>
           <div><b>${S.played}</b><small>KARTY</small></div><div><b>${S.deck.length}</b><small>TALIA</small></div><div><b>${S.enemy.hp}</b><small>HP WROGA</small></div>
@@ -3712,7 +3772,7 @@ function showBonusEnd(won){
     showOverlay(`<div class="victory-box end-box">
       <div class="vic-title"><div class="vic-top">${won?'STARA TRASA POKONANA!':'TRASA I TAK PODBITA'}</div><h1 class="logo">${won?'LEGENDA<br><span>LEGEND</span>':'LEGENDA<br><span>METALU</span>'}</h1></div>
       <div class="vic-panel end-panel">
-        <p class="sub">${won?'Wszystkie dawne legendy zagłuszone!':`Ukryty etap przerwał: ${killer}.`}</p>
+        <p class="sub">${won?'Wszystkie dawne legendy zagłuszone!':`Ukryty etap przerwał: ${killer}.`}<br><span class="quip-result">${resultQuip(won?'victory':'defeat',S)}</span></p>
         <div class="bonus-legends">${ENEMIES.map((e,k)=>`<span class="${k<n?'won':''}" title="${e.name}">${k<n?'🤘':'?'}</span>`).join('')}</div>
         <div class="vic-stats">
           <div><b>${n}/${ENEMIES.length}</b><small>LEGENDY</small></div><div><b>${S.turns}</b><small>TURY</small></div><div><b>${S.dealt}</b><small>OBRAŻENIA</small></div>
