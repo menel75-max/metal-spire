@@ -1,5 +1,5 @@
 {
-"version": "09054ff469",
+"version": "5bd3bc6e76",
 "files": {
 "assets/archetypes-2.webp": "f118e03d9e",
 "assets/archetypes-3.webp": "8c706bb6a1",
@@ -184,6 +184,7 @@
 "assets/ruchy/r_notatki.webp": "6d8a367c08",
 "assets/ruchy/r_ochronaLokalu.webp": "e349a89599",
 "assets/ruchy/r_ogienZPyskow.webp": "90f81cfb6d",
+"assets/ruchy/r_ogluszony.webp": "80bfa8a45d",
 "assets/ruchy/r_oltarzPiecow.webp": "633e12634f",
 "assets/ruchy/r_oslonaVipa.webp": "38db80c2cf",
 "assets/ruchy/r_overclock.webp": "adf625e096",
@@ -437,7 +438,7 @@
 "assets/wydarzenia/lombard.webp": "9ec641c688",
 "assets/wydarzenia/menedzer.webp": "bb2676157d",
 "assets/wydarzenia/wrzask.webp": "a2f6fe5dfc",
-"index.html": "a35bc1bdfe",
+"index.html": "2a9a7f454f",
 "manifest.webmanifest": "823f7750b9"
 }
 }

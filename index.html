@@ -306,6 +306,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 /* ---------- ILUSTRACJE KART WROGA ---------- */
 .ic-art{border-radius:5px;overflow:hidden;background:#000;border:1px solid rgba(0,0,0,.8)}
 .ic-art img,.ic-art .sp-css{width:100%;height:100%;object-fit:cover;display:block;background-repeat:no-repeat}
+.ef-r_ogluszony .ic-art img{object-fit:contain}
 .icard.has-art{width:158px;display:grid;grid-template-columns:50px 1fr;grid-template-rows:auto 1fr;column-gap:6px;padding:4px 5px 5px}
 .icard.has-art .ic-tag{grid-column:1/3}
 .icard.has-art .ic-art{width:50px;height:50px;align-self:center}
@@ -2565,7 +2566,7 @@ function intentInfo(e=S.enemy,it=e.intent||{},planned=false){
   if(!val){ val='☠'; ic='☠️'; }
   const d=parts.join(', '); return {ic,cls,name:it.name,val,desc:d.charAt(0).toUpperCase()+d.slice(1)};
 }
-function intentArtKey(){ const e=S.enemy; if(!e) return null; const it=e.intent||{}; return it.art!=null?it.art:(e.def.cardArt??e.def.frame); }
+function intentArtKey(){ const e=S.enemy; if(!e) return null; const it=e.intent||{}; if(e.stun||it.type==='stun') return 'r_ogluszony'; return it.art!=null?it.art:(e.def.cardArt??e.def.frame); }
 function intentArt(){ const k=intentArtKey(); const a=k==null?null:(typeof k==='number'?Assets.enemyCards[k]:Assets.enemyArt[k]||(/^r_/.test(k)?`<img src="assets/ruchy/${k}.webp" alt="">`:null)); return a?`<div class="ic-art">${a}</div>`:''; }
 function intentFrame(){ const k=intentArtKey(); return typeof k==='string'?' ef-'+k:''; }
 function intentCardHTML(i){ return intentArt()+`<div class="ic-body"><div class="ic-head"><span class="ic-ico">${withIcons(i.ic)}</span><span class="ic-val">${i.val}</span></div><div class="ic-name">${i.name}</div><div class="ic-desc">${i.desc}</div></div>`; }
