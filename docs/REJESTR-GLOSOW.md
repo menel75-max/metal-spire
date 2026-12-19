@@ -221,3 +221,7 @@ Nagrane od nowa: f-wlasciciel (qxgCtligoxJaV3KFOHSv), q-wlasciciel-31 (kGtqfdLG2
 Zaprojektowany głos „Metal Spire – Neonowa Raverka” (82h5kcBDZr6xmVvqtz1X): ok. 20-letnia dziewczyna w masce przeciwpyłowej, żywiołowa (wybór użytkownika: propozycja 2). eleven_v4, 1 ujęcie. Po generacji efekt maski w ffmpeg (pasmo 220–2400 Hz, podbicie 1,1 kHz, krótkie odbicie), potem -15 LUFS.
 Nagrane od nowa: q-raver-102 (mK44RswhMypiFZlYCrjJ), q-raver-196 (P9YiIWeqkciu3cNBihwa), q-raver-197 (uRmrKEkhgnNAa5Q1ZE8u).
 Nowy odgłos przyjęcia ciosu hurt-raver.mp3 (SFX 2fYbjNda89dvLzx8Gfq1): kobiece stęknięcie zza maski, ten sam filtr, -19,4 LUFS jak inne hurt-*.
+
+## Ochrona VIP – nowy głos (19.12.2026)
+Zaprojektowany głos „Metal Spire – Ochrona VIP” (goFPmJktqR4m0pq8pg7g): postawny Afroamerykanin ok. 45 lat, głęboki ciepły bas, polski z amerykańskim akcentem (druga tura projektu, propozycja 3). Zastępuje „Paul”. eleven_v4, 1 ujęcie, -15 LUFS.
+Nagrane od nowa: f-vip (nvb0sdRARXN5va3RnLDk), q-vip-118 (jdqHKEf8lFxcBGFOHTLz), q-vip-202 (VWfPtq8Te8Svto5ygq9F), q-vip-203 (D1ZnTdW1gRR4rfrfb4L6), q-vip-205 (eHhUhMAUkpl5S8gYjD6C).
