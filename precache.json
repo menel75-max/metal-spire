@@ -1,5 +1,5 @@
 {
-"version": "a3d808fad7",
+"version": "dbb75490b6",
 "files": {
 "assets/archetypes-2.webp": "f118e03d9e",
 "assets/archetypes-3.webp": "8c706bb6a1",
@@ -445,7 +445,7 @@
 "assets/vox/f-ogar.mp3": "c80a3b932b",
 "assets/vox/f-paparazzi.mp3": "86107bf786",
 "assets/vox/f-pogo.mp3": "d73ff17262",
-"assets/vox/f-producent.mp3": "c22d857c58",
+"assets/vox/f-producent.mp3": "34534ed881",
 "assets/vox/f-roadie.mp3": "60a119324d",
 "assets/vox/f-rzeznik.mp3": "bc02789495",
 "assets/vox/f-sasiad.mp3": "40c9547d2b",
@@ -553,9 +553,9 @@
 "assets/vox/q-pogo-77.mp3": "e0e23cf570",
 "assets/vox/q-pogo-78.mp3": "cf9521a848",
 "assets/vox/q-pogo-79.mp3": "f36f03c77a",
-"assets/vox/q-producent-108.mp3": "a84caf33e8",
-"assets/vox/q-producent-110.mp3": "07413acc5c",
-"assets/vox/q-producent-112.mp3": "84d2e1bcff",
+"assets/vox/q-producent-108.mp3": "d553e07c58",
+"assets/vox/q-producent-110.mp3": "463004bce1",
+"assets/vox/q-producent-112.mp3": "a669284b8b",
 "assets/vox/q-raver-102.mp3": "03f404f935",
 "assets/vox/q-raver-196.mp3": "cfe8a29cb5",
 "assets/vox/q-raver-197.mp3": "2da49b628a",

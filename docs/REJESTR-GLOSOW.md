@@ -225,3 +225,7 @@ Nowy odgłos przyjęcia ciosu hurt-raver.mp3 (SFX 2fYbjNda89dvLzx8Gfq1): kobiece
 ## Ochrona VIP – nowy głos (19.12.2026)
 Zaprojektowany głos „Metal Spire – Ochrona VIP” (goFPmJktqR4m0pq8pg7g): postawny Afroamerykanin ok. 45 lat, głęboki ciepły bas, polski z amerykańskim akcentem (druga tura projektu, propozycja 3). Zastępuje „Paul”. eleven_v4, 1 ujęcie, -15 LUFS.
 Nagrane od nowa: f-vip (nvb0sdRARXN5va3RnLDk), q-vip-118 (jdqHKEf8lFxcBGFOHTLz), q-vip-202 (VWfPtq8Te8Svto5ygq9F), q-vip-203 (D1ZnTdW1gRR4rfrfb4L6), q-vip-205 (eHhUhMAUkpl5S8gYjD6C).
+
+## Chciwy Producent – nowy głos (19.12.2026)
+Zaprojektowany głos „Metal Spire – Chciwy Producent” (hDduaAM38XnW7MmUz644): ok. 55–60 lat, z cygarem, zachrypnięty od alkoholu i dymu (propozycja 3). Zastępuje „Krzysztof”. eleven_v4, 1 ujęcie, z naturalnymi przerywnikami (wdech, chrząknięcie, „hmm”, „eee”, „no…”), -15 LUFS.
+Nagrane od nowa: f-producent (ex07xTFO6WFt5S65kShk), q-producent-108 (ZlaXk2Jzex2255YaDFGg), q-producent-110 (OJvaEvQygCzHfTyudDoE), q-producent-112 (3j7XsSJMSPdoBVCMF5Px).
