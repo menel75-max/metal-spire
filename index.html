@@ -2723,6 +2723,11 @@ function voxQuip(e,idx,bturn){
   const [key,text]=lines[(Math.floor(bturn/4)+(Number(S.wave)||0))%lines.length];
   return audio.has(key)?{key,text}:null;
 }
+/* W grupie mówi z głosem tylko jeden wróg na turę (pozostali dostają sam tekst); kolejność zmienia się co 4 tury i z walki na walkę. */
+function voxSpeaker(bturn){
+  const al=aliveFoes().filter(f=>voxQuip(f,1,bturn));
+  return al.length?al[(Math.floor(bturn/4)+(Number(S.wave)||0))%al.length]:null;
+}
 function resultQuip(kind,s){
   if(kind!=='defeat'){
     if(s.hp>0&&s.hp<=5) return 'Z ostatniego akordu. Technik już szuka bezpiecznika.';
@@ -2743,7 +2748,8 @@ function renderIntent(){
 async function revealEnemyCard(idx=1,total=1){
   const i=intentInfo(),src=$('intent'),g=gameEl.getBoundingClientRect(),sc=sceneEl.getBoundingClientRect(),r=enemyEl.getBoundingClientRect();
   const big=document.createElement('div'); big.className='eplay '+i.cls+intentFrame()+(intentArt()?' has-art':'');
-  const vq=voxQuip(S.enemy,idx,S.bturn),quip=vq?vq.text:foeQuip(S.enemy,idx,S.bturn);
+  let vq=voxQuip(S.enemy,idx,S.bturn); if(vq&&voxSpeaker(S.bturn)!==S.enemy) vq=null;
+  const quip=vq?vq.text:foeQuip(S.enemy,idx,S.bturn);
   if(vq) audio.say(vq.key,250);
   big.innerHTML=`<div class="ic-tag">${S.enemy.def.name.toUpperCase()} ZAGRYWA${total>1?` · KARTA ${idx}/${total}`:''}</div>`+intentCardHTML(i);
   if(quip){ const q=document.createElement('div'); q.className='ic-quip'; q.textContent='„'+quip+'”'; big.appendChild(q); }
