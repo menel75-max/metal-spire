@@ -246,6 +246,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 /* ---------- ZASOBY GRAFICZNE ---------- */
 #bgImg{position:absolute;inset:0;background-size:cover;background-position:center 72%;opacity:0;transition:opacity .7s}
 #bgImg.on{opacity:1}
+#scene.img-bg #bg{visibility:hidden}
 #bgTint{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.15),transparent 30%,transparent 55%,rgba(0,0,0,.6))}
 #scene.boss #bgImg{filter:hue-rotate(75deg) saturate(1.5) brightness(.8)}
 #scene.boss.own-bg #bgImg{filter:none}
@@ -2550,7 +2551,11 @@ function renderPlates(){
     pl.querySelector('.fp-st').innerHTML=(f.stun?'<span>💫</span>':'')+(f.vuln?`<span>🎯${f.vuln}</span>`:'')+(f.weak?`<span>😵${f.weak}</span>`:'')+(f.poison?`<span>🪰${f.poison}</span>`:'')+(f.burn?`<span>🔥${f.burn}</span>`:'')+(f.str?`<span>💪${f.str}</span>`:'');
     f.el.classList.toggle('elow',f.hp>0&&f.hp<=f.maxHp*.25); }); }
 const calcPlayerDmg=v=>{ const e=S.enemy; return Math.floor(v*(S.weak>0?.75:1)*(e&&e.vuln>0?1.5:1)); };
-const calcEnemyDmg=(v,e=S.enemy)=>Math.max(0,Math.floor((v+e.str)*(e.weak>0?.75:1)*(S.vulnP>0?1.5:1)));
+/* Walki grupowe (jak w Slay the Spire): wrogowie w grupie biją słabiej. Mnożnik wg liczby wrogów na starcie walki;
+   bossowie bez zmian. Wyłączenie: GROUP_DMG={}. */
+const GROUP_DMG={2:.75,3:.65};
+const groupMul=e=>(e&&!e.def.boss&&GROUP_DMG[e.grp])||1;
+const calcEnemyDmg=(v,e=S.enemy)=>Math.max(0,Math.floor((v+e.str)*groupMul(e)*(e.weak>0?.75:1)*(S.vulnP>0?1.5:1)));
 function pd(n){ const v=calcPlayerDmg(n+(S&&S._db||0)); return `<b class="${v<n?'down':v>n?'up':''}">${v}</b>`; }
 
 /* ---------- POSTACIE ---------- */
@@ -2637,6 +2642,9 @@ function setBackground(def){
   const b=$('bgImg'),own=def.bgUrl||Assets.bg[def.bg],src=own||Assets.bg[1]||Assets.bg[0];
   if(src){ b.style.backgroundImage=`url('${src}')`; b.classList.add('on'); } else b.classList.remove('on');
   sceneEl.className='w'+(Math.min(def.bg,2)+1)+(def.boss?' boss':'')+(def.boss&&own?' own-bg':'');
+  /* Wektorowe tło (#bg) to tylko zapas; gdy obrazek tła jest wczytany, chowamy je – inaczej przy wstrząsie
+     ekranu przeglądarka potrafi na klatkę pokazać spod obrazka sylwetkę kościoła/zamku. */
+  if(src){ const im=new Image(); im.onload=()=>{ if(b.style.backgroundImage.includes(src)) sceneEl.classList.add('img-bg'); }; im.src=src; }
 }
 
 /* ---------- RENDER ---------- */
@@ -3480,6 +3488,7 @@ async function startWave(i){
   else if(def.img&&def.elite) setTimeout(()=>audio.play('elite'),700+intro);
   const defs=[def,...(def.adds||[])];
   S.foes=defs.map(d=>({def:d,hp:d.hp,maxHp:d.hp,block:0,str:d.bisStr||0,vuln:0,stun:0,turn:0,ptr:0,eturn:0,order:null,intent:d.pattern[0]}));
+  S.foes.forEach(f=>{ f.grp=S.foes.length; });
   S.foes.forEach(f=>{ f.plan=planEnemyTurn(f); });
   sceneEl.querySelectorAll('.foe').forEach((el,k)=>{ if(k>0) el.remove(); });
   S.foes.forEach((f,k)=>{ f.el=k===0?$('foe0'):makeFoeEl(k); f.el.style.visibility=''; });
