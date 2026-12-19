@@ -216,3 +216,8 @@ f-szczur-3: „Wy macie zespół, ja mam czterystu kuzynów!” (MeVJ7dQSWEraX0H
 ## Właściciel Piwnicy – nowy głos (19.12.2026)
 Zaprojektowany głos „Metal Spire – Właściciel Piwnicy” (e7otYNfyWDmuNaNXSOGO): chytry, 45–50 lat, zachrypnięty, z cygarem, odchrząkuje i spluwa (wybór użytkownika: propozycja 2). eleven_v4, 1 ujęcie, -15 LUFS.
 Nagrane od nowa: f-wlasciciel (qxgCtligoxJaV3KFOHSv), q-wlasciciel-31 (kGtqfdLG2lCNpv609cYa), q-wlasciciel-34 (87sbkIvw8doRMeLCL4l4), q-wlasciciel-35 (8G3SLnzh0rcpfpU25tHB).
+
+## Neonowy Raver – nowy głos (19.12.2026)
+Zaprojektowany głos „Metal Spire – Neonowa Raverka” (82h5kcBDZr6xmVvqtz1X): ok. 20-letnia dziewczyna w masce przeciwpyłowej, żywiołowa (wybór użytkownika: propozycja 2). eleven_v4, 1 ujęcie. Po generacji efekt maski w ffmpeg (pasmo 220–2400 Hz, podbicie 1,1 kHz, krótkie odbicie), potem -15 LUFS.
+Nagrane od nowa: q-raver-102 (mK44RswhMypiFZlYCrjJ), q-raver-196 (P9YiIWeqkciu3cNBihwa), q-raver-197 (uRmrKEkhgnNAa5Q1ZE8u).
+Nowy odgłos przyjęcia ciosu hurt-raver.mp3 (SFX 2fYbjNda89dvLzx8Gfq1): kobiece stęknięcie zza maski, ten sam filtr, -19,4 LUFS jak inne hurt-*.
