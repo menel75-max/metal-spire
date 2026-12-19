@@ -212,3 +212,7 @@ Głos: „Malyx – Echoey, Menacing and Deep Demon” (vfaqCOvlrKi4Zp7C2IAm), e
 
 ## Szczur – poprawiona kwestia (19.12.2026)
 f-szczur-3: „Wy macie zespół, ja mam czterystu kuzynów!” (MeVJ7dQSWEraX0Hg0ON0), zastępuje wersję „czterysta”.
+
+## Właściciel Piwnicy – nowy głos (19.12.2026)
+Zaprojektowany głos „Metal Spire – Właściciel Piwnicy” (e7otYNfyWDmuNaNXSOGO): chytry, 45–50 lat, zachrypnięty, z cygarem, odchrząkuje i spluwa (wybór użytkownika: propozycja 2). eleven_v4, 1 ujęcie, -15 LUFS.
+Nagrane od nowa: f-wlasciciel (qxgCtligoxJaV3KFOHSv), q-wlasciciel-31 (kGtqfdLG2lCNpv609cYa), q-wlasciciel-34 (87sbkIvw8doRMeLCL4l4), q-wlasciciel-35 (8G3SLnzh0rcpfpU25tHB).
