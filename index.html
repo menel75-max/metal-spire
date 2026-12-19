@@ -638,6 +638,10 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .eplay .ic-tag,.eplay .ic-body{flex:none}
 .eplay .ic-quip{flex:none;text-align:center;font:italic 11px/1.2 Arial,sans-serif;color:#e3c88e;margin-top:5px;max-width:100%;overflow-wrap:break-word}
 @media (max-height:510px){.eplay .ic-quip{display:none}}
+.foe-say{position:absolute;z-index:60;transform:translate(-75%,-100%);max-width:min(200px,46%);padding:5px 9px;border-radius:9px;background:rgba(10,8,6,.86);border:1px solid rgba(227,200,142,.55);color:#f1dfb4;font:italic 11px/1.25 Arial,sans-serif;text-align:center;pointer-events:none;animation:foeSayIn .22s ease-out;transition:opacity .4s}
+.foe-say::after{content:'';position:absolute;left:75%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:rgba(10,8,6,.86)}
+.foe-say.out{opacity:0}
+@keyframes foeSayIn{from{opacity:0;transform:translate(-75%,-80%)}to{opacity:1;transform:translate(-75%,-100%)}}
 .quip-result{display:block;color:#e3c88e;font-size:12px;line-height:1.2;font-style:italic;margin-bottom:3px}
 .eplay.has-art .ic-art{flex:0 1 150px;min-height:0;max-width:100%}
 .eplay .ic-tag{line-height:1.15;letter-spacing:1px}
@@ -1542,8 +1546,12 @@ class AudioManager {
   say(name,delay=0,hero=false){
     if(this.muted||!this.has(name)) return;
     const go=()=>this.speak(name,hero);
-    if(delay) setTimeout(go,delay); else go();
+    if(delay){ this.sayPending=(this.sayPending||0)+1; setTimeout(()=>{ this.sayPending--; go(); },delay); } else go();
   }
+  // kanał głosowy wolny: nic nie gra, nic nie czeka w kolejce ani w zaplanowanych kwestiach
+  voiceFree(){ const v=this.voice; return !(v&&!v.h.done)&&!this.voiceHeld&&!this.voiceQ.length&&!this.sayPending; }
+  // kwestia „wtrącona” w trakcie gry: gra tylko przy wolnym kanale, nigdy nie ucina innej
+  sayFree(name){ if(this.muted||!this.has(name)||!this.voiceFree()) return false; this.speak(name,false); return true; }
   speak(name,hero){
     const cur=this.voice, live=cur&&!cur.h.done;
     if(hero){
@@ -3060,8 +3068,9 @@ async function hitEnemy(base,opt={}){
     else if(!opt.silent){ const a=audio.play('attack'); if(ck&&a) a.volume*=.5; } }
   if(ab) floatText(enemyEl,'🛡-'+ab,'block');
   if(dmg>0){ floatText(enemyEl,'-'+dmg,'dmg'+(dmg>=15?' big':'')); anim(enemyEl,'hit'); enemyHitFX();
-    const hk=FOE_HURT[e.def?.img]||FOE_HURT[e.def?.name]; if(hk&&performance.now()>=hurtSfxT){ hurtSfxT=performance.now()+350; setTimeout(()=>audio.play(hk),90); } }
-  else floatText(enemyEl,'ZABLOKOWANE','info');
+    const hk=FOE_HURT[e.def?.img]||FOE_HURT[e.def?.name]; if(hk&&performance.now()>=hurtSfxT){ hurtSfxT=performance.now()+350; setTimeout(()=>audio.play(hk),90); }
+    if(e.hp>0&&(dmg>=10||(e.hp<=e.maxHp/2&&e.hp+dmg>e.maxHp/2))) setTimeout(()=>foeReact(e,.4),700); }
+  else { floatText(enemyEl,'ZABLOKOWANE','info'); setTimeout(()=>foeReact(e,.45),500); }
   if(dmg>=15){ shake(true); hitstop(70); buzz(35); crowdHype(1); if(!opt.noHype) addHype(1); } else if(dmg>=8) shake(false);
   renderStatus(); await sleep(140); return dmg;
 }
@@ -3072,7 +3081,8 @@ function hitPlayer(dmg,quiet){
   const ab=Math.min(S.armor,dmg); S.armor-=ab; dmg-=ab; S.hp=Math.max(0,S.hp-dmg); if(ab&&!S.armor&&dmg>0) audio.play('armorBreak');
   if(ab){ floatText(heroEl,dmg?'🛡-'+ab:'UNIK!','block'); if(!dmg) audio.play('shield'); }
   if(dmg>=6) addHype(-1);
-  if(dmg>0){ floatText(heroEl,'-'+dmg,'dmg'+(dmg>=15?' big':'')); heroHurtFX(dmg>=12); buzz(dmg>=12?[60,30,80]:40); if(quiet){ const a=audio.play('hurt'); if(a) a.volume*=.45; } else audio.play('hurt'); flash('radial-gradient(circle,transparent 45%,rgba(200,0,0,.65))'); shake(dmg>=10); }
+  if(dmg>0){ floatText(heroEl,'-'+dmg,'dmg'+(dmg>=15?' big':'')); heroHurtFX(dmg>=12); buzz(dmg>=12?[60,30,80]:40); if(quiet){ const a=audio.play('hurt'); if(a) a.volume*=.45; } else audio.play('hurt'); flash('radial-gradient(circle,transparent 45%,rgba(200,0,0,.65))'); shake(dmg>=10);
+    if(dmg>=8&&S.hp>0&&S.enemy){ const atk=S.enemy; setTimeout(()=>foeReact(atk,.3),650); } }
   renderStatus();
 }
 /* Solo: własny dźwięk przy zagraniu, sygnał gdy Solo w ręce staje się gotowe */
@@ -3082,6 +3092,23 @@ const CARD_SFX={statyw:'hit_statyw',piesc:'hit_statyw',kabel:'hit_kabel',petla:'
 // odgłos ataku wroga wg nazwy ruchu (gra przy pierwszym trafieniu)
 /* własne odgłosy postaci: przyjęcie ciosu (FOE_HURT, wg img) i ruchy bez obrażeń (MOVE_SFX, wg nazwy ruchu) */
 let hurtSfxT=0;
+/* Wtrącenia wrogów w trakcie gry (mocny cios, pełny blok, trafienie metalowca): tylko przy wolnym kanale głosowym,
+   najwyżej jedno na 8 s, bez powtórki tej samej kwestii pod rząd; tekst jako dymek nad wrogiem. */
+let reactT=0; const reactLast={};
+function foeReact(e,chance){
+  if(!e||e.hp<=0||e.stun||performance.now()<reactT||Math.random()>=chance) return;
+  const id=e.def?.id||e.def?.img||e.def?.name, lines=(VOX_QUIPS[id]||VOX_QUIPS[e.def?.name]||[]).filter(l=>audio.has(l[0])&&l[0]!==reactLast[id]);
+  if(!lines.length) return;
+  const [key,text]=lines[Math.random()*lines.length|0];
+  if(!audio.sayFree(key)) return;
+  reactLast[id]=key; reactT=performance.now()+8000; foeSay(e,text);
+}
+function foeSay(e,text){
+  const el=e.el||enemyEl; if(!el||!gameEl) return;
+  const r=el.getBoundingClientRect(),g=gameEl.getBoundingClientRect(),b=document.createElement('div');
+  b.className='foe-say'; b.textContent='„'+text+'”';
+  b.style.left=Math.max(90,Math.min(g.width-10,r.left-g.left+r.width*.25))+'px'; gameEl.appendChild(b); b.style.top=Math.max(64+b.offsetHeight,r.top-g.top+r.height*.2)+'px'; setTimeout(()=>b.classList.add('out'),900+text.length*55); setTimeout(()=>b.remove(),1300+text.length*55);
+}
 const FOE_HURT={raver:'hurt_raver',sasiad:'hurt_sasiad',basista:'hurt_basista',akustyk:'hurt_akustyk',krytyk:'hurt_krytyk',bywalec:'hurt_bywalec',wlasciciel:'hurt_wlasciciel',szczur:'hurt_szczur',support:'hurt_support',bramkarz:'hurt_bramkarz',maniak:'hurt_maniak',roadie:'hurt_roadie',pirotechnik:'hurt_pirotechnik',weteran:'hurt_weteran',krolowa:'hurt_krolowa',rzeznik:'hurt_rzeznik',wladcaRzezni:'hurt_wladcaRzezni',pogo:'hurt_pogo',fos:'hurt_fos',namiot:'hurt_namiot',wladcaBlota:'hurt_wladcaBlota',dj:'hurt_dj',laser:'hurt_laser',perkusista:'hurt_perkusista',producent:'hurt_producent',paparazzi:'hurt_paparazzi',vip:'hurt_vip',krolPopu:'hurt_krolPopu',techniczny:'hurt_techniczny',banshee:'hurt_banshee',ogar:'hurt_ogar',wladcaCiszy:'hurt_wladcaCiszy','Opętana Marionetka':'hurt_marionetka','Cień z Ognistymi Oczami':'hurt_cien','Piekielny Demon':'hurt_demon','Żelazny Kolos':'hurt_kolos','Bestia Pełni Księżyca':'hurt_bestia'}, MOVE_SFX={'Energetyk':'buff_raver'};
 const ATK_SFX={'Dzwon Zagłady':'hit_dzwon','Koszmar w Deszczu':'atk_wail','Krwawy Pazur':'atk_blade','Rozszarpanie':'atk_hound','Krąg Ognia':'atk_flame','Ogień Rytuału':'atk_flame','Ogniste Spojrzenie':'atk_flame','Piekielna Erupcja':'atk_flame','Parowy Taran':'atk_heavy','Zmiażdżenie Kołami':'atk_heavy','Pełna Para':'atk_heavy','Sznurki Marionetki':'hit_kabel','Taniec na Niciach':'hit_kabel','Zerwanie Nici':'hit_kabel','Wplątanie w Kable':'hit_kabel','Wskazujący Palec':'atk_zap',/* nowa trasa: */'Rzut Butelką':'atk_bottle','Ugryzienie':'atk_bite','Gryzienie Kabli':'atk_bite','Szczurzy Pisk':'atk_bite','Trzy Paszcze':'atk_hound','Rzut Wzmacniaczem':'atk_heavy','Rzut Piecem':'atk_heavy','Rzut Krzesłem':'atk_heavy','Machnięcie Miotłą':'atk_blunt','Pałka':'atk_blunt','Cios w Bramce':'atk_blunt','Cios w Garniturze':'atk_blunt','Walenie w Ścianę':'atk_blunt','Headbang Weterana':'atk_blunt','Wyproszenie':'atk_shove','Wyrzucenie z Klubu':'atk_shove','Wyprowadzenie':'atk_shove','Pijackie Pogo':'atk_mosh','Łokcie':'atk_mosh','Królewskie Pogo':'atk_mosh','Neonowe Pogo':'atk_neonpogo','Ryk Wikinga':'atk_mosh','Wall of Death':'atk_wod','Tasak':'atk_blade','Hak Rzeźnicki':'atk_blade','Krwawa Jatka':'atk_blade','Smagnięcie Łańcuchem':'atk_chain','Klang Klang':'atk_riff','Thrashowy Riff':'atk_riff','Riff Rzeźnika':'atk_riff','Fałszywy Riff':'atk_riff','Rozstrojenie':'atk_riff','Akord Zagłady':'atk_doom','Grzmot':'atk_doom','Pisk w Odsłuchu':'atk_scream','Wrzask do Mikrofonu':'atk_scream','Wrzask Rzeźni':'atk_scream','Fałszywy Wokal':'atk_scream','Komunikat z Megafonu':'atk_scream','Pomiar Decybeli':'atk_scream','Petarda pod Nogi':'atk_firecracker','Słup Ognia':'atk_flame','Ogień z Pysków':'atk_flame','Chmura Sadzy':'atk_flame','Laserowa Pałka':'atk_zap','Lutownica':'atk_zap','Piekielny Kabel':'atk_zap','Paraliż':'atk_zap','Plątanina Kabli':'atk_zap','Drop Basu':'atk_bass','Blast Beat':'atk_bass','Podwójna Stopa':'atk_bass','Scratch':'atk_bass','Błotny Cios':'atk_mud','Pogo w Błocie':'atk_mud','Ulewa':'atk_mud','Błotna Fala':'atk_mud','Bagno':'atk_mud','Seria Zdjęć':'atk_flash','Skandal na Okładce':'atk_flash','Flesz w Oczy':'atk_flash','Glow Stick w Oko':'atk_glowstick','Miażdżąca Recenzja':'atk_paper','Zjadliwy Komentarz':'atk_paper','Rachunek za Prąd':'atk_paper','Złoty Kontrakt':'atk_paper','Cięcie Budżetu':'atk_paper','Przebój Lata':'atk_pop','Taneczny Krok':'atk_pop','Autotune':'atk_pop','Lament':'atk_wail','Szept Pustki':'atk_wail','Wrzask Banshee':'atk_wail','Cisza Absolutna':'atk_wail','Pustka':'atk_wail'};
 const STAGE_ANN_LEN=[5.1,6.0,4.2,3.8,6.8,5.4,4.6,4.2];
