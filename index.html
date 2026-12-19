@@ -2366,7 +2366,8 @@ function relicIcon(id){ const r=RELICS[id],src=r.img?`assets/gfx/${r.img}.webp`:
 function giveRelic(id){ if(!S.relics.includes(id)) S.relics.push(id); renderRelics(); }
 function grantRelic(){
   const left=Object.keys(RELICS).filter(id=>!S.relics.includes(id)); if(!left.length) return null;
-  const id=left[Math.random()*left.length|0]; S.relics.push(id); renderRelics(); return id;
+  /* Trasa zaczyna się bez reliktu; pierwszy wylosowany to zawsze Białe High-Topy (chyba że gracz już je ma, np. ze sklepu) */
+  const id=left.includes('hightops')?'hightops':left[Math.random()*left.length|0]; S.relics.push(id); renderRelics(); return id;
 }
 function renderRelics(){
   const bar=$('relicBar'); if(!bar) return;
@@ -4169,7 +4170,7 @@ function fitMap(act){ const m=overlayEl.querySelector('.tm-map'),im=overlayEl.qu
 const mapResize=typeof ResizeObserver==='function'?new ResizeObserver(()=>{
   if(overlayEl.classList.contains('tourmap')&&S&&S.si!=null) fitMap(TRASA[S.si].act);
 }):null;
-function newGame(mode=gameMode){ gameMode=mode; bsEl.classList.add('hidden'); newState(); S.mode=mode; S.recordsBefore=Stats.load(); grantRelic(); setHeroSprite(); hideOverlay();
+function newGame(mode=gameMode){ gameMode=mode; bsEl.classList.add('hidden'); newState(); S.mode=mode; S.recordsBefore=Stats.load(); setHeroSprite(); hideOverlay();
   if(mode==='trasa'){ S.gold=50; S.potions=[]; renderPotions(); S.si=0; S.step=0; S.wave=-1; S.started=false; audio.playStageBgm(0,false); return showTourMap(); }
   startWave(0); }
 overlayEl.addEventListener('click',e=>{
