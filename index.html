@@ -45,7 +45,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 
 /* ---------- SCENA ---------- */
 #scene{position:relative;flex:0 0 var(--scene-height,50%);overflow:hidden;z-index:1}
-#bg{position:absolute;inset:0;width:100%;height:100%}
 #scene.w1 .s1{stop-color:#141a26}#scene.w1 .s2{stop-color:#2a3242}#scene.w1 .s3{stop-color:#0c0f15}
 #scene.w2 .s1{stop-color:#120d1c}#scene.w2 .s2{stop-color:#2c2238}#scene.w2 .s3{stop-color:#0b0910}
 #scene.w3 .s1{stop-color:#1e0303}#scene.w3 .s2{stop-color:#5e0c04}#scene.w3 .s3{stop-color:#160101}
@@ -246,7 +245,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 /* ---------- ZASOBY GRAFICZNE ---------- */
 #bgImg{position:absolute;inset:0;background-size:cover;background-position:center 72%;opacity:0;transition:opacity .7s}
 #bgImg.on{opacity:1}
-#scene.img-bg #bg{visibility:hidden}
 #bgTint{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.15),transparent 30%,transparent 55%,rgba(0,0,0,.6))}
 #scene.boss #bgImg{filter:hue-rotate(75deg) saturate(1.5) brightness(.8)}
 #scene.boss.own-bg #bgImg{filter:none}
@@ -1043,55 +1041,6 @@ body.eco .eco-btn{border-color:#5fd35f;background:rgba(20,60,20,.7)}
 </svg>
 <div id="game">
   <div id="scene" class="w1">
-    <svg id="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s1"/><stop offset=".62" class="s2"/><stop offset="1" class="s3"/></linearGradient>
-        <radialGradient id="moonGlow"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-        <radialGradient id="lavaG" cx=".5" cy="1" r=".9"><stop offset="0" stop-color="#ff6a00" stop-opacity=".95"/><stop offset="1" stop-color="#ff2a00" stop-opacity="0"/></radialGradient>
-        <linearGradient id="fogG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa6b0" stop-opacity="0"/><stop offset="1" stop-color="#9aa6b0" stop-opacity=".28"/></linearGradient>
-        <pattern id="fence" width="9" height="34" patternUnits="userSpaceOnUse"><rect x="4" y="4" width="1.6" height="30" fill="#050608"/><path d="M3 5 L4.8 0 L6.6 5Z" fill="#050608"/></pattern>
-      </defs>
-      <rect width="400" height="300" fill="url(#sky)"/>
-      <g class="moon"><circle cx="305" cy="62" r="62" fill="url(#moonGlow)"/><circle cx="305" cy="62" r="24" class="moonc"/><circle cx="297" cy="56" r="4" fill="#000" opacity=".08"/><circle cx="312" cy="70" r="6" fill="#000" opacity=".07"/></g>
-      <g class="clouds" fill="#07090d" opacity=".75">
-        <ellipse cx="260" cy="74" rx="70" ry="10"/><ellipse cx="340" cy="52" rx="55" ry="8"/><ellipse cx="90" cy="40" rx="90" ry="14"/><ellipse cx="160" cy="95" rx="80" ry="9"/>
-      </g>
-      <g class="grave">
-        <path d="M0 222 Q90 196 200 214 T400 206 V300 H0Z" fill="#0c0e13"/>
-        <rect x="0" y="210" width="400" height="34" fill="url(#fence)"/><rect x="0" y="219" width="400" height="1.6" fill="#050608"/>
-        <g class="church" fill="#06070a">
-          <rect x="228" y="140" width="72" height="90"/><path d="M222 142 L264 108 L306 142Z"/>
-          <rect x="250" y="70" width="28" height="74"/><path d="M246 72 L264 34 L282 72Z"/>
-          <rect x="262.5" y="18" width="3" height="18"/><rect x="257" y="24" width="14" height="3"/>
-          <path class="window" d="M255 185 a9 9 0 0 1 18 0 v22 h-18z" fill="#ff7a1a"/>
-          <path class="window" d="M236 170 a5 5 0 0 1 10 0 v14 h-10z" fill="#ff8a2a"/>
-          <path class="window" d="M282 170 a5 5 0 0 1 10 0 v14 h-10z" fill="#ff8a2a"/>
-        </g>
-        <path d="M22 262 L28 176 L12 146 M28 176 L42 136 L54 116 M42 136 L64 146 L72 138 M28 200 L8 188 M54 116 L50 100 M64 146 L80 150" stroke="#06070a" stroke-width="5" fill="none" stroke-linecap="round"/>
-        <path d="M0 246 Q120 232 220 244 T400 240 V300 H0Z" fill="#090a0e"/>
-        <g fill="#1b1f27" stroke="#2b313c" stroke-width="1.2">
-          <path d="M100 262 v-28 a13 13 0 0 1 26 0 v28z"/>
-          <path d="M330 266 v-34 a15 15 0 0 1 30 0 v34z"/>
-          <path d="M196 258 v-18 a9 9 0 0 1 18 0 v18z"/>
-          <rect x="150" y="214" width="6" height="46"/><rect x="141" y="226" width="24" height="6"/>
-          <rect x="374" y="222" width="5" height="40"/><rect x="367" y="232" width="19" height="5"/>
-          <path d="M60 266 l4 -26 h14 l4 26z"/>
-        </g>
-        <rect y="262" width="400" height="38" fill="#060709"/>
-      </g>
-      <g class="hell">
-        <rect y="150" width="400" height="150" fill="url(#lavaG)"/>
-        <path d="M0 300 V226 L28 196 L52 232 L80 184 L108 236 L148 210 L188 248 L228 200 L268 238 L300 190 L338 232 L368 206 L400 226 V300Z" fill="#120202"/>
-        <g fill="#ff7a00" opacity=".9">
-          <path class="flame" d="M40 262 q-8 -18 2 -34 q2 14 8 10 q6 -12 2 -24 q16 18 4 48z"/>
-          <path class="flame" d="M150 266 q-10 -22 3 -40 q2 16 9 12 q5 -14 0 -28 q18 22 6 56z"/>
-          <path class="flame" d="M260 264 q-8 -20 2 -36 q3 14 8 10 q6 -12 1 -26 q16 20 5 52z"/>
-          <path class="flame" d="M360 266 q-9 -22 3 -38 q2 14 8 11 q6 -13 1 -27 q17 21 6 54z"/>
-        </g>
-        <path d="M0 300 V262 L60 252 L120 268 L200 256 L280 270 L340 254 L400 264 V300Z" fill="#050000"/>
-      </g>
-      <rect class="fog" y="170" width="400" height="130" fill="url(#fogG)"/>
-    </svg>
     <div id="bgImg"></div>
     <div id="bgTint"></div>
     <canvas id="weather"></canvas>
@@ -2555,7 +2504,9 @@ const calcPlayerDmg=v=>{ const e=S.enemy; return Math.floor(v*(S.weak>0?.75:1)*(
    bossowie bez zmian. Wyłączenie: GROUP_DMG={}. */
 const GROUP_DMG={2:.75,3:.65};
 const groupMul=e=>(e&&!e.def.boss&&GROUP_DMG[e.grp])||1;
-const calcEnemyDmg=(v,e=S.enemy)=>Math.max(0,Math.floor((v+e.str)*groupMul(e)*(e.weak>0?.75:1)*(S.vulnP>0?1.5:1)));
+/* Ogólne złagodzenie obrażeń wszystkich wrogów (19.12.2026). Wyłączenie: ENEMY_DMG_MUL=1. */
+const ENEMY_DMG_MUL=.9;
+const calcEnemyDmg=(v,e=S.enemy)=>Math.max(0,Math.floor(Math.round((v+e.str)*ENEMY_DMG_MUL*groupMul(e))*(e.weak>0?.75:1)*(S.vulnP>0?1.5:1)));
 function pd(n){ const v=calcPlayerDmg(n+(S&&S._db||0)); return `<b class="${v<n?'down':v>n?'up':''}">${v}</b>`; }
 
 /* ---------- POSTACIE ---------- */
@@ -2642,9 +2593,6 @@ function setBackground(def){
   const b=$('bgImg'),own=def.bgUrl||Assets.bg[def.bg],src=own||Assets.bg[1]||Assets.bg[0];
   if(src){ b.style.backgroundImage=`url('${src}')`; b.classList.add('on'); } else b.classList.remove('on');
   sceneEl.className='w'+(Math.min(def.bg,2)+1)+(def.boss?' boss':'')+(def.boss&&own?' own-bg':'');
-  /* Wektorowe tło (#bg) to tylko zapas; gdy obrazek tła jest wczytany, chowamy je – inaczej przy wstrząsie
-     ekranu przeglądarka potrafi na klatkę pokazać spod obrazka sylwetkę kościoła/zamku. */
-  if(src){ const im=new Image(); im.onload=()=>{ if(b.style.backgroundImage.includes(src)) sceneEl.classList.add('img-bg'); }; im.src=src; }
 }
 
 /* ---------- RENDER ---------- */
