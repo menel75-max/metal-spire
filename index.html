@@ -3218,9 +3218,15 @@ async function endTurn(){
   await checkEnemyDead(); aliveFoes().forEach(f=>f.turn++);
   renderStatus(); await startPlayerTurn();
 }
-/* PRÓBA (19.12.2026): wrogowie trasy, którzy mieli 1 Decybel, mają 2. Cofnięcie: FOE_MIN_ENERGY=1. */
-const FOE_MIN_ENERGY=2;
-const enemyEnergy=e=>Math.max(e.def.energy||1,FOE_MIN_ENERGY)+(e.def.bisBonus||0)+(e.def.passive==='frenzy'&&e.hp<=e.maxHp/2?1:0);
+/* Eskalacja Decybeli (19.12.2026): w turze wroga nr T co najmniej min(T, żywi wrogowie) wrogów ma 2 Decybele.
+   Wróg z 1 Decybelem awansuje losowo (f.esc) i zostaje z 2 do końca walki. Bossowie (2+) liczą się jako już „podwójni”.
+   Wyłączenie: FOE_ESCALATE=false. */
+const FOE_ESCALATE=true;
+const foeDouble=f=>(f.def.energy||1)>=2||!!f.esc;
+function escalateFoes(t){ if(!FOE_ESCALATE||!S.foes) return; const alive=S.foes.filter(f=>f.hp>0&&!f.dead);
+  let need=Math.min(t,alive.length)-alive.filter(foeDouble).length;
+  while(need-->0){ const c=alive.filter(f=>!foeDouble(f)); if(!c.length) break; c[Math.random()*c.length|0].esc=true; } }
+const enemyEnergy=e=>Math.max(e.def.energy||1,e.esc?2:1)+(e.def.bisBonus||0)+(e.def.passive==='frenzy'&&e.hp<=e.maxHp/2?1:0);
 /* Plan tury wroga: kolejne karty wzoru, dopóki starcza Decybeli (zawsze co najmniej jedna) */
 /* Inteligentna rotacja: talia wroga jest tasowana na każdy cykl (bez powtórki na styku cykli) */
 function nextEnemyCard(e,peek){
@@ -3228,6 +3234,7 @@ function nextEnemyCard(e,peek){
   return peek?e.order[0]:e.order.shift();
 }
 function planEnemyTurn(e){
+  escalateFoes((e.eturn||0)+1);
   const plan=[]; let en=enemyEnergy(e);
   while(plan.length<4){ const m=nextEnemyCard(e,true),c=m.c||1; if(plan.length&&c>en) break; nextEnemyCard(e); e.lastMove=m; plan.push(m); en-=c; if(en<=0) break; }
   return plan;
