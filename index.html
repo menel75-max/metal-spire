@@ -2535,8 +2535,12 @@ function intentBadge(e){ const pl=e.plan||[]; if(e.hp<=0||e.dead||!pl.length) re
     if(m.dmg){ const d=calcEnemyDmg(m.dmg,e),t=(m.times||1)*(e.doubleNext?2:1); v=t>1?`${d}×${t}`:`${d}`; }
     else if(m.block) v='+'+m.block; else if(m.str) v='+'+m.str; else if(m.vulnP) v=String(m.vulnP); else if(m.weakP) v=String(m.weakP);
     return `<span class="fpi ${k}" data-foe="${fi}" data-k="${mk}">${INT_IC(k)}${v?`<b>${v}</b>`:''}</span>`; }).join(''); }
+/* Rząd zamiarów (kilka kart wroga) nie może wyjść poza ekran przy skrajnym wrogu: przesuwamy go do środka */
+function fitIntentRow(pi){ pi.style.transform=''; const bs=[...pi.children]; if(!bs.length) return;
+  let l=Infinity,r=-Infinity; bs.forEach(b=>{ const q=b.getBoundingClientRect(); if(q.width){ l=Math.min(l,q.left); r=Math.max(r,q.right); } });
+  if(l===Infinity) return; const W=innerWidth,m=4; let dx=0; if(r>W-m) dx=W-m-r; if(l+dx<m) dx=m-l; if(dx) pi.style.transform=`translateX(${Math.round(dx)}px)`; }
 function renderPlates(){
-  S.foes.forEach(f=>{ const pi=f.el&&f.el.querySelector('.fp-int'); if(pi) pi.innerHTML=intentBadge(f); });
+  S.foes.forEach(f=>{ const pi=f.el&&f.el.querySelector('.fp-int'); if(pi){ pi.innerHTML=intentBadge(f); fitIntentRow(pi); } });
   if(S.foes.length<2) return;
   S.foes.forEach(f=>{ const pl=f.el&&f.el.querySelector('.foe-plate'); if(!pl) return;
     pl.querySelector('.fp-fill').style.width=Math.max(0,f.hp/f.maxHp*100)+'%';
@@ -3213,7 +3217,9 @@ async function endTurn(){
   await checkEnemyDead(); aliveFoes().forEach(f=>f.turn++);
   renderStatus(); await startPlayerTurn();
 }
-const enemyEnergy=e=>(e.def.energy||1)+(e.def.bisBonus||0)+(e.def.passive==='frenzy'&&e.hp<=e.maxHp/2?1:0);
+/* PRÓBA (19.12.2026): wrogowie trasy, którzy mieli 1 Decybel, mają 2. Cofnięcie: FOE_MIN_ENERGY=1. */
+const FOE_MIN_ENERGY=2;
+const enemyEnergy=e=>Math.max(e.def.energy||1,FOE_MIN_ENERGY)+(e.def.bisBonus||0)+(e.def.passive==='frenzy'&&e.hp<=e.maxHp/2?1:0);
 /* Plan tury wroga: kolejne karty wzoru, dopóki starcza Decybeli (zawsze co najmniej jedna) */
 /* Inteligentna rotacja: talia wroga jest tasowana na każdy cykl (bez powtórki na styku cykli) */
 function nextEnemyCard(e,peek){
