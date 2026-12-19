@@ -474,12 +474,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit}
 .t-gigbar span{position:relative}
 .t-gigbar.ready{box-shadow:0 0 14px var(--gold);animation:gigPulse .8s infinite alternate}
 .t-boom{font:400 28px/1 var(--metal);color:#ffd34d;text-shadow:0 0 14px #f60;animation:tutIn .3s both}
-.t-hype{width:100%;height:18px;border:2px solid #000;border-radius:9px;background:#1a1a1f;position:relative;overflow:hidden}
-.t-hype i{position:absolute;top:0;bottom:0;transition:width .3s}
-.t-hype .p{left:50%;background:linear-gradient(90deg,#ff8a00,#ffd34d)}.t-hype .n{right:50%;background:linear-gradient(270deg,#3fa9f5,#1d4f8a)}
-.t-hype::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff}
-.t-hype .tk{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.5)}
-.t-hlv{font:400 20px/1 var(--metal);color:#fff;text-shadow:0 0 10px #f80}
 .t-btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .t-btns button{font:600 11.5px var(--ui);padding:7px 9px;border-radius:8px;border:1px solid #6a4a50;background:#2a1a1e;color:#fff}
 .t-btns button.bad{border-color:#3fa9f5;background:#0f1d2a}
@@ -962,16 +956,61 @@ html:fullscreen,html:-webkit-full-screen{background:#000}
 .ov-box .gold{color:#ffd34d}
 .bs-opt.trash{border-color:#6a6a6a}
 
-/* ---------- HYPE ---------- */
-#hype{position:absolute;left:84px;right:10px;top:-9px;height:14px;border:2px solid #000;border-radius:8px;background:#1a1a1f;overflow:hidden;z-index:12;box-shadow:0 2px 6px rgba(0,0,0,.7)}
+/* ---------- WZMACNIACZ SCENICZNY / PRZESTER ---------- */
+/* Obudowa i tkanina są tłem; przyciski pozostają prawdziwymi kontrolkami. */
+#controls{flex:0 0 var(--amp-height,104px);display:grid;grid-template-columns:clamp(54px,18%,72px) minmax(0,1fr) clamp(78px,27%,110px);grid-template-rows:minmax(0,1fr) minmax(44px,1.52fr);gap:4px 9px;padding:5px 11px 6px;align-items:stretch;justify-content:normal;border:2px solid #6f5741;border-bottom:3px solid #30251d;border-radius:12px 12px 0 0;background:linear-gradient(180deg,#ffffff0a,transparent 30%,#0005),url('assets/ui/amp-panel.webp') center/cover,#29241f;box-shadow:inset 0 0 0 2px #151310,inset 0 0 12px #000b,0 -2px 6px #0008}
+#controls.amp-legacy{grid-template-rows:minmax(0,1fr);align-items:center}
+#controls::before,#controls::after,#hand::before,#hand::after{content:'';position:absolute;pointer-events:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,transparent 41%,#30271d 42% 55%,transparent 56%),radial-gradient(circle at 36% 30%,#b4a48b,#544635 60%,#171411 73%);box-shadow:0 1px 2px #000;z-index:0}
+#controls::before{top:3px;left:2px}#controls::after{top:3px;right:2px}
+#energy{align-self:center;justify-self:center;grid-column:1;grid-row:2;width:auto;height:100%;max-height:54px;aspect-ratio:1;border:3px double #b6986c;box-shadow:0 0 0 2px #17120e,0 2px 6px #000,inset 0 0 8px #2b0004;background:repeating-conic-gradient(from 2deg,#ffffff0c 0 2deg,transparent 2deg 8deg),radial-gradient(circle at 35% 30%,#ed6e35,#aa151c 54%,#34080a);min-width:0}
+#energy .en-num{font-size:clamp(19px,6.1vw,27px);color:#fff3c9}
+#energy .en-lbl{font-size:7px;letter-spacing:.6px;color:#ffe0a2}
+#energy .en-ic{top:-5px;left:12%;transform:none}.en-ic .hud-ic{width:15px;height:15px}
+#gigBtn,#endBtn{grid-row:2;width:100%;height:100%;min-height:44px;min-width:0;margin:0;align-self:stretch;border-radius:8px;cursor:pointer;touch-action:manipulation;transition:transform .10s,box-shadow .10s,filter .15s}
+#gigBtn{grid-column:2;border:2px solid #a68b66;background:linear-gradient(180deg,#51463b,#24201c 40%,#191715 70%,#32281f);box-shadow:0 3px 0 #120e0b,0 0 0 2px #16120e,inset 0 1px 0 #c6ae8566,inset 0 -3px 5px #000;overflow:hidden}
+#gigBtn .gig-lbl{font-size:clamp(20px,6vw,27px);color:#e4c69b;letter-spacing:1.5px}
+#gigBtn .gig-sub{font-size:9px;color:#d0bb99;letter-spacing:.7px}
+#gigBtn.ready{border-color:#ffe183;background:linear-gradient(#745120,#382910);box-shadow:0 3px 0 #120e0b,0 0 12px #f7b83a,inset 0 0 12px #ffe18366;animation:ampReady 1.1s ease-in-out infinite alternate}
+#gigBtn.ready .gig-lbl{color:#fff9d8}
+@keyframes ampReady{to{box-shadow:0 3px 0 #120e0b,0 0 19px #ffbd42,inset 0 0 15px #fff3}}
+#endBtn{grid-column:3;border:2px solid #ad8b65;background:linear-gradient(#d93435,#aa101d 47%,#620910);box-shadow:0 3px 0 #260807,0 0 0 2px #16120e,inset 0 1px 0 #ffb98799,inset 0 -3px 5px #500408;color:#fff0d4;font-size:clamp(11px,3.8vw,15px);letter-spacing:.65px}
+#gigBtn:active,#endBtn:active{transform:translateY(2px);box-shadow:0 0 0 2px #1a140f,inset 0 2px 7px #000b;animation:none}
+#gigBtn:focus-visible,#endBtn:focus-visible{outline:2px solid #ffe29a;outline-offset:2px}
+#controls.amp-legacy #energy,#controls.amp-legacy #gigBtn,#controls.amp-legacy #endBtn{grid-row:1;max-height:58px}
+#hand{background:linear-gradient(90deg,#090806b8,transparent 12%,transparent 88%,#090806b8),linear-gradient(180deg,#0009,transparent 16%,transparent 86%,#000a),url('assets/ui/amp-grille.webp') center top/380px auto repeat,#161411;border:0;border-radius:0 0 12px 12px;box-shadow:inset 3px 0 #745a40,inset -3px 0 #745a40,inset 0 -4px #7f6549,inset 0 0 0 6px #1d1712,inset 0 0 16px #000}
+#hand::before{bottom:2px;left:2px}#hand::after{bottom:2px;right:2px}
+#hint{color:#e4d7be;text-shadow:0 1px 2px #000;font-size:10px}
+#hand .pile{border:2px solid #927350;background:linear-gradient(#30281f,#17140f);box-shadow:0 2px 4px #000,inset 0 0 0 1px #110f0d,inset 0 1px 2px #9f805744;color:#ffe1a0}
+#hand .pile b{font-family:var(--metal);font-size:16px;text-shadow:0 0 5px #f5bb4566}
+#hand .pile small{font-size:7px;color:#e3c697}
+#hand .pile.flash{border-color:#ffe183}
+.amp-meter{--meter-color:#d6b98a;--needle:50%;--knob-angle:0deg;display:grid;grid-template-columns:auto minmax(0,1fr) 25px;align-items:center;gap:6px;min-width:0;color:#e6c490;text-align:center;pointer-events:none}
+#hype{grid-column:1/-1;grid-row:1;position:relative;z-index:12;height:100%;min-height:0}
 #hype.hidden{display:none}
-#hype .hy-pos{position:absolute;left:50%;top:0;bottom:0;width:0;background:linear-gradient(90deg,#ff8a00,#ffd34d);transition:width .35s}
-#hype .hy-neg{position:absolute;right:50%;top:0;bottom:0;width:0;background:linear-gradient(270deg,#3fa9f5,#1d4f8a);transition:width .35s}
-#hype .hy-t{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.55)}
-#hype .t3{left:65%}#hype .t6{left:80%}#hype .t9{left:95%}
-#hype::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff}
-#hypeTxt{position:absolute;left:50%;top:0;transform:translateX(-50%);padding:0 6px;border-radius:5px;background:rgba(0,0,0,.72);font:700 9px/10px var(--ui);letter-spacing:1.5px;color:#fff;white-space:nowrap;z-index:2}
-#hype.lv1{box-shadow:0 0 8px rgba(255,140,0,.6)}#hype.lv2{box-shadow:0 0 12px rgba(255,140,0,.85)}#hype.lv3{box-shadow:0 0 16px #ffd34d;animation:gigPulse .8s infinite alternate}
+.amp-title{font:700 clamp(9px,2.7vw,12px)/1 var(--ui);letter-spacing:.55px;white-space:nowrap;text-shadow:0 1px #000}
+.amp-meter-face{display:grid;grid-template-rows:1fr 8px 8px;min-width:0;height:100%;min-height:23px;border:1px solid #887253;border-radius:4px;background:linear-gradient(180deg,#0d0a08,#20170f);padding:0 6px 1px;box-shadow:inset 0 0 6px #000}
+.amp-value{font:700 clamp(9px,2.5vw,12px)/1.12 var(--ui);color:var(--meter-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:center;text-shadow:0 0 6px var(--meter-color)}
+.amp-scale{position:relative;min-width:0;margin:0 3px;height:8px;align-self:center;background:linear-gradient(90deg,#9f3426 0%,#d05d31 32%,#bc9554 50%,#e0b44a 72%,#95b655 100%) center 6px/100% 1px no-repeat}
+.amp-scale::after{content:'';position:absolute;inset:1px 0 0;background:repeating-linear-gradient(90deg,#ad936a 0 1px,transparent 1px 5%);opacity:.7;clip-path:polygon(0 10%,100% 10%,100% 100%,0 100%)}
+.amp-mark{position:absolute;height:8px;width:1px;background:#ffe5a0;top:0;z-index:1}.amp-zero{left:50%}.amp-t3{left:65%}.amp-t6{left:80%}.amp-t9{left:95%}
+.amp-needle{position:absolute;z-index:2;left:var(--needle);top:-2px;height:12px;width:2px;transform:translateX(-1px) rotate(14deg);background:var(--meter-color);border-radius:1px;box-shadow:0 0 4px var(--meter-color);transition:left .30s cubic-bezier(.2,.8,.2,1),background .25s}
+.amp-labels{display:flex;justify-content:space-between;font:700 8px/8px Arial,sans-serif;color:#d8b27b}
+.amp-labels span:first-child{color:#e98265}.amp-labels span:last-child{color:#bfce83}
+.amp-knob{justify-self:end;width:24px;height:24px;border:2px solid #8a7355;border-radius:50%;background:radial-gradient(circle at 34% 26%,#b3a38b,#66594b 48%,#302823 63%,#1a1510 68%,#615243 72%,#1a1612 80%);box-shadow:0 2px 4px #000;position:relative;transform:rotate(var(--knob-angle));transition:transform .30s cubic-bezier(.2,.8,.2,1)}
+.amp-knob::after{content:'';position:absolute;left:calc(50% - 1px);top:1px;width:2px;height:6px;background:#ffe1a0;box-shadow:0 0 3px #000}
+.amp-meter.cold{--meter-color:#ff8c70}.amp-meter.lv1{--meter-color:#ffbe66}.amp-meter.lv2{--meter-color:#ffe58a}.amp-meter.lv3{--meter-color:#fff1b0}
+.amp-meter.bottom{--meter-color:#ff5e43}.amp-meter.max{--meter-color:#bde878}
+#hype.max .amp-meter-face{box-shadow:inset 0 0 8px #668321,0 0 7px #bde87866}
+#hype.bottom .amp-meter-face{box-shadow:inset 0 0 8px #c43318,0 0 6px #ff493455}
+#scene.amp-cold::before,#scene.amp-max::before{content:'';pointer-events:none;position:absolute;inset:0;z-index:6}
+#scene.amp-cold::before{background:linear-gradient(#0413262e,#12070633)}
+#scene.amp-max::before{background:radial-gradient(ellipse at 18% 0%,#ffd17335,transparent 42%),radial-gradient(ellipse at 83% 0%,#d7ff9a2c,transparent 45%);animation:ampLights 1.6s ease-in-out infinite alternate}
+@keyframes ampLights{from{opacity:.45}to{opacity:1}}
+body.eco #scene.amp-max::before,body.eco #gigBtn.ready{animation:none!important}
+body.eco .amp-needle,body.eco .amp-knob{transition:none}
+@media (prefers-reduced-motion:reduce){.amp-needle,.amp-knob{transition:none!important}#scene.amp-max::before,#gigBtn.ready{animation:none!important}}
+/* Samouczek używa tego samego panelu, więc wygląda i działa tak jak HUD. */
+.amp-demo{min-height:38px;width:100%;background:url('assets/ui/amp-panel.webp') center/cover,#26211b;border:2px solid #846d4c;border-radius:7px;padding:5px 8px}
 /* bohater w skali grupy wrogów */
 #scene.multi2 #hero.sprite{height:47%;bottom:16%}
 #scene.multi3 #hero.sprite{height:42%;bottom:15%}
@@ -1069,8 +1108,10 @@ body.eco .eco-btn{border-color:#5fd35f;background:rgba(20,60,20,.7)}
     </div>
   </div>
 
-  <div id="controls">
-    <div id="hype" class="hidden"><div class="hy-neg"></div><div class="hy-pos"></div><i class="hy-t t3"></i><i class="hy-t t6"></i><i class="hy-t t9"></i><span id="hypeTxt"></span></div>
+  <div id="controls" class="amp-legacy">
+    <div id="hype" class="amp-meter hidden" role="meter" aria-label="Przester publiczności" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="0">
+      <span class="amp-title" aria-hidden="true">PRZESTER</span><div class="amp-meter-face" aria-hidden="true"><span class="amp-value" id="hypeTxt">0 · STYPA</span><div class="amp-scale"><i class="amp-mark amp-zero"></i><i class="amp-mark amp-t3"></i><i class="amp-mark amp-t6"></i><i class="amp-mark amp-t9"></i><i class="amp-needle"></i></div><div class="amp-labels"><span>−10</span><span>0</span><span>+10</span></div></div><i class="amp-knob" aria-hidden="true"></i>
+    </div>
     <div id="energy"><span class="en-ic"></span><div class="en-num"><span id="enCur">3</span>/<span id="enMax">3</span></div><div class="en-lbl">DECYBELE</div></div>
     <button id="gigBtn"><div class="gig-fill" id="gigFill"></div><span class="gig-lbl">GIG</span><span class="gig-sub" id="gigSub">0/4 ATAKÓW</span></button>
     <button id="endBtn">KONIEC<br>TURY</button>
@@ -1153,7 +1194,7 @@ body.eco .eco-btn{border-color:#5fd35f;background:rgba(20,60,20,.7)}
           <div class="ask-box">
             <div class="ask-top">PIERWSZY RAZ NA TRASIE?</div>
             <h2>WITAJ,<br>METALOWCU!</h2>
-            <p>Krótki samouczek pokaże w 9 krokach, jak grać: karty, Decybele, GIG, Hype tłumu i mapę trasy. Każdy krok ma małe ćwiczenie.</p>
+            <p>Krótki samouczek pokaże w 9 krokach, jak grać: karty, Decybele, GIG, Przester publiczności i mapę trasy. Każdy krok ma małe ćwiczenie.</p>
             <button class="btn big" data-ask="tut">🎓 POKAŻ SAMOUCZEK</button>
             <button class="btn ghost" data-ask="play">🤘 GRAM OD RAZU</button>
             <small>Samouczek znajdziesz zawsze w menu: „Zasady i karty”.</small>
@@ -2869,18 +2910,36 @@ async function gigBlast(){
 
 
 /* ================= HYPE PUBLICZNOŚCI (−10…+10, tylko nowa trasa) ================= */
-const HYPE_LV=[{at:9,name:'BIS',desc:'pierwsza karta w turze za 0 dB'},{at:6,name:'MOSHPIT',desc:'+1 karta na start tury'},{at:3,name:'ROZGRZEWKA',desc:'Ataki +1 obr.'}];
+const HYPE_LV=[{at:9,name:'BIS',desc:'pierwsza karta w turze za 0 dB'},{at:6,name:'KOCIOŁ POD SCENĄ',desc:'+1 karta na start tury'},{at:3,name:'ROZGRZEWKA',desc:'Ataki +1 obr.'}];
 const hypeOn=()=>isTrasa();
 const hypeLv=()=>hypeOn()?(S.hype>=9?3:S.hype>=6?2:S.hype>=3?1:0):0;
-function addHype(n,why){ if(!hypeOn()||!n) return; const before=hypeLv(); S.hype=Math.max(-10,Math.min(10,(S.hype||0)+n)); const after=hypeLv();
+/* Wartość i progi są takie jak wcześniej; zmiana dotyczy prezentacji. */
+function przesterDisplay(value){
+  const h=Math.max(-10,Math.min(10,Number(value)||0)),level=h>=9?3:h>=6?2:h>=3?1:0;
+  const mood=h===10?'TOTALNY ROZPIERDOL':h===-10?'HAŃBA':h<=-5?'BUCZENIE':h<0?'TŁUM STYGNIE':h>=9?'BIS':h>=6?'KOCIOŁ':h>=3?'ROZGRZEWKA':h===0?'STYPA':'ROZRUCH';
+  return {h,level,mood,needle:(h+10)*5,angle:h*13,text:(h>0?'+':h<0?'−':'')+Math.abs(h)+' · '+mood};
+}
+function paintPrzester(el,value){
+  const d=przesterDisplay(value);
+  el.style.setProperty('--needle',d.needle+'%'); el.style.setProperty('--knob-angle',d.angle+'deg');
+  el.classList.remove('lv0','lv1','lv2','lv3','cold','bottom','max'); el.classList.add('lv'+d.level);
+  el.classList.toggle('cold',d.h<0); el.classList.toggle('bottom',d.h===-10); el.classList.toggle('max',d.h===10);
+  const label=el.querySelector('.amp-value');if(label.textContent!==d.text) label.textContent=d.text;
+  el.setAttribute('aria-valuenow',String(d.h));el.setAttribute('aria-valuetext',d.text);
+  return d;
+}
+function addHype(n,why){ if(!hypeOn()||!n) return; const prev=S.hype||0,before=hypeLv(); S.hype=Math.max(-10,Math.min(10,prev+n)); const after=hypeLv();
   if(after>before){ const L=HYPE_LV[3-after]; floatText($('hype'),`🔥 ${L.name}! ${L.desc}`,'info'); crowdHype(after); audio.play('hype'+Math.min(3,Math.max(1,after))); }
   else if(after<before) floatText($('hype'),'Tłum stygnie…','curse');
-  if(n<0&&S.hype<=-5&&S.hype-n>-5) audio.play('crowdBoo');
+  if(n<0&&((S.hype<=-5&&prev>-5)||(S.hype===-10&&prev>-10))) audio.play('crowdBoo');
+  if(S.hype===10&&prev<10){ crowdHype(3); audio.play('crowdRoar'); }
   renderHype(); }
-function renderHype(){ const el=$('hype'); if(!el) return; el.classList.toggle('hidden',!hypeOn()); if(!hypeOn()) return;
-  const h=S.hype||0; el.querySelector('.hy-pos').style.width=Math.max(0,h)*5+'%'; el.querySelector('.hy-neg').style.width=Math.max(0,-h)*5+'%';
-  const L=HYPE_LV.find(x=>h>=x.at); el.className='lv'+hypeLv()+(h<0?' cold':'');
-  $('hypeTxt').textContent=`HYPE ${h>0?'+':''}${h}${L?' · '+L.name:h<=-5?' · BUCZENIE':''}`; }
+function renderHype(){ const el=$('hype'); if(!el) return; const active=hypeOn();
+  el.classList.toggle('hidden',!active); el.parentElement.classList.toggle('amp-legacy',!active);
+  const h=active?(S.hype||0):0;
+  sceneEl.classList.toggle('amp-cold',active&&h===-10);sceneEl.classList.toggle('amp-max',active&&h===10);
+  if(active) paintPrzester(el,h);
+}
 
 /* ================= RIFF (pętla) i SOLO (warunek) ================= */
 { const _pc=playCard; playCard=async function(uid){ const c=S.hand.find(x=>x.uid==uid),d=c&&CARDS[c.id];
@@ -2912,7 +2971,7 @@ Object.assign(CARDS,{
     desc:u=>`<b>Solo:</b> wymaga 3 kart zagranych wcześniej w tej turze (teraz: <b>${S?S.playedTurn||0:0}</b>). Zadaje ${pd(7)} obr. <b>${V('soloSzalenca',u)} razy</b> losowym wrogom.`,
     async play(u){ for(let k=0;k<V('soloSzalenca',u)&&anyAlive();k++){ await hitRandom(7,{silent:k>0}); await sleep(50); } }},
   soloBis:{name:'Solo na Bis',cost:2,type:'skill',v:[18,24],solo:true,soloTxt:'najpierw zagraj 2 Umiejętności w tej turze',soloReady:()=>(S.skillTurn||0)>=2,
-    desc:u=>`<b>Solo:</b> wymaga 2 Umiejętności zagranych wcześniej w tej turze (teraz: <b>${S?S.skillTurn||0:0}</b>). Daje <b>${V('soloBis',u)}</b> Pancerza i <b>+3</b> Hype.`,
+    desc:u=>`<b>Solo:</b> wymaga 2 Umiejętności zagranych wcześniej w tej turze (teraz: <b>${S?S.skillTurn||0:0}</b>). Daje <b>${V('soloBis',u)}</b> Pancerza i <b>+3</b> Przesteru.`,
     async play(u){ gainArmor(V('soloBis',u)); addHype(3); }}
 });
 /* ---------- WALKA ---------- */
@@ -3008,7 +3067,7 @@ async function startPlayerTurn(){
   renderStatus();
   S.atkTurn=0; S.skillTurn=0; S.bisFree=hypeLv()>=3;
   if(S.riffs&&S.riffs.length){ await tickRiffs(); if(!anyAlive()){ S.busy=false; return checkEnemyDead(); } await checkEnemyDead(); }
-  if(hypeLv()>=2) setTimeout(()=>floatText(heroEl,'🔥 MOSHPIT: +1 karta','info'),200);
+  if(hypeLv()>=2) setTimeout(()=>floatText(heroEl,'🔥 KOCIOŁ: +1 karta','info'),200);
   await drawCards(5+(first&&hasRelic('hightops')?1:0)+(hypeLv()>=2?1:0)); S.busy=false; renderStatus(); layoutHand();
 }
 async function endTurn(){
@@ -3537,21 +3596,20 @@ const TUT=[
     el.querySelectorAll('.t-chip').forEach(b=>b.onclick=()=>{ el.querySelectorAll('.t-chip').forEach(x=>x.classList.toggle('sel',x===b)); el.querySelector('.tut-cap').innerHTML=D[b.dataset.k]; audio.play('select'); done(); }); }},
  {t:'GIG – fala dźwięku',demo:()=>`<div class="t-gig"><div class="t-gigbar" id="tGig"><i style="width:0"></i><span>GIG 0/4 ATAKÓW</span></div></div>
     <div class="t-hand">${tCard('statyw')}</div><div class="tut-cap">Zagraj 4 ataki (dotknij karty 4 razy), a potem wciśnij GIG.</div>`,
-  txt:'Każdy zagrany <b>Atak</b> ładuje pasek <b>GIG</b>. Po 4 atakach dotknij paska: GIG uderza <b>wszystkich wrogów za 22</b>, oddaje Ci <b>2 Decybele</b> i podkręca tłum (Hype +3). Ładuje się od nowa w każdej walce.',
+  txt:'Każdy zagrany <b>Atak</b> ładuje pasek <b>GIG</b>. Po 4 atakach dotknij paska: GIG uderza <b>wszystkich wrogów za 22</b>, oddaje Ci <b>2 Decybele</b> i podkręca tłum (Przester +3). Ładuje się od nowa w każdej walce.',
   init(el,done){ let n=0; const bar=el.querySelector('#tGig'),cap=el.querySelector('.tut-cap'),card=el.querySelector('.t-hand .card');
     const upd=()=>{ bar.querySelector('i').style.width=n*25+'%'; bar.querySelector('span').textContent=n>=4?'GIG GOTOWY – DOTKNIJ!':`GIG ${n}/4 ATAKÓW`; bar.classList.toggle('ready',n>=4); };
     card.onclick=()=>{ if(n>=4) return; n++; upd(); card.classList.remove('nope'); void card.offsetWidth; card.classList.add('nope'); audio.play('attack'); if(n>=4){ audio.play('select'); cap.innerHTML='<b>GIG naładowany!</b> Dotknij paska.'; } };
     bar.onclick=()=>{ if(n<4) return; n=0; upd(); audio.play('gig'); cap.innerHTML='<div class="t-boom">22 obrażeń wszystkim! +2 dB</div>'; done(); }; }},
- {t:'Hype tłumu',demo:()=>`<div class="t-hlv" id="tHl">HYPE 0</div><div class="t-hype"><i class="p" style="width:0"></i><i class="n" style="width:0"></i>${[3,6,9].map(t=>`<span class="tk" style="left:${50+t*5}%"></span>`).join('')}</div>
+ {t:'Przester publiczności',demo:()=>`<div class="amp-meter amp-demo lv0" role="meter" aria-label="Przester publiczności" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="0"><span class="amp-title" aria-hidden="true">PRZESTER</span><div class="amp-meter-face" aria-hidden="true"><span class="amp-value">0 · STYPA</span><div class="amp-scale"><i class="amp-mark amp-zero"></i><i class="amp-mark amp-t3"></i><i class="amp-mark amp-t6"></i><i class="amp-mark amp-t9"></i><i class="amp-needle"></i></div><div class="amp-labels"><span>−10</span><span>0</span><span>+10</span></div></div><i class="amp-knob" aria-hidden="true"></i></div>
     <div class="t-btns"><button data-h="1">Mocny cios 15+ (+1)</button><button data-h="1">3. karta w turze (+1)</button><button data-h="2">Pokonany wróg (+2)</button><button data-h="3">GIG (+3)</button>
     <button class="bad" data-h="-1">Cios 6+ w Ciebie (−1)</button><button class="bad" data-h="-1">Zagrana klątwa (−1)</button></div><div class="tut-cap">Podkręć tłum do 3, 6 i 9.</div>`,
-  txt:'Tłum pod sceną ma nastrój od <b>−10 do +10</b> i zaczyna każdą walkę od zera. Progi dają premie: <b>3 Rozgrzewka</b> – Ataki +1 obr., <b>6 Moshpit</b> – +1 karta na start tury, <b>9 BIS</b> – pierwsza karta w turze za 0 dB.',
-  init(el,done){ let h=0; const L=[[9,'BIS','pierwsza karta w turze za 0 dB'],[6,'MOSHPIT','+1 karta na start tury'],[3,'ROZGRZEWKA','Ataki +1 obr.']];
-    el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{ const before=L.find(x=>h>=x[0]); h=Math.max(-10,Math.min(10,h+ +b.dataset.h)); const lv=L.find(x=>h>=x[0]);
-      el.querySelector('.p').style.width=Math.max(0,h)*5+'%'; el.querySelector('.n').style.width=Math.max(0,-h)*5+'%';
-      el.querySelector('#tHl').textContent=`HYPE ${h>0?'+':''}${h}${lv?' · '+lv[1]:h<=-5?' · BUCZENIE':''}`;
-      el.querySelector('.tut-cap').innerHTML=lv?`<b>${lv[1]}</b>: ${lv[2]}`:h<0?'Tłum stygnie…':'Podkręć tłum do 3, 6 i 9.';
-      if(lv&&lv!==before){ audio.play('hype'+(3-L.indexOf(lv))); crowdHype(3-L.indexOf(lv)); } else audio.play(+b.dataset.h>0?'crowdCheer':'crowdBoo');
+  txt:'Przester pokazuje nastrój tłumu od <b>−10 do +10</b> i zaczyna każdą walkę od zera. Gałka obraca się sama. Progi dają premie: <b>3 Rozgrzewka</b> – Ataki +1 obr., <b>6 Kocioł pod sceną</b> – +1 karta na start tury, <b>9 BIS</b> – pierwsza karta w turze za 0 dB. Przy −5 publiczność buczy; skrajne poziomy mają dodatkową oprawę.',
+  init(el,done){ let h=0; const meter=el.querySelector('.amp-demo');
+    el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{ const before=HYPE_LV.find(x=>h>=x.at); h=Math.max(-10,Math.min(10,h+ +b.dataset.h)); const lv=HYPE_LV.find(x=>h>=x.at);
+      const d=paintPrzester(meter,h);
+      el.querySelector('.tut-cap').innerHTML=lv?`<b>${lv.name}</b>: ${lv.desc}`:h<0?d.mood:'Podkręć tłum do 3, 6 i 9.';
+      if(lv&&lv!==before){ audio.play('hype'+(3-HYPE_LV.indexOf(lv))); crowdHype(3-HYPE_LV.indexOf(lv)); } else audio.play(+b.dataset.h>0?'crowdCheer':'crowdBoo');
       if(h>=3) done(); }); }},
  {t:'Riff i Solo',demo:()=>`<div class="t-hand">${tCard('riffGalop')}${tCard('soloOgniste')}</div><div class="tut-cap">Dotknij karty.</div>`,
   txt:'Dwa specjalne rodzaje kart. <b>Riff</b> zostaje na scenie i działa sam na początku każdej Twojej tury przez 3 tury (naraz grają najwyżej 2 riffy). <b>Solo</b> jest mocne, ale da się je zagrać dopiero po spełnieniu warunku w tej turze – karta zaświeci, gdy będzie gotowa.',
@@ -4077,13 +4135,16 @@ function revealGeometry(width,scene,safeTop){
   const h=Math.round(w*1.45);
   return {w,h,top:safeTop+Math.max(4,Math.floor((scene-safeTop-h-24)/2))};
 }
+function ampControlsHeight(h){ return h<640?98:h<900?104:112; }
 function syncViewport(){
   const height=Math.floor(Math.min(window.innerHeight,window.visualViewport?.height||Infinity));
   if(height<1) return;
   gameEl.style.setProperty('--visible-height',height+'px');
   const H=gameEl.clientHeight,W=gameEl.clientWidth;
   // Spend some of the unused space on tall phones on the stage.
-  const scene=Math.min(H*.525,Math.max(H*.5,H-78-W*.464-148));
+  const amp=ampControlsHeight(H);
+  gameEl.style.setProperty('--amp-height',amp+'px');
+  const scene=Math.min(H*.525,Math.max(H*.5,H-78-W*.464-148))-(amp-78);
   gameEl.style.setProperty('--scene-height',Math.floor(scene)+'px');
   const safeTop=Math.max(0,parseFloat(getComputedStyle($('topbar')).paddingTop)-8)||0;
   const box=revealGeometry(W,Math.floor(scene),safeTop);

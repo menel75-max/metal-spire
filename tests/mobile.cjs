@@ -13,11 +13,12 @@ let cases=0;
 for(const [width,height] of [[320,568],[360,640],[360,800],[375,833],[390,844],[393,873],[412,915],[430,932],[480,960],[691,1536]]){
   const W=Math.min(480,width);
   for(const inset of [0,24,34]){
-    let scene;
+    let scene,amp;
     context.window={innerHeight:height+58,visualViewport:{height}};
     context.gameEl={clientWidth:W,clientHeight:height,style:{setProperty(k,v){
       if(k==='--visible-height')assert.equal(v,height+'px');
       else if(k==='--scene-height') scene=parseFloat(v);
+      else if(k==='--amp-height') amp=parseFloat(v);
     }}};
     context.Weather={resize(){}};context.MenuFx={on:false};context.overlayEl={classList:{contains:()=>false}};
     context.$=()=>({});
@@ -27,7 +28,13 @@ for(const [width,height] of [[320,568],[360,640],[360,800],[375,833],[390,844],[
     assert(box.w<=224&&box.w<=W-24&&box.h===Math.round(box.w*1.45));
     assert(box.top>=inset&&box.top+box.h+24<=scene);
     assert(source.includes('#cardPreview,.eplay,.eplay.has-art,#cardPreview .pv-card{width:var(--reveal-w,224px);height:var(--reveal-h,325px)}'));
-    const bottom=height-scene-78-38-inset;
+    const oldScene=Math.floor(Math.min(height*.525,Math.max(height*.5,height-78-W*.464-148)));
+    assert.equal(scene+amp,oldScene+78); // existing hand room is conserved
+    assert(amp>=98&&amp<=112);
+    const rowArea=amp-5-11-4,mainRow=rowArea*1.52/2.52;
+    assert(mainRow>=44);
+    assert(W-26-18-Math.max(54,Math.min(72,(W-26)*.18))-Math.max(78,Math.min(110,(W-26)*.27))>=44);
+    const bottom=height-scene-amp-38-inset;
     for(let n=1;n<=10;n++){
       const {mid,tilt,arc,y,cw,ch,step}=context.handGeometry(W,bottom,n);
       assert(y<=39&&cw>0);
