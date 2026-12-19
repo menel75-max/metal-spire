@@ -112,3 +112,37 @@ Głos „Parasyte – Dweller in the Deep-Dark” (k1fCGnhRbXzd6bzwlD2B), eleven
 | f-szczur-1.mp3 | jGMi2qAcNv6DCbRaDGpd | Sss... Jeszcze jeden riff i przegryzę wam kable! |
 | f-szczur-2.mp3 | ugQhfcpCIIV7mTcd9Pz0 | Nawet kanalizacja lepiej brzmi! |
 | f-szczur-3.mp3 | HVDUIh4xEBpYZHxMVp4Q | Wy macie zespół, ja mam czterysta kuzynów! |
+
+## Kwestie sarkastyczne – partia 2 (19.12.2026)
+Wybór użytkownika z `docs/PROPOZYCJE-KWESTII.md` (nr 135 z poprawką użytkownika). Model eleven_v4, 1 ujęcie, flow IjIqsZOlv9pKHBR1PYvh, -18 LUFS. Nowe głosy: Weteran Pola Namiotowego i Neonowy Raver (wcześniej bez głosu).
+
+| Nr | Postać | Głos | Voice ID | Generation ID | Plik | Tekst |
+|---|---|---|---|---|---|---|
+| 81 | Festiwalowy Ochroniarz FOS | Jarosław | ihTsqWCgsTDbANOCuZD2 | AEOxjy2tAcCuWS1L677Z | q-fos-81.mp3 | Własne jedzenie zakazane. Kanapka za trzydzieści dziewięć. |
+| 82 | Festiwalowy Ochroniarz FOS | Jarosław | ihTsqWCgsTDbANOCuZD2 | aNHtMyIsg13KEDLTYFqW | q-fos-82.mp3 | Jestem wolontariuszem. Płacą mi koszulką i doświadczeniem. |
+| 84 | Weteran Pola Namiotowego | Tomek – Everyday Normal Guy (nowy) | 0ay66p7SVfAYrmas5ygt | ceg6igoKIMVAWLb4G0g6 | q-namiot-84.mp3 | Mój namiot pamięta denominację. |
+| 87 | Weteran Pola Namiotowego | Tomek – Everyday Normal Guy (nowy) | 0ay66p7SVfAYrmas5ygt | zLGyLNp1IOuAiXFub6IX | q-namiot-87.mp3 | Kuchenka, konserwa, wolność. Inflacja mnie nie dotyczy. |
+| 99 | Laserowy Ochroniarz | Maciej v2 | uYdQvzQCLvm4TYMhpGQ8 | IOwAs8VlX7jLCuywHSN4 | q-laser-99.mp3 | RODO zabrania mi pamiętać twoją twarz. Celować nie zabrania. |
+| 102 | Neonowy Raver | Rafał – Shorts (nowy) | n43FS3PKCYT1oBmytSND | E5ePpGxXYzNVclQ2D9JH | q-raver-102.mp3 | Metal? Fajny. Mój tata go słuchał! |
+| 105 | Mechaniczny Perkusista | Metal Spire – Mechaniczny Perkusista | 2KFDWkHjkeheQnxV7bJk | hS91S1AJtW2lUTvGdVX5 | q-perkusista-105.mp3 | Nie męczę się, nie choruję, nie płacę składek. Idealny pracownik. |
+| 108 | Chciwy Producent | Krzysztof | QIU6zMkfEjumYmNZxpZ2 | wkQUsehxNIzPevfpq9vl | q-producent-108.mp3 | Podpisz. Prawa majątkowe do śmierci plus siedemdziesiąt lat. |
+| 110 | Chciwy Producent | Krzysztof | QIU6zMkfEjumYmNZxpZ2 | MwxbJsKXeYoekIXH4007 | q-producent-110.mp3 | Twój singiel jest świetny. Dlatego go nie wydamy. |
+| 112 | Chciwy Producent | Krzysztof | QIU6zMkfEjumYmNZxpZ2 | 2enMfnljS8hptbyxCOkN | q-producent-112.mp3 | Streaming płaci grosze. Z tego jeszcze potrącimy. |
+| 113 | Natrętny Paparazzi | Matt | 2llmX0Y95w2k29vWD9Tf | Fi8xjwJ3xf0x4ApfcgSB | q-paparazzi-113.mp3 | Uśmiech! Twój upadek będzie trendował! |
+| 115 | Natrętny Paparazzi | Matt | 2llmX0Y95w2k29vWD9Tf | 34l6EXU6oA2hetLmWbyE | q-paparazzi-115.mp3 | Płacą mi od kliknięcia. Upadnij jeszcze raz! |
+| 116 | Natrętny Paparazzi | Matt | 2llmX0Y95w2k29vWD9Tf | ARKILx1cOGG4jFhNwpbK | q-paparazzi-116.mp3 | Prawo do wizerunku? Słodkie. |
+| 118 | Ochroniarz VIP | Paul | bpLiXadLIBTlejk7KIRg | qCNt3uQI9eBjCfrNg6LG | q-vip-118.mp3 | Lista gości dłuższa niż setlista. |
+| 121 | Król Popu | Metal Spire – Król Popu | Nu3Pswr6eWimc3tVsxqv | 2wp7GJ4hNjrQWq3yX8jW | q-krolPopu-121.mp3 | Kochani! Śpiewam z playbacku, płacę z dotacji! |
+| 124 | Król Popu | Metal Spire – Król Popu | Nu3Pswr6eWimc3tVsxqv | w7NVvRyxR9nW6z3eheJ5 | q-krolPopu-124.mp3 | Dni Miasta płacą mi więcej niż wam trzy płyty. |
+| 125 | Król Popu | Metal Spire – Król Popu | Nu3Pswr6eWimc3tVsxqv | 50xl5mgpnee2n2DIi4kM | q-krolPopu-125.mp3 | Metal? Uroczy. Tylko nie mieści się w ramówce. |
+| 127 | Piekielny Techniczny | Edmund | o3G3wOQ1hQ513RtGHo6Z | tFvvnNT8EhJ0hljc8PT4 | q-techniczny-127.mp3 | Kable z piekła, przejściówki z hurtowni. |
+| 128 | Piekielny Techniczny | Edmund | o3G3wOQ1hQ513RtGHo6Z | m1jAqe3r3jqbz4zhpn8x | q-techniczny-128.mp3 | Prąd jest. Tylko agregat nieopłacony. |
+| 129 | Piekielny Techniczny | Edmund | o3G3wOQ1hQ513RtGHo6Z | Db8UVkzZsU7f43wOmhDf | q-techniczny-129.mp3 | Uziemienie? To koncert, nie elektrownia. |
+| 130 | Banshee Dysfunkcji | Małgorzata | TnepOWvCpmm2lVT4EIHB | cSsW2EdnwvGLnx6HrIUZ | q-banshee-130.mp3 | Krzyczę za darmo. Jak zespół na premierze płyty. |
+| 131 | Banshee Dysfunkcji | Małgorzata | TnepOWvCpmm2lVT4EIHB | t30SM9ZttFaC45ESAYzT | q-banshee-131.mp3 | Mój głos ma sprzężenie i zaległości w ZUS. |
+| 132 | Banshee Dysfunkcji | Małgorzata | TnepOWvCpmm2lVT4EIHB | 5ETtwGErRmQYeQGnXsbn | q-banshee-132.mp3 | Jęczę jak księgowa przy zamknięciu roku. |
+| 135 | Trójgłowy Ogar Moshpitu | Adrian | uPeXyAUvljDRLYs8zgwt | FvSnIurViZihqK7YkdTP | q-ogar-135.mp3 | Jedna głowa słucha blacku, druga deathu, trzecia… Zenka Martyniuka. |
+| 136 | Trójgłowy Ogar Moshpitu | Adrian | uPeXyAUvljDRLYs8zgwt | 3w44BDT3zeUMQM6H7B4E | q-ogar-136.mp3 | Pilnuję bramy piekła. I listy płac. |
+| 138 | Władca Ciszy | Metal Spire – Władca Ciszy | gFQakNpAwEtYaq92qtva | NJVk5AXNhiZzS5jEVOXV | q-wladcaCiszy-138.mp3 | Najlepszy koncert to ten bez hałasu. I bez kosztów. |
+| 139 | Władca Ciszy | Metal Spire – Władca Ciszy | gFQakNpAwEtYaq92qtva | HLAIEEpsBsBOJezTSZ6y | q-wladcaCiszy-139.mp3 | Zamykam kluby. Decybel po decybelu. |
+| 142 | Władca Ciszy | Metal Spire – Władca Ciszy | gFQakNpAwEtYaq92qtva | udfINRw2LMjboPuAMLQA | q-wladcaCiszy-142.mp3 | Skargi sąsiadów to moje paliwo. |
